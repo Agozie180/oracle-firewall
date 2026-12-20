@@ -1,0 +1,13 @@
+{
+  "venue": "kraken",
+  "pair": "XLMUSD",
+  "fetched_at": "2026-12-19T09:55:34.501Z",
+  "requests": [
+    {
+      "url": "https://api.kraken.com/0/public/OHLC?pair=XLMUSD&interval=1440&since=1704067200",
+      "http_status": 200,
+      "records": 721,
+      "sha256": "3cb5d35ef0e9834b99c006774ef219ac90cb6f29b0cb0a0439a55165b1d7eeaa"
+    }
+  ]
+}

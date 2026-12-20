@@ -1,0 +1,19 @@
+{
+  "venue": "binance",
+  "pair": "XLMUSDT",
+  "fetched_at": "2026-12-19T09:55:34.501Z",
+  "requests": [
+    {
+      "url": "https://api.binance.com/api/v3/klines?symbol=XLMUSDT&interval=1d&startTime=1704067200000&limit=1000",
+      "http_status": 200,
+      "records": 1000,
+      "sha256": "1023fdf45ca34d3cff991639173e08b22d3aee30d9e44244c5d5eb50b1423278"
+    },
+    {
+      "url": "https://api.binance.com/api/v3/klines?symbol=XLMUSDT&interval=1d&startTime=1790467200000&limit=1000",
+      "http_status": 200,
+      "records": 84,
+      "sha256": "b25df75dfbe89e04e081bef5d914d372cc294028a1a01492c861e97d4467705c"
+    }
+  ]
+}

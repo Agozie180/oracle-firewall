@@ -1,0 +1,31 @@
+{
+  "venue": "coinbase",
+  "pair": "XLM-USD",
+  "fetched_at": "2026-12-19T09:55:34.501Z",
+  "requests": [
+    {
+      "url": "https://api.exchange.coinbase.com/products/XLM-USD/candles?granularity=86400&start=2024-01-01T00%3A00%3A00.000Z&end=2024-10-17T00%3A00%3A00.000Z",
+      "http_status": 200,
+      "records": 291,
+      "sha256": "f186ef6adb560b7a963c63859e5aa3cc8c4c8f49103482c2f04216063cbf7dae"
+    },
+    {
+      "url": "https://api.exchange.coinbase.com/products/XLM-USD/candles?granularity=86400&start=2024-10-17T00%3A00%3A00.000Z&end=2025-08-03T00%3A00%3A00.000Z",
+      "http_status": 200,
+      "records": 291,
+      "sha256": "c948d2105c003813ad1f038ed119dbcacbc43a011b123608ef2c77badf512a9a"
+    },
+    {
+      "url": "https://api.exchange.coinbase.com/products/XLM-USD/candles?granularity=86400&start=2025-08-03T00%3A00%3A00.000Z&end=2026-05-20T00%3A00%3A00.000Z",
+      "http_status": 200,
+      "records": 291,
+      "sha256": "90a5994ebf2ce67661c88d3674c2a164f22d621f62f44d409c62d52f3decc4f8"
+    },
+    {
+      "url": "https://api.exchange.coinbase.com/products/XLM-USD/candles?granularity=86400&start=2026-05-20T00%3A00%3A00.000Z&end=2026-12-19T09%3A55%3A34.000Z",
+      "http_status": 200,
+      "records": 214,
+      "sha256": "7f1b31239fbaceb714dbadd5a1ef184a16cf5fc54305d3a5d156ddb4dd0c90b0"
+    }
+  ]
+}

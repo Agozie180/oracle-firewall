@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/guard-core",
+    "crates/oracle-registry",
+    "crates/lending-pool",
+    "crates/oracle-firewall",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+soroban-sdk = "30.0.0"
+guard-core = { path = "crates/guard-core" }
+oracle-registry = { path = "crates/oracle-registry" }
+lending-pool = { path = "crates/lending-pool" }
+proptest = "=1.6.0"
+tempfile = "=3.10.1"
+serde_json = "1"
+
+# Optimize dependencies in dev/test builds: the Soroban host and XDR crates
+# dominate runtime of the contract-level replay tests, while our own crates
+# still compile fast at opt-level 0.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true
+

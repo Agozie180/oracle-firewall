@@ -1,0 +1,423 @@
+{
+  "generated_by": "scripts/run-tests-and-collect.js",
+  "command": "cargo test --workspace -- --nocapture --test-threads=1",
+  "note": "The script runs the real test binaries and parses their result lines. No pass/fail values are hardcoded. Raw output is in evidence/test_run.log. The testnet E2E suite is run separately by tools/e2e-testnet.js because it needs funded testnet accounts; its results live in evidence/testnet_e2e.json.",
+  "started_at_utc": "2026-12-20T09:25:52.035Z",
+  "duration_seconds": 455.7,
+  "cargo_exit_code": 0,
+  "suites": [
+    {
+      "binary": "unittests src/lib.rs",
+      "executable": "target/debug/build/guard-core/a3f3727c6e57fe09/out/guard_core-a3f3727c6e57fe09.exe",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "tests/properties.rs",
+      "executable": "target/debug/build/guard-core/cbfd919ad1890d5f/out/properties-cbfd919ad1890d5f.exe",
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0.06
+    },
+    {
+      "binary": "tests/unit.rs",
+      "executable": "target/debug/build/guard-core/af52531fe7e744cd/out/unit-af52531fe7e744cd.exe",
+      "passed": 41,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0.03
+    },
+    {
+      "binary": "unittests src/lib.rs",
+      "executable": "target/debug/build/lending-pool/e9bb1a1eeeb2778c/out/lending_pool-e9bb1a1eeeb2778c.exe",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "unittests src/lib.rs",
+      "executable": "target/debug/build/oracle-firewall/2fb66288d26fd0e7/out/oracle_firewall-2fb66288d26fd0e7.exe",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "tests/adversarial.rs",
+      "executable": "target/debug/build/oracle-firewall/d4e867a854de9a0a/out/adversarial-d4e867a854de9a0a.exe",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 3.81
+    },
+    {
+      "binary": "tests/auth.rs",
+      "executable": "target/debug/build/oracle-firewall/c62d9b26168b81e9/out/auth-c62d9b26168b81e9.exe",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 3.39
+    },
+    {
+      "binary": "tests/flow.rs",
+      "executable": "target/debug/build/oracle-firewall/b77255206ec61a5a/out/flow-b77255206ec61a5a.exe",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 7.68
+    },
+    {
+      "binary": "tests/incident.rs",
+      "executable": "target/debug/build/oracle-firewall/86626ed1bf8e774e/out/incident-86626ed1bf8e774e.exe",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 4.91
+    },
+    {
+      "binary": "tests/liquidation.rs",
+      "executable": "target/debug/build/oracle-firewall/8e9cebb971cf56d1/out/liquidation-8e9cebb971cf56d1.exe",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 6.66
+    },
+    {
+      "binary": "tests/policy.rs",
+      "executable": "target/debug/build/oracle-firewall/4ee8f2e6637e6ad2/out/policy-4ee8f2e6637e6ad2.exe",
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 23.16
+    },
+    {
+      "binary": "tests/replay.rs",
+      "executable": "target/debug/build/oracle-firewall/09725245b32437b8/out/replay-09725245b32437b8.exe",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 269.53
+    },
+    {
+      "binary": "unittests src/lib.rs",
+      "executable": "target/debug/build/oracle-registry/1f5dd7c6e48ff714/out/oracle_registry-1f5dd7c6e48ff714.exe",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "doc-tests guard_core",
+      "executable": null,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "doc-tests lending_pool",
+      "executable": null,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "doc-tests oracle_firewall",
+      "executable": null,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    },
+    {
+      "binary": "doc-tests oracle_registry",
+      "executable": null,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered_out": 0,
+      "result": "ok",
+      "duration_s": 0
+    }
+  ],
+  "totals": {
+    "passed": 100,
+    "failed": 0,
+    "ignored": 0
+  },
+  "case_counts_from_tests": [
+    {
+      "accepted_borrows_at_60pct_ltv": 712,
+      "accepted_decisions": 2145,
+      "breaker_rejected_days": 9,
+      "cases": 5020,
+      "circuit_breaker_rejections_code_12": 9,
+      "data": "data/observations.json (real daily XLM closes + volume from Coinbase, Kraken, Binance)",
+      "days_replayed": 721,
+      "final_user_usdc_restored": true,
+      "final_user_xlm_restored": true,
+      "first_date": "2024-12-29",
+      "last_date": "2026-12-19",
+      "over_ltv_borrow_rejections_code_15": 712,
+      "price_syncs": 712,
+      "rejected_decisions": 721,
+      "suite": "real_market_data_contract_replay",
+      "synced_days": 712
+    },
+    {
+      "borrow_accepted": 54,
+      "borrow_codes": {
+        "1": 16,
+        "8": 29,
+        "10": 11,
+        "11": 15,
+        "12": 112,
+        "15": 54,
+        "107": 25
+      },
+      "borrow_rejected": 262,
+      "cases": 1200,
+      "deposit_codes": {
+        "107": 11
+      },
+      "deposit_err": 11,
+      "deposit_ok": 191,
+      "final_stats": {
+        "accepted": 144,
+        "price_syncs": 72,
+        "rejected": 262
+      },
+      "invariants_checked_after_every_step": [
+        "pool_balance == tracked_liquidity + sum(collateral)",
+        "total_debt == sum(position.debt)",
+        "token_conservation == minted_supply",
+        "position flags consistent with zero amounts",
+        "accepted operations increment stats by exactly one and satisfy LTV/threshold bounds",
+        "rejected operations change no balance, position, price state or counter (except borrow_checked rejection receipt)",
+        "price state only moves on accepted operations"
+      ],
+      "liquidate_accepted": 3,
+      "liquidate_codes": {
+        "8": 18,
+        "10": 6,
+        "11": 9,
+        "12": 43,
+        "17": 58,
+        "23": 27,
+        "107": 13
+      },
+      "liquidate_err": 174,
+      "pauses": 45,
+      "repay_err": 102,
+      "repay_ok": 46,
+      "seed": "0x0f1ae5d020260222",
+      "skipped": 0,
+      "steps": 1200,
+      "suite": "seeded_randomized_scenarios_preserve_invariants",
+      "sync_codes": {
+        "8": 16,
+        "10": 8,
+        "11": 7,
+        "12": 41,
+        "107": 18
+      },
+      "sync_err": 90,
+      "sync_ok": 72,
+      "ticks": 767,
+      "unpauses": 5,
+      "users": 5,
+      "withdraw_accepted": 87,
+      "withdraw_codes": {
+        "8": 9,
+        "10": 1,
+        "11": 2,
+        "12": 9,
+        "15": 15,
+        "23": 15,
+        "107": 7
+      },
+      "withdraw_err": 58
+    }
+  ],
+  "case_accounting": {
+    "rust_test_functions_passed": 100,
+    "rust_test_functions_failed": 0,
+    "property_generated_cases": 3328,
+    "real_market_contract_replay_cases": 5020,
+    "randomized_scenario_steps": 1200,
+    "dataset_eval_cases": 15862,
+    "total_meaningful_generated_or_replayed_cases": 25410,
+    "property_test_detail": {
+      "properties": 13,
+      "cases_per_property": 256,
+      "source": "crates/guard-core/tests/properties.rs"
+    },
+    "real_market_replay_detail": {
+      "accepted_borrows_at_60pct_ltv": 712,
+      "accepted_decisions": 2145,
+      "breaker_rejected_days": 9,
+      "cases": 5020,
+      "circuit_breaker_rejections_code_12": 9,
+      "data": "data/observations.json (real daily XLM closes + volume from Coinbase, Kraken, Binance)",
+      "days_replayed": 721,
+      "final_user_usdc_restored": true,
+      "final_user_xlm_restored": true,
+      "first_date": "2024-12-29",
+      "last_date": "2026-12-19",
+      "over_ltv_borrow_rejections_code_15": 712,
+      "price_syncs": 712,
+      "rejected_decisions": 721,
+      "suite": "real_market_data_contract_replay",
+      "synced_days": 712
+    },
+    "randomized_scenario_detail": {
+      "borrow_accepted": 54,
+      "borrow_codes": {
+        "1": 16,
+        "8": 29,
+        "10": 11,
+        "11": 15,
+        "12": 112,
+        "15": 54,
+        "107": 25
+      },
+      "borrow_rejected": 262,
+      "cases": 1200,
+      "deposit_codes": {
+        "107": 11
+      },
+      "deposit_err": 11,
+      "deposit_ok": 191,
+      "final_stats": {
+        "accepted": 144,
+        "price_syncs": 72,
+        "rejected": 262
+      },
+      "invariants_checked_after_every_step": [
+        "pool_balance == tracked_liquidity + sum(collateral)",
+        "total_debt == sum(position.debt)",
+        "token_conservation == minted_supply",
+        "position flags consistent with zero amounts",
+        "accepted operations increment stats by exactly one and satisfy LTV/threshold bounds",
+        "rejected operations change no balance, position, price state or counter (except borrow_checked rejection receipt)",
+        "price state only moves on accepted operations"
+      ],
+      "liquidate_accepted": 3,
+      "liquidate_codes": {
+        "8": 18,
+        "10": 6,
+        "11": 9,
+        "12": 43,
+        "17": 58,
+        "23": 27,
+        "107": 13
+      },
+      "liquidate_err": 174,
+      "pauses": 45,
+      "repay_err": 102,
+      "repay_ok": 46,
+      "seed": "0x0f1ae5d020260222",
+      "skipped": 0,
+      "steps": 1200,
+      "suite": "seeded_randomized_scenarios_preserve_invariants",
+      "sync_codes": {
+        "8": 16,
+        "10": 8,
+        "11": 7,
+        "12": 41,
+        "107": 18
+      },
+      "sync_err": 90,
+      "sync_ok": 72,
+      "ticks": 767,
+      "unpauses": 5,
+      "users": 5,
+      "withdraw_accepted": 87,
+      "withdraw_codes": {
+        "8": 9,
+        "10": 1,
+        "11": 2,
+        "12": 9,
+        "15": 15,
+        "23": 15,
+        "107": 7
+      },
+      "withdraw_err": 58
+    },
+    "dataset_eval_detail": {
+      "path": "evidence/dataset_eval.json",
+      "generated_by": "cargo run -p oracle-firewall --example dataset_eval",
+      "case_count": {
+        "legit_expected_accept_operations": 2163,
+        "policy_boundary_operations": 721,
+        "real_snapshot_checks": 1442,
+        "total": 15862,
+        "unsafe_operations": 11536
+      },
+      "real_snapshot_checks": 1442,
+      "legit_operations": 2163,
+      "policy_boundary_operations": 721,
+      "unsafe_operations": 11536
+    },
+    "caveats": [
+      "The total counts case executions, not independent scenarios: property cases are random inputs, replay days repeat similar operations, and dataset evaluation cases are layered on the same 721 real days.",
+      "Rust test functions are not added to the generated-case total; they are reported separately.",
+      "No claim is made that every case is unique or adversarial; coverage and limitations are documented in docs/METHODOLOGY.md and docs/LIMITATIONS.md.",
+      "The testnet E2E cases are not included in this total; see evidence/testnet_e2e.json."
+    ]
+  }
+}

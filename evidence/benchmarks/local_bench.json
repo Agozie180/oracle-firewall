@@ -1,0 +1,4025 @@
+{
+  "caveats": [
+    "These are local host-metered costs, not testnet or mainnet measurements.",
+    "Native-host resource counters omit Wasm VM instantiation, Wasm bytecode reads, host XDR transaction round-trips and transaction size; real testnet simulation figures are recorded in evidence/testnet_e2e.json.",
+    "Fee fields are SDK estimates in stroops, not fees actually charged; actually charged testnet fees are in evidence/testnet_e2e.json.",
+    "No wall-clock time is reported here and local execution time is not network latency.",
+    "Amounts vary across samples (deposit 50-64 XLM, borrow 1-8 USDC) to avoid a single fixed-size artifact; medians are over 15 samples.",
+    "The baseline pools are operated by our own operator account on our own test assets; no third-party protocol was targeted or measured."
+  ],
+  "command": "cargo run -p oracle-firewall --example local_bench",
+  "comparisons": [
+    {
+      "baseline_operation": "deposit_collateral_baseline",
+      "median_fee_estimate_stroops": {
+        "baseline": 5176074,
+        "delta": 1153,
+        "protected": 5177227,
+        "protected_over_baseline": 1.000222755702488
+      },
+      "median_instructions": {
+        "baseline": 403247,
+        "delta": 307234,
+        "protected": 710481,
+        "protected_over_baseline": 1.761900274521571
+      },
+      "median_mem_bytes": {
+        "baseline": 116918,
+        "delta": 106496,
+        "protected": 223414
+      },
+      "median_memory_read_entries": {
+        "baseline": 8,
+        "delta": 2,
+        "protected": 10
+      },
+      "median_write_entries": {
+        "baseline": 4,
+        "delta": 0,
+        "protected": 4
+      },
+      "note": "Protected deposit adds pause/policy checks and a firewall event; no oracle access.",
+      "operation": "collateral_deposit",
+      "protected_operation": "deposit_collateral_protected"
+    },
+    {
+      "baseline_operation": "borrow_baseline",
+      "median_fee_estimate_stroops": {
+        "baseline": 3709079,
+        "delta": 8173,
+        "protected": 3717252,
+        "protected_over_baseline": 1.0022035119769626
+      },
+      "median_instructions": {
+        "baseline": 758835,
+        "delta": 921974,
+        "protected": 1680809,
+        "protected_over_baseline": 2.214986130054623
+      },
+      "median_mem_bytes": {
+        "baseline": 263977,
+        "delta": 347829,
+        "protected": 611806
+      },
+      "median_memory_read_entries": {
+        "baseline": 10,
+        "delta": 9,
+        "protected": 19
+      },
+      "median_write_entries": {
+        "baseline": 6,
+        "delta": 1,
+        "protected": 7
+      },
+      "note": "Protected figure includes two oracle snapshot reads and all risk checks for the same 100 XLM collateral and 1-8 USDC draw.",
+      "operation": "borrow",
+      "protected_operation": "borrow_protected_checked"
+    },
+    {
+      "baseline_operation": "borrow_baseline",
+      "median_fee_estimate_stroops": {
+        "baseline": 3709079,
+        "delta": 2979404,
+        "protected": 6688483,
+        "protected_over_baseline": 1.80327326541171
+      },
+      "median_instructions": {
+        "baseline": 758835,
+        "delta": 1838948,
+        "protected": 2597783,
+        "protected_over_baseline": 3.423383212424308
+      },
+      "median_mem_bytes": {
+        "baseline": 263977,
+        "delta": 759880,
+        "protected": 1023857
+      },
+      "median_memory_read_entries": {
+        "baseline": 10,
+        "delta": 12,
+        "protected": 22
+      },
+      "median_write_entries": {
+        "baseline": 6,
+        "delta": 3,
+        "protected": 9
+      },
+      "note": "Compares baseline borrow (after an unmeasured direct deposit) with the strict firewall.borrow that deposits collateral and borrows atomically.",
+      "operation": "borrow_with_inline_deposit",
+      "protected_operation": "borrow_protected_strict_inline_collateral"
+    },
+    {
+      "baseline_operation": "withdraw_baseline_with_debt",
+      "median_fee_estimate_stroops": {
+        "baseline": 2213837,
+        "delta": 7817,
+        "protected": 2221654,
+        "protected_over_baseline": 1.0035309735992306
+      },
+      "median_instructions": {
+        "baseline": 794372,
+        "delta": 977659,
+        "protected": 1772031,
+        "protected_over_baseline": 2.2307319492630655
+      },
+      "median_mem_bytes": {
+        "baseline": 319870,
+        "delta": 483230,
+        "protected": 803100
+      },
+      "median_memory_read_entries": {
+        "baseline": 8,
+        "delta": 9,
+        "protected": 17
+      },
+      "median_write_entries": {
+        "baseline": 4,
+        "delta": 1,
+        "protected": 5
+      },
+      "note": "Protected figure includes two oracle snapshot reads and the liquidation-threshold check.",
+      "operation": "withdraw_with_debt",
+      "protected_operation": "withdraw_protected_with_debt"
+    },
+    {
+      "baseline_operation": "withdraw_baseline_with_debt",
+      "median_fee_estimate_stroops": {
+        "baseline": 2213837,
+        "delta": 7487,
+        "protected": 2221324,
+        "protected_over_baseline": 1.003381911134379
+      },
+      "median_instructions": {
+        "baseline": 794372,
+        "delta": 549451,
+        "protected": 1343823,
+        "protected_over_baseline": 1.6916797168077424
+      },
+      "median_mem_bytes": {
+        "baseline": 319870,
+        "delta": 270382,
+        "protected": 590252
+      },
+      "median_memory_read_entries": {
+        "baseline": 8,
+        "delta": 2,
+        "protected": 10
+      },
+      "median_write_entries": {
+        "baseline": 4,
+        "delta": 1,
+        "protected": 5
+      },
+      "note": "Reference only: the baseline row is a withdrawal WITH debt (the pool has no zero-debt comparison that is meaningfully different), the protected row has no oracle read.",
+      "operation": "withdraw_without_debt",
+      "protected_operation": "withdraw_protected_zero_debt"
+    }
+  ],
+  "environment": {
+    "execution_model": "Soroban native test host (contracts registered natively, not executed as Wasm)",
+    "fee_estimate_basis": "env.cost_estimate().fee(): soroban-sdk 30.1.0 mainnet fee snapshot (2026-07-10), fee_per_instruction_increment=7, rent rates as documented by the SDK; see the SDK caveat that storage rent is a deliberate overestimate",
+    "soroban_sdk": "30.1.0"
+  },
+  "generated_by": "crates/oracle-firewall/examples/local_bench.rs",
+  "micro_scenarios": {
+    "final_stats": {
+      "accepted": 10,
+      "price_syncs": 0,
+      "rejected": 15
+    },
+    "legit": {
+      "acceptance_rate": 1.0,
+      "accepted": 10,
+      "cases": 10,
+      "details": [
+        {
+          "accepted": true,
+          "case": "borrow_at_10pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 110000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_20pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 220000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_30pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 330000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_40pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 450000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_50pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 560000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_60pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 670000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_65pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 730000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_70pct_of_capacity",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 780000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_exact_capacity_a",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 1120000000
+        },
+        {
+          "accepted": true,
+          "case": "borrow_at_exact_capacity_b",
+          "code": 0,
+          "expected": "accepted",
+          "requested_tokens": 1120000000
+        }
+      ],
+      "false_positive_rate": 0.0,
+      "rejected": 0
+    },
+    "position_after_all_rejections_unchanged": true,
+    "purpose": "fixed sanity matrix confirming the benchmarked paths accept legitimate operations and reject unsafe ones; not a statistical evaluation",
+    "unsafe": {
+      "accepted": 0,
+      "cases": 17,
+      "code_matches_expected": 17,
+      "details": [
+        {
+          "accepted": false,
+          "case": "single_source_pump_2x",
+          "code": 11,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 11,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "single_source_pump_10x",
+          "code": 11,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 11,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "single_source_dump_1000x",
+          "code": 11,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 11,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "all_source_pump_2x",
+          "code": 12,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 12,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "all_source_pump_10x",
+          "code": 12,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 12,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "all_source_dump_half",
+          "code": 12,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 12,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "stale_61s",
+          "code": 8,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 8,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "thin_liquidity_below_floor",
+          "code": 10,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 10,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "one_stale_source_among_three",
+          "code": 8,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 8,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "future_timestamp_5s",
+          "code": 9,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 9,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "borrow_above_ltv_cap",
+          "code": 15,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 15,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "paused_firewall",
+          "code": 107,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 107,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "collateral_disabled",
+          "code": 20,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 20,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "borrow_disabled",
+          "code": 21,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 21,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "withdraw_wrong_asset",
+          "code": 23,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 23,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "zero_amount",
+          "code": 1,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 1,
+          "rejected": true
+        },
+        {
+          "accepted": false,
+          "case": "quorum_only_two_sources_published",
+          "code": 7,
+          "code_matches": true,
+          "expected": "rejected",
+          "expected_code": 7,
+          "rejected": true
+        }
+      ],
+      "rejected": 17,
+      "rejection_rate": 1.0
+    }
+  },
+  "operations": {
+    "borrow_baseline": {
+      "category": "baseline",
+      "contract_events_size_bytes": {
+        "max": 468,
+        "median": 468,
+        "min": 468
+      },
+      "description": "lending_pool.borrow called directly by the operator guard (collateral already deposited); NO price or LTV check",
+      "disk_read_bytes": {
+        "max": 92,
+        "median": 92,
+        "min": 92
+      },
+      "disk_read_entries": {
+        "max": 1,
+        "median": 1,
+        "min": 1
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 2286,
+          "median": 2286,
+          "min": 2286
+        },
+        "instructions": {
+          "max": 581,
+          "median": 532,
+          "min": 475
+        },
+        "persistent_rent": {
+          "max": 2967624,
+          "median": 1485083,
+          "min": 1485083
+        },
+        "read_bytes": {
+          "max": 41,
+          "median": 41,
+          "min": 41
+        },
+        "read_entries": {
+          "max": 10941,
+          "median": 10941,
+          "min": 10941
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 5191614,
+          "median": 3709079,
+          "min": 3709016
+        },
+        "write_bytes": {
+          "max": 981,
+          "median": 981,
+          "min": 981
+        },
+        "write_entries": {
+          "max": 15000,
+          "median": 15000,
+          "min": 15000
+        }
+      },
+      "instructions": {
+        "max": 829596,
+        "median": 758835,
+        "min": 678429
+      },
+      "mem_bytes": {
+        "max": 295393,
+        "median": 263977,
+        "min": 227325
+      },
+      "memory_read_entries": {
+        "max": 10,
+        "median": 10,
+        "min": 10
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 306892800,
+        "median": 153446400,
+        "min": 153446400
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 5191614,
+          "instructions": 758835,
+          "mem_bytes": 271580,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709016,
+          "instructions": 678429,
+          "mem_bytes": 227325,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709032,
+          "instructions": 701050,
+          "mem_bytes": 232561,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709036,
+          "instructions": 706351,
+          "mem_bytes": 237797,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709049,
+          "instructions": 724993,
+          "mem_bytes": 243033,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709047,
+          "instructions": 722590,
+          "mem_bytes": 248269,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709051,
+          "instructions": 728194,
+          "mem_bytes": 253505,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709071,
+          "instructions": 755909,
+          "mem_bytes": 258741,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709079,
+          "instructions": 768439,
+          "mem_bytes": 263977,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709088,
+          "instructions": 780998,
+          "mem_bytes": 269213,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709093,
+          "instructions": 787304,
+          "mem_bytes": 274449,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709102,
+          "instructions": 800529,
+          "mem_bytes": 279685,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709111,
+          "instructions": 813173,
+          "mem_bytes": 284921,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709122,
+          "instructions": 829596,
+          "mem_bytes": 290157,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 468,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3709121,
+          "instructions": 828442,
+          "mem_bytes": 295393,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1148,
+          "write_entries": 6
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 1148,
+        "median": 1148,
+        "min": 1148
+      },
+      "write_entries": {
+        "max": 6,
+        "median": 6,
+        "min": 6
+      }
+    },
+    "borrow_protected_checked": {
+      "category": "protected",
+      "contract_events_size_bytes": {
+        "max": 740,
+        "median": 740,
+        "min": 740
+      },
+      "description": "firewall.borrow_checked: reads XLM + USDC snapshots, validates sources/staleness/deviation/circuit breaker, checks LTV and exposure, calls pool.borrow, records stats and events (collateral already deposited)",
+      "disk_read_bytes": {
+        "max": 92,
+        "median": 92,
+        "min": 92
+      },
+      "disk_read_entries": {
+        "max": 1,
+        "median": 1,
+        "min": 1
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 3614,
+          "median": 3614,
+          "min": 3614
+        },
+        "instructions": {
+          "max": 1240,
+          "median": 1177,
+          "min": 1127
+        },
+        "persistent_rent": {
+          "max": 2967624,
+          "median": 1485083,
+          "min": 1485083
+        },
+        "read_bytes": {
+          "max": 41,
+          "median": 41,
+          "min": 41
+        },
+        "read_entries": {
+          "max": 12504,
+          "median": 12504,
+          "min": 12504
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 5199783,
+          "median": 3717252,
+          "min": 3717192
+        },
+        "write_bytes": {
+          "max": 3114,
+          "median": 3114,
+          "min": 3114
+        },
+        "write_entries": {
+          "max": 17500,
+          "median": 17500,
+          "min": 17500
+        }
+      },
+      "instructions": {
+        "max": 1771400,
+        "median": 1680809,
+        "min": 1609359
+      },
+      "mem_bytes": {
+        "max": 668450,
+        "median": 611806,
+        "min": 563254
+      },
+      "memory_read_entries": {
+        "max": 19,
+        "median": 19,
+        "min": 19
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 306892800,
+        "median": 153446400,
+        "min": 153446400
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 5199783,
+          "instructions": 1680809,
+          "mem_bytes": 602289,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717192,
+          "instructions": 1609359,
+          "mem_bytes": 563254,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717200,
+          "instructions": 1620880,
+          "mem_bytes": 571346,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717202,
+          "instructions": 1622891,
+          "mem_bytes": 579438,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717219,
+          "instructions": 1647358,
+          "mem_bytes": 587530,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717231,
+          "instructions": 1665571,
+          "mem_bytes": 595622,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717226,
+          "instructions": 1658538,
+          "mem_bytes": 603714,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717240,
+          "instructions": 1677235,
+          "mem_bytes": 611806,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717252,
+          "instructions": 1695144,
+          "mem_bytes": 619898,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717265,
+          "instructions": 1713801,
+          "mem_bytes": 627990,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717272,
+          "instructions": 1723334,
+          "mem_bytes": 636082,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717273,
+          "instructions": 1724665,
+          "mem_bytes": 644174,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717282,
+          "instructions": 1737318,
+          "mem_bytes": 652266,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717292,
+          "instructions": 1752799,
+          "mem_bytes": 660358,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        },
+        {
+          "contract_events_size_bytes": 740,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 3717305,
+          "instructions": 1771400,
+          "mem_bytes": 668450,
+          "memory_read_entries": 19,
+          "persistent_rent_ledger_bytes": 153446400,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3644,
+          "write_entries": 7
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 3644,
+        "median": 3644,
+        "min": 3644
+      },
+      "write_entries": {
+        "max": 7,
+        "median": 7,
+        "min": 7
+      }
+    },
+    "borrow_protected_strict_inline_collateral": {
+      "category": "protected",
+      "contract_events_size_bytes": {
+        "max": 1168,
+        "median": 1168,
+        "min": 1168
+      },
+      "description": "firewall.borrow: same checks as borrow_checked plus inline collateral deposit; reverts instead of returning a decision",
+      "disk_read_bytes": {
+        "max": 92,
+        "median": 92,
+        "min": 92
+      },
+      "disk_read_entries": {
+        "max": 1,
+        "median": 1,
+        "min": 1
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 5704,
+          "median": 5704,
+          "min": 5704
+        },
+        "instructions": {
+          "max": 1910,
+          "median": 1819,
+          "min": 1758
+        },
+        "persistent_rent": {
+          "max": 4445083,
+          "median": 4445083,
+          "min": 4445083
+        },
+        "read_bytes": {
+          "max": 41,
+          "median": 41,
+          "min": 41
+        },
+        "read_entries": {
+          "max": 15630,
+          "median": 15630,
+          "min": 15630
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 6688574,
+          "median": 6688483,
+          "min": 6688422
+        },
+        "write_bytes": {
+          "max": 3497,
+          "median": 3497,
+          "min": 3497
+        },
+        "write_entries": {
+          "max": 22500,
+          "median": 22500,
+          "min": 22500
+        }
+      },
+      "instructions": {
+        "max": 2727810,
+        "median": 2597783,
+        "min": 2510466
+      },
+      "mem_bytes": {
+        "max": 1095257,
+        "median": 1023857,
+        "min": 952457
+      },
+      "memory_read_entries": {
+        "max": 22,
+        "median": 22,
+        "min": 22
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 460339200,
+        "median": 460339200,
+        "min": 460339200
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688422,
+          "instructions": 2510466,
+          "mem_bytes": 952457,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688433,
+          "instructions": 2526146,
+          "mem_bytes": 962657,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688436,
+          "instructions": 2530938,
+          "mem_bytes": 972857,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688451,
+          "instructions": 2552425,
+          "mem_bytes": 983057,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688472,
+          "instructions": 2581507,
+          "mem_bytes": 993257,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688482,
+          "instructions": 2596699,
+          "mem_bytes": 1003457,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688483,
+          "instructions": 2597783,
+          "mem_bytes": 1013657,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688481,
+          "instructions": 2595071,
+          "mem_bytes": 1023857,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688515,
+          "instructions": 2642867,
+          "mem_bytes": 1034057,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688528,
+          "instructions": 2662407,
+          "mem_bytes": 1044257,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688542,
+          "instructions": 2681765,
+          "mem_bytes": 1054457,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688546,
+          "instructions": 2688528,
+          "mem_bytes": 1064657,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688563,
+          "instructions": 2711682,
+          "mem_bytes": 1074857,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688574,
+          "instructions": 2727810,
+          "mem_bytes": 1085057,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        },
+        {
+          "contract_events_size_bytes": 1168,
+          "disk_read_bytes": 92,
+          "disk_read_entries": 1,
+          "fee_estimate_stroops_total": 6688567,
+          "instructions": 2717200,
+          "mem_bytes": 1095257,
+          "memory_read_entries": 22,
+          "persistent_rent_ledger_bytes": 460339200,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 4092,
+          "write_entries": 9
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 4092,
+        "median": 4092,
+        "min": 4092
+      },
+      "write_entries": {
+        "max": 9,
+        "median": 9,
+        "min": 9
+      }
+    },
+    "deposit_collateral_baseline": {
+      "category": "baseline",
+      "contract_events_size_bytes": {
+        "max": 428,
+        "median": 428,
+        "min": 428
+      },
+      "description": "lending_pool.deposit_collateral called directly by the user (no firewall)",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 2090,
+          "median": 2090,
+          "min": 2090
+        },
+        "instructions": {
+          "max": 317,
+          "median": 283,
+          "min": 242
+        },
+        "persistent_rent": {
+          "max": 2962542,
+          "median": 2962542,
+          "min": 2962542
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 6252,
+          "median": 6252,
+          "min": 6252
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 5176108,
+          "median": 5176074,
+          "min": 5176033
+        },
+        "write_bytes": {
+          "max": 698,
+          "median": 698,
+          "min": 698
+        },
+        "write_entries": {
+          "max": 10000,
+          "median": 10000,
+          "min": 10000
+        }
+      },
+      "instructions": {
+        "max": 452456,
+        "median": 403247,
+        "min": 344726
+      },
+      "mem_bytes": {
+        "max": 140718,
+        "median": 116918,
+        "min": 93118
+      },
+      "memory_read_entries": {
+        "max": 8,
+        "median": 8,
+        "min": 8
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 306892800,
+        "median": 306892800,
+        "min": 306892800
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176033,
+          "instructions": 344726,
+          "mem_bytes": 93118,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176043,
+          "instructions": 359739,
+          "mem_bytes": 96518,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176046,
+          "instructions": 363032,
+          "mem_bytes": 99918,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176052,
+          "instructions": 372491,
+          "mem_bytes": 103318,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176065,
+          "instructions": 391008,
+          "mem_bytes": 106718,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176069,
+          "instructions": 396733,
+          "mem_bytes": 110118,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176068,
+          "instructions": 394966,
+          "mem_bytes": 113518,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176074,
+          "instructions": 403247,
+          "mem_bytes": 116918,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176082,
+          "instructions": 414674,
+          "mem_bytes": 120318,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176085,
+          "instructions": 419975,
+          "mem_bytes": 123718,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176097,
+          "instructions": 436634,
+          "mem_bytes": 127118,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176082,
+          "instructions": 415499,
+          "mem_bytes": 130518,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176085,
+          "instructions": 419936,
+          "mem_bytes": 133918,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176097,
+          "instructions": 436163,
+          "mem_bytes": 137318,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5176108,
+          "instructions": 452456,
+          "mem_bytes": 140718,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 816,
+        "median": 816,
+        "min": 816
+      },
+      "write_entries": {
+        "max": 4,
+        "median": 4,
+        "min": 4
+      }
+    },
+    "deposit_collateral_protected": {
+      "category": "protected",
+      "contract_events_size_bytes": {
+        "max": 620,
+        "median": 620,
+        "min": 620
+      },
+      "description": "firewall.deposit: policy + pause check, then pool.deposit_collateral, emits fw/deposit",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 3028,
+          "median": 3028,
+          "min": 3028
+        },
+        "instructions": {
+          "max": 522,
+          "median": 498,
+          "min": 458
+        },
+        "persistent_rent": {
+          "max": 2962542,
+          "median": 2962542,
+          "min": 2962542
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 6252,
+          "median": 6252,
+          "min": 6252
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 5177251,
+          "median": 5177227,
+          "min": 5177187
+        },
+        "write_bytes": {
+          "max": 698,
+          "median": 698,
+          "min": 698
+        },
+        "write_entries": {
+          "max": 10000,
+          "median": 10000,
+          "min": 10000
+        }
+      },
+      "instructions": {
+        "max": 744977,
+        "median": 710481,
+        "min": 653313
+      },
+      "mem_bytes": {
+        "max": 249594,
+        "median": 223414,
+        "min": 197234
+      },
+      "memory_read_entries": {
+        "max": 10,
+        "median": 10,
+        "min": 10
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 306892800,
+        "median": 306892800,
+        "min": 306892800
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177187,
+          "instructions": 653313,
+          "mem_bytes": 197234,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177191,
+          "instructions": 659836,
+          "mem_bytes": 200974,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177202,
+          "instructions": 675621,
+          "mem_bytes": 204714,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177209,
+          "instructions": 684420,
+          "mem_bytes": 208454,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177214,
+          "instructions": 691901,
+          "mem_bytes": 212194,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177214,
+          "instructions": 691892,
+          "mem_bytes": 215934,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177220,
+          "instructions": 700955,
+          "mem_bytes": 219674,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177227,
+          "instructions": 710546,
+          "mem_bytes": 223414,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177227,
+          "instructions": 710481,
+          "mem_bytes": 227154,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177232,
+          "instructions": 717404,
+          "mem_bytes": 230894,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177239,
+          "instructions": 728399,
+          "mem_bytes": 234634,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177244,
+          "instructions": 735698,
+          "mem_bytes": 238374,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177243,
+          "instructions": 732873,
+          "mem_bytes": 242114,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177247,
+          "instructions": 738796,
+          "mem_bytes": 245854,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 5177251,
+          "instructions": 744977,
+          "mem_bytes": 249594,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 306892800,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 816,
+          "write_entries": 4
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 816,
+        "median": 816,
+        "min": 816
+      },
+      "write_entries": {
+        "max": 4,
+        "median": 4,
+        "min": 4
+      }
+    },
+    "publish_observation": {
+      "category": "oracle",
+      "contract_events_size_bytes": {
+        "max": 204,
+        "median": 204,
+        "min": 204
+      },
+      "description": "registry.publish: one publisher writes one signed (in production) price observation for XLM",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 997,
+          "median": 997,
+          "min": 997
+        },
+        "instructions": {
+          "max": 95,
+          "median": 91,
+          "min": 87
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 3126,
+          "median": 3126,
+          "min": 3126
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 2203756,
+          "median": 2203752,
+          "min": 2203748
+        },
+        "write_bytes": {
+          "max": 329,
+          "median": 329,
+          "min": 329
+        },
+        "write_entries": {
+          "max": 5000,
+          "median": 5000,
+          "min": 5000
+        }
+      },
+      "instructions": {
+        "max": 134755,
+        "median": 129278,
+        "min": 123341
+      },
+      "mem_bytes": {
+        "max": 39293,
+        "median": 37389,
+        "min": 35485
+      },
+      "memory_read_entries": {
+        "max": 5,
+        "median": 5,
+        "min": 5
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203748,
+          "instructions": 123341,
+          "mem_bytes": 35485,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203752,
+          "instructions": 129278,
+          "mem_bytes": 35757,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203750,
+          "instructions": 126812,
+          "mem_bytes": 36029,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203755,
+          "instructions": 133149,
+          "mem_bytes": 36301,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203752,
+          "instructions": 129813,
+          "mem_bytes": 36573,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203750,
+          "instructions": 127032,
+          "mem_bytes": 36845,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203753,
+          "instructions": 130792,
+          "mem_bytes": 37117,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203750,
+          "instructions": 126767,
+          "mem_bytes": 37389,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203749,
+          "instructions": 125161,
+          "mem_bytes": 37661,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203755,
+          "instructions": 133254,
+          "mem_bytes": 37933,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203749,
+          "instructions": 124424,
+          "mem_bytes": 38205,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203754,
+          "instructions": 131619,
+          "mem_bytes": 38477,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203756,
+          "instructions": 134755,
+          "mem_bytes": 38749,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203750,
+          "instructions": 126674,
+          "mem_bytes": 39021,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        },
+        {
+          "contract_events_size_bytes": 204,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2203755,
+          "instructions": 133316,
+          "mem_bytes": 39293,
+          "memory_read_entries": 5,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 384,
+          "write_entries": 2
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 384,
+        "median": 384,
+        "min": 384
+      },
+      "write_entries": {
+        "max": 2,
+        "median": 2,
+        "min": 2
+      }
+    },
+    "registry_get_snapshot_read": {
+      "category": "oracle",
+      "contract_events_size_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "description": "registry.get_snapshot read in isolation (3 sources)",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "instructions": {
+          "max": 74,
+          "median": 74,
+          "min": 74
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "temporary_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "total": {
+          "max": 74,
+          "median": 74,
+          "min": 74
+        },
+        "write_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "write_entries": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        }
+      },
+      "instructions": {
+        "max": 104625,
+        "median": 104625,
+        "min": 104625
+      },
+      "mem_bytes": {
+        "max": 18203,
+        "median": 18203,
+        "min": 18203
+      },
+      "memory_read_entries": {
+        "max": 4,
+        "median": 4,
+        "min": 4
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        },
+        {
+          "contract_events_size_bytes": 0,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 74,
+          "instructions": 104625,
+          "mem_bytes": 18203,
+          "memory_read_entries": 4,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 0,
+          "write_entries": 0
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "write_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "write_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      }
+    },
+    "repay_direct": {
+      "category": "shared",
+      "contract_events_size_bytes": {
+        "max": 428,
+        "median": 428,
+        "min": 428
+      },
+      "description": "lending_pool.repay called directly by the borrower; identical for protected and baseline pools, no oracle or guard check",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 2090,
+          "median": 2090,
+          "min": 2090
+        },
+        "instructions": {
+          "max": 1048,
+          "median": 1000,
+          "min": 942
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 9378,
+          "median": 9378,
+          "min": 9378
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 2222676,
+          "median": 2222628,
+          "min": 2222570
+        },
+        "write_bytes": {
+          "max": 951,
+          "median": 951,
+          "min": 951
+        },
+        "write_entries": {
+          "max": 15000,
+          "median": 15000,
+          "min": 15000
+        }
+      },
+      "instructions": {
+        "max": 1495889,
+        "median": 1428041,
+        "min": 1345091
+      },
+      "mem_bytes": {
+        "max": 644873,
+        "median": 610601,
+        "min": 576329
+      },
+      "memory_read_entries": {
+        "max": 10,
+        "median": 10,
+        "min": 10
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222570,
+          "instructions": 1345091,
+          "mem_bytes": 576329,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222579,
+          "instructions": 1358360,
+          "mem_bytes": 581225,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222583,
+          "instructions": 1363987,
+          "mem_bytes": 586121,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222593,
+          "instructions": 1378036,
+          "mem_bytes": 591017,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222610,
+          "instructions": 1402207,
+          "mem_bytes": 595913,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222613,
+          "instructions": 1406684,
+          "mem_bytes": 600809,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222628,
+          "instructions": 1428041,
+          "mem_bytes": 605705,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222624,
+          "instructions": 1422218,
+          "mem_bytes": 610601,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222642,
+          "instructions": 1447191,
+          "mem_bytes": 615497,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222636,
+          "instructions": 1439616,
+          "mem_bytes": 620393,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222644,
+          "instructions": 1450559,
+          "mem_bytes": 625289,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222653,
+          "instructions": 1463674,
+          "mem_bytes": 630185,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222652,
+          "instructions": 1461505,
+          "mem_bytes": 635081,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222661,
+          "instructions": 1474778,
+          "mem_bytes": 639977,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2222676,
+          "instructions": 1495889,
+          "mem_bytes": 644873,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 1112,
+          "write_entries": 6
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 1112,
+        "median": 1112,
+        "min": 1112
+      },
+      "write_entries": {
+        "max": 6,
+        "median": 6,
+        "min": 6
+      }
+    },
+    "sync_price": {
+      "category": "oracle",
+      "contract_events_size_bytes": {
+        "max": 176,
+        "median": 176,
+        "min": 176
+      },
+      "description": "firewall.sync_price: reads 3 sources, validates, updates accepted price and counters",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 860,
+          "median": 860,
+          "min": 860
+        },
+        "instructions": {
+          "max": 305,
+          "median": 305,
+          "min": 305
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 1563,
+          "median": 1563,
+          "min": 1563
+        },
+        "temporary_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "total": {
+          "max": 7361,
+          "median": 7361,
+          "min": 7361
+        },
+        "write_bytes": {
+          "max": 2133,
+          "median": 2133,
+          "min": 2133
+        },
+        "write_entries": {
+          "max": 2500,
+          "median": 2500,
+          "min": 2500
+        }
+      },
+      "instructions": {
+        "max": 435647,
+        "median": 435647,
+        "min": 435647
+      },
+      "mem_bytes": {
+        "max": 102794,
+        "median": 102794,
+        "min": 102794
+      },
+      "memory_read_entries": {
+        "max": 6,
+        "median": 6,
+        "min": 6
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        },
+        {
+          "contract_events_size_bytes": 176,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 7361,
+          "instructions": 435647,
+          "mem_bytes": 102794,
+          "memory_read_entries": 6,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 0,
+          "write_bytes": 2496,
+          "write_entries": 1
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "write_bytes": {
+        "max": 2496,
+        "median": 2496,
+        "min": 2496
+      },
+      "write_entries": {
+        "max": 1,
+        "median": 1,
+        "min": 1
+      }
+    },
+    "withdraw_baseline_with_debt": {
+      "category": "baseline",
+      "contract_events_size_bytes": {
+        "max": 428,
+        "median": 428,
+        "min": 428
+      },
+      "description": "lending_pool.withdraw_collateral called directly by the operator guard while debt is open; NO health check",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 2090,
+          "median": 2090,
+          "min": 2090
+        },
+        "instructions": {
+          "max": 592,
+          "median": 557,
+          "min": 528
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 6252,
+          "median": 6252,
+          "min": 6252
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 2213872,
+          "median": 2213837,
+          "min": 2213808
+        },
+        "write_bytes": {
+          "max": 729,
+          "median": 729,
+          "min": 729
+        },
+        "write_entries": {
+          "max": 10000,
+          "median": 10000,
+          "min": 10000
+        }
+      },
+      "instructions": {
+        "max": 844377,
+        "median": 794372,
+        "min": 753727
+      },
+      "mem_bytes": {
+        "max": 346526,
+        "median": 319870,
+        "min": 293214
+      },
+      "memory_read_entries": {
+        "max": 8,
+        "median": 8,
+        "min": 8
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213808,
+          "instructions": 753727,
+          "mem_bytes": 293214,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213811,
+          "instructions": 757530,
+          "mem_bytes": 297022,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213815,
+          "instructions": 764039,
+          "mem_bytes": 300830,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213812,
+          "instructions": 759338,
+          "mem_bytes": 304638,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213817,
+          "instructions": 766839,
+          "mem_bytes": 308446,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213809,
+          "instructions": 755666,
+          "mem_bytes": 312254,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213814,
+          "instructions": 761933,
+          "mem_bytes": 316062,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213837,
+          "instructions": 794372,
+          "mem_bytes": 319870,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213842,
+          "instructions": 801631,
+          "mem_bytes": 323678,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213846,
+          "instructions": 807956,
+          "mem_bytes": 327486,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213851,
+          "instructions": 815353,
+          "mem_bytes": 331294,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213853,
+          "instructions": 817704,
+          "mem_bytes": 335102,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213858,
+          "instructions": 824859,
+          "mem_bytes": 338910,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213867,
+          "instructions": 838560,
+          "mem_bytes": 342718,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        },
+        {
+          "contract_events_size_bytes": 428,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2213872,
+          "instructions": 844377,
+          "mem_bytes": 346526,
+          "memory_read_entries": 8,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 852,
+          "write_entries": 4
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 852,
+        "median": 852,
+        "min": 852
+      },
+      "write_entries": {
+        "max": 4,
+        "median": 4,
+        "min": 4
+      }
+    },
+    "withdraw_protected_with_debt": {
+      "category": "protected",
+      "contract_events_size_bytes": {
+        "max": 620,
+        "median": 620,
+        "min": 620
+      },
+      "description": "firewall.withdraw with open debt: reads XLM + USDC snapshots, checks the 80% liquidation threshold, calls pool.withdraw_collateral",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 3028,
+          "median": 3028,
+          "min": 3028
+        },
+        "instructions": {
+          "max": 1287,
+          "median": 1241,
+          "min": 1205
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 7815,
+          "median": 7815,
+          "min": 7815
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 2221700,
+          "median": 2221654,
+          "min": 2221618
+        },
+        "write_bytes": {
+          "max": 2861,
+          "median": 2861,
+          "min": 2861
+        },
+        "write_entries": {
+          "max": 12500,
+          "median": 12500,
+          "min": 12500
+        }
+      },
+      "instructions": {
+        "max": 1838173,
+        "median": 1772031,
+        "min": 1720339
+      },
+      "mem_bytes": {
+        "max": 848796,
+        "median": 803100,
+        "min": 757404
+      },
+      "memory_read_entries": {
+        "max": 17,
+        "median": 17,
+        "min": 17
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221622,
+          "instructions": 1726361,
+          "mem_bytes": 757404,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221618,
+          "instructions": 1721395,
+          "mem_bytes": 763932,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221618,
+          "instructions": 1720339,
+          "mem_bytes": 770460,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221632,
+          "instructions": 1740625,
+          "mem_bytes": 776988,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221638,
+          "instructions": 1748921,
+          "mem_bytes": 783516,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221639,
+          "instructions": 1751005,
+          "mem_bytes": 790044,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221643,
+          "instructions": 1757055,
+          "mem_bytes": 796572,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221654,
+          "instructions": 1772031,
+          "mem_bytes": 803100,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221661,
+          "instructions": 1782521,
+          "mem_bytes": 809628,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221667,
+          "instructions": 1791329,
+          "mem_bytes": 816156,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221679,
+          "instructions": 1808209,
+          "mem_bytes": 822684,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221688,
+          "instructions": 1820129,
+          "mem_bytes": 829212,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221693,
+          "instructions": 1827429,
+          "mem_bytes": 835740,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221690,
+          "instructions": 1823573,
+          "mem_bytes": 842268,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221700,
+          "instructions": 1838173,
+          "mem_bytes": 848796,
+          "memory_read_entries": 17,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3348,
+          "write_entries": 5
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 3348,
+        "median": 3348,
+        "min": 3348
+      },
+      "write_entries": {
+        "max": 5,
+        "median": 5,
+        "min": 5
+      }
+    },
+    "withdraw_protected_zero_debt": {
+      "category": "protected",
+      "contract_events_size_bytes": {
+        "max": 620,
+        "median": 620,
+        "min": 620
+      },
+      "description": "firewall.withdraw with no debt: policy + position checks, no oracle read",
+      "disk_read_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "disk_read_entries": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "fee_estimate_stroops": {
+        "events": {
+          "max": 3028,
+          "median": 3028,
+          "min": 3028
+        },
+        "instructions": {
+          "max": 967,
+          "median": 941,
+          "min": 905
+        },
+        "persistent_rent": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_bytes": {
+          "max": 0,
+          "median": 0,
+          "min": 0
+        },
+        "read_entries": {
+          "max": 7815,
+          "median": 7815,
+          "min": 7815
+        },
+        "temporary_rent": {
+          "max": 2194209,
+          "median": 2194209,
+          "min": 2194209
+        },
+        "total": {
+          "max": 2221350,
+          "median": 2221324,
+          "min": 2221288
+        },
+        "write_bytes": {
+          "max": 2831,
+          "median": 2831,
+          "min": 2831
+        },
+        "write_entries": {
+          "max": 12500,
+          "median": 12500,
+          "min": 12500
+        }
+      },
+      "instructions": {
+        "max": 1381421,
+        "median": 1343823,
+        "min": 1292827
+      },
+      "mem_bytes": {
+        "max": 618812,
+        "median": 590252,
+        "min": 561692
+      },
+      "memory_read_entries": {
+        "max": 10,
+        "median": 10,
+        "min": 10
+      },
+      "persistent_rent_ledger_bytes": {
+        "max": 0,
+        "median": 0,
+        "min": 0
+      },
+      "raw_samples": [
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221288,
+          "instructions": 1292827,
+          "mem_bytes": 561692,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221298,
+          "instructions": 1305791,
+          "mem_bytes": 565772,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221302,
+          "instructions": 1312061,
+          "mem_bytes": 569852,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221306,
+          "instructions": 1318197,
+          "mem_bytes": 573932,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221318,
+          "instructions": 1334447,
+          "mem_bytes": 578012,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221316,
+          "instructions": 1332109,
+          "mem_bytes": 582092,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221321,
+          "instructions": 1338787,
+          "mem_bytes": 586172,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221324,
+          "instructions": 1343823,
+          "mem_bytes": 590252,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221335,
+          "instructions": 1359681,
+          "mem_bytes": 594332,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221332,
+          "instructions": 1355681,
+          "mem_bytes": 598412,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221336,
+          "instructions": 1361009,
+          "mem_bytes": 602492,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221334,
+          "instructions": 1357557,
+          "mem_bytes": 606572,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221346,
+          "instructions": 1374315,
+          "mem_bytes": 610652,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221347,
+          "instructions": 1376835,
+          "mem_bytes": 614732,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        },
+        {
+          "contract_events_size_bytes": 620,
+          "disk_read_bytes": 0,
+          "disk_read_entries": 0,
+          "fee_estimate_stroops_total": 2221350,
+          "instructions": 1381421,
+          "mem_bytes": 618812,
+          "memory_read_entries": 10,
+          "persistent_rent_ledger_bytes": 0,
+          "temporary_rent_ledger_bytes": 454463928,
+          "write_bytes": 3312,
+          "write_entries": 5
+        }
+      ],
+      "samples": 15,
+      "temporary_rent_ledger_bytes": {
+        "max": 454463928,
+        "median": 454463928,
+        "min": 454463928
+      },
+      "write_bytes": {
+        "max": 3312,
+        "median": 3312,
+        "min": 3312
+      },
+      "write_entries": {
+        "max": 5,
+        "median": 5,
+        "min": 5
+      }
+    }
+  },
+  "samples_per_operation": 15
+}
