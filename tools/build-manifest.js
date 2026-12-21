@@ -58,6 +58,8 @@ const e2e = readJson(path.join(EV, 'testnet_e2e.json'));
 const datasetEval = readJson(path.join(EV, 'dataset_eval.json'));
 const testReport = readJson(path.join(EV, 'test_report.json'));
 const bench = readJson(path.join(EV, 'benchmarks', 'local_bench.json'));
+const rpcArchive = readJson(path.join(EV, 'rpc_archive.json'));
+const ttlExtension = readJson(path.join(EV, 'ttl_extension.json'));
 
 if (!e2e.all_assertions_passed || e2e.fatal_error || (e2e.failures && e2e.failures.length)) {
   console.error('testnet_e2e.json is not a clean passing run; refusing to build manifest.');
@@ -603,6 +605,30 @@ const historicalIncident = {
 };
 
 // ---------------------------------------------------------------------------
+// Evidence lifetime inputs: archived raw RPC responses + TTL extension
+// ---------------------------------------------------------------------------
+
+const missingArchive = Object.keys(keyTransactions).filter(
+  (k) =>
+    !rpcArchive.entries ||
+    !rpcArchive.entries[k] ||
+    rpcArchive.entries[k].tx_hash !== keyTransactions[k].tx_hash ||
+    !rpcArchive.entries[k].raw_result
+);
+if (missingArchive.length) {
+  console.error(`rpc_archive.json is missing key transactions: ${missingArchive.join(', ')}; refusing to build manifest.`);
+  process.exit(1);
+}
+if (ttlExtension.status !== 'SUCCESS' || !ttlExtension.tx_hash || !Array.isArray(ttlExtension.entries) || ttlExtension.entries.length === 0) {
+  console.error('ttl_extension.json is not a successful TTL extension record; refusing to build manifest.');
+  process.exit(1);
+}
+if (Number(ttlExtension.minimum_ttl_after_ledgers) < 17_280 * 30) {
+  console.error('ttl_extension.json does not leave at least 30 days of TTL; refusing to build manifest.');
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
 // Assemble manifest
 // ---------------------------------------------------------------------------
 
@@ -628,6 +654,8 @@ const manifest = {
       dataset_evaluation: 'cargo run -p oracle-firewall --example dataset_eval > evidence/dataset_eval.json',
       local_benchmark: 'cargo run -p oracle-firewall --example local_bench > evidence/benchmarks/local_bench.json',
       testnet_e2e: 'node tools/e2e-testnet.js',
+      archive_rpc_responses: 'node tools/archive-rpc-evidence.js',
+      extend_evidence_ttl: 'node tools/extend-evidence-ttl.js',
       build_manifest: 'node tools/build-manifest.js',
       verify_evidence: 'node tools/verify-evidence.js',
     },
@@ -659,7 +687,50 @@ const manifest = {
     latest_ledger_at_verification_authoring: 6329309,
     authoring_observed_at_utc: '2026-12-20',
     note:
-      'The Soroban testnet RPC only serves a rolling ledger window. The 2026-02-22 mainnet incident transactions (ledger 61,340,384 / 61,340,408) return NOT_FOUND there; Horizon mainnet is the archival verification source. tools/verify-evidence.js re-observes both facts live on each run.',
+      'The Soroban testnet RPC only serves a rolling ledger window. The 2026-02-22 mainnet incident transactions (ledger 61,340,384 / 61,340,408) return NOT_FOUND there; Horizon mainnet is the archival verification source. tools/verify-evidence.js re-observes both facts live on each run, treats RPC NOT_FOUND for our own recorded testnet transactions as acceptable only while their ledger is below the live oldestLedger, and confirms those transactions on Horizon testnet instead.',
+  },
+  evidence_lifetime: {
+    goal:
+      'Keep node tools/verify-evidence.js passing for at least 30 days after the e2e run without re-running the e2e. Storage entries are extended to 60 days of ledgers; transaction checks fall back from pruned RPC history to Horizon testnet; decoded outcomes fall back to an archived raw RPC response pinned to live Horizon.',
+    at_5s_per_ledger: true,
+    rpc_history_pruning: {
+      observed_retention_window_ledgers: 120960,
+      approx_days_at_5s: 7,
+      after_pruning:
+        'Transaction status/ledger/fee/source remain live-verifiable on Horizon testnet. Contract events and Soroban return values (resultMetaXdr) are served only by the RPC, not Horizon, so after pruning they are decoded from evidence/rpc_archive.json; that file is pinned by sha256 in this manifest, its envelopeXdr/resultXdr are compared byte-for-byte with live Horizon on every verifier run, and its raw responses are compared byte-for-byte with the live RPC while the RPC still retains them.',
+    },
+    rpc_archive: {
+      evidence_path: 'evidence/rpc_archive.json',
+      evidence_sha256: sha256File(path.join(EV, 'rpc_archive.json')),
+      captured_at_utc: rpcArchive.captured_at_utc,
+      command: rpcArchive.command,
+      entries: Object.keys(rpcArchive.entries).length,
+      purpose: rpcArchive.purpose,
+      trust_boundary: rpcArchive.trust_boundary,
+    },
+    storage_ttl_extension: {
+      evidence_path: 'evidence/ttl_extension.json',
+      evidence_sha256: sha256File(path.join(EV, 'ttl_extension.json')),
+      command: ttlExtension.command,
+      executed_at_utc: ttlExtension.executed_at_utc,
+      tx_hash: ttlExtension.tx_hash,
+      ledger: ttlExtension.ledger,
+      operation: ttlExtension.operation,
+      signed_by_admin_public_key: ttlExtension.signed_by_admin_public_key,
+      extend_to_ledgers: ttlExtension.extend_to_ledgers,
+      extend_to_days_at_5s: ttlExtension.extend_to_days_at_5s,
+      min_ttl_before_ledgers: ttlExtension.minimum_ttl_before_ledgers,
+      min_ttl_after_ledgers: ttlExtension.minimum_ttl_after_ledgers,
+      entries: ttlExtension.entries.length,
+      min_useful_remaining_ledgers: ttlExtension.min_useful_remaining_ledgers,
+      min_useful_remaining_days_at_5s: 30,
+      horizon_fee_charged_stroops: ttlExtension.horizon_fee_charged_stroops,
+      horizon_max_fee_stroops: ttlExtension.horizon_max_fee_stroops,
+      note:
+        'A single permissionless ExtendFootprintTTLOp transaction extended the 20 existing ledger entries read by the verifier (4 contract instances, 3 wasm code entries, 4 pool Liquidity(asset) keys, 3 SAC instances, 6 SAC contract balances) to the same absolute liveUntil ledger (latest + 1,036,800). No contract was called and no balance or contract state value changed; the admin account paid the fee in testnet XLM. Classic account trustlines are not subject to contract-data TTL.',
+      rerun_when:
+        'Remaining TTL on any extended entry drops below 30 days (518,400 ledgers). Re-running node tools/extend-evidence-ttl.js bumps the entries again; tools/verify-evidence.js reports how many days remain.',
+    },
   },
   wasm_artifacts: wasmArtifacts,
   deployed_contracts: deployedContracts,
@@ -791,8 +862,8 @@ const manifest = {
     command: 'node tools/verify-evidence.js',
     report_path: 'evidence/verification_report.json',
     description:
-      'Single documented command that re-reads live testnet RPC and Horizon mainnet/testnet state and compares it with this manifest: wasm file/on-chain wasm hashes, contract instances, test SAC identity, every recorded testnet transaction (RPC getTransaction + Horizon), decoded return values and events of key transactions, live SAC balances, firewall stats, pool liquidity, protected-vs-baseline balance assertions, historical incident transactions on Horizon mainnet, and the testnet RPC NOT_FOUND retention observation. It exits non-zero on any mismatch and overwrites evidence/verification_report.json.',
-    inputs: ['evidence/manifest.json', 'evidence/testnet_e2e.json', 'evidence/dataset_eval.json', 'evidence/test_report.json', 'evidence/benchmarks/local_bench.json', 'artifacts/wasm/*.wasm'],
+      'Single documented command that re-reads live testnet RPC and Horizon mainnet/testnet state and compares it with this manifest: wasm file/on-chain wasm hashes, contract instances, test SAC identity, every recorded testnet transaction (RPC getTransaction while retained, otherwise RPC NOT_FOUND with ledger below live oldestLedger plus Horizon testnet), decoded return values and events of key transactions from the hash-pinned raw RPC archive (cross-checked live against Horizon, and byte-identical to RPC while retained), live SAC balances, firewall stats, pool liquidity, protected-vs-baseline balance assertions, evidence lifetime (TTL-extension tx on Horizon/RPC and >= 30 days of remaining TTL on every extended live ledger entry), historical incident transactions on Horizon mainnet, and the testnet RPC NOT_FOUND retention observation. It exits non-zero on any mismatch and overwrites evidence/verification_report.json.',
+    inputs: ['evidence/manifest.json', 'evidence/testnet_e2e.json', 'evidence/dataset_eval.json', 'evidence/test_report.json', 'evidence/benchmarks/local_bench.json', 'evidence/rpc_archive.json', 'evidence/ttl_extension.json', 'artifacts/wasm/*.wasm'],
     requires_network: true,
   },
 };

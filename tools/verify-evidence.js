@@ -17,14 +17,25 @@
  *      on-chain name/decimals/admin match the manifest.
  *   5. Transactions: every recorded testnet transaction (deploys, uploads,
  *      calls, trustlines) is fetched from RPC getTransaction AND from Horizon
- *      testnet; status and ledger must match what the evidence records.
+ *      testnet; status and ledger must match what the evidence records. If
+ *      the transaction has aged out of the RPC's rolling retention window,
+ *      RPC must report NOT_FOUND with the tx ledger below the live
+ *      oldestLedger, and Horizon testnet must confirm the recorded outcome.
  *   6. Expected vs actual outcomes: return values (e.g. borrow_checked
  *      Decision.accepted=false, code=12) and contract events (e.g. firewall
- *      ("fw","rejected")) are decoded from the landed transaction itself.
+ *      ("fw","rejected")) are decoded from the archived raw RPC response
+ *      (evidence/rpc_archive.json). The archive's envelope/result XDR are
+ *      cross-checked live against Horizon testnet on every run, and while the
+ *      RPC still retains the transaction its raw response must be
+ *      byte-identical to the archive; after RPC pruning only the archived
+ *      resultMetaXdr (events/return values) relies on the archive hash.
  *   7. State: final SAC balances, firewall stats and pool liquidity are
  *      re-read from the chain and compared with the evidence, plus explicit
  *      protected-vs-baseline balance assertions.
- *   8. Historical incident: the original mainnet transactions are fetched from
+ *   8. Evidence lifetime: the TTL-extension transaction is confirmed on
+ *      Horizon (and RPC while retained), and every ledger entry it extended
+ *      must still exist with at least 30 days of TTL remaining.
+ *   9. Historical incident: the original mainnet transactions are fetched from
  *      Horizon mainnet (status, ledger, fee, source). The testnet RPC is also
  *      asked for them and the observed NOT_FOUND (retention) is recorded.
  *
@@ -37,7 +48,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { rpc, scValToNative } = require('@stellar/stellar-sdk');
+const { rpc, scValToNative, xdr, TransactionBuilder } = require('@stellar/stellar-sdk');
 
 const ROOT = path.resolve(__dirname, '..');
 const EVIDENCE = path.join(ROOT, 'evidence');
@@ -51,11 +62,14 @@ const e2e = readJson(path.join(EVIDENCE, 'testnet_e2e.json'));
 const datasetEval = readJson(path.join(EVIDENCE, 'dataset_eval.json'));
 const testReport = readJson(path.join(EVIDENCE, 'test_report.json'));
 const localBench = readJson(path.join(EVIDENCE, 'benchmarks', 'local_bench.json'));
+const rpcArchive = readJson(path.join(EVIDENCE, 'rpc_archive.json'));
+const ttlExtension = readJson(path.join(EVIDENCE, 'ttl_extension.json'));
 
 const RPC_URL = manifest.network.rpc_url;
 const HORIZON_TESTNET = manifest.network.testnet_horizon_url;
 const HORIZON_MAINNET = manifest.network.mainnet_horizon_url;
 const server = new rpc.Server(RPC_URL, { allowHttp: false });
+const MIN_REMAINING_LEDGERS = 17_280 * 30; // 30 days at 5 s per ledger
 
 const checks = [];
 let failures = 0;
@@ -65,6 +79,20 @@ let failures = 0;
 function safeJson(value, pretty) {
   const replacer = (k, v) => (typeof v === 'bigint' ? v.toString() : v);
   return pretty ? JSON.stringify(value, replacer, 2) : JSON.stringify(value, replacer);
+}
+
+// Key-order-independent JSON (with BigInt as string) for semantic comparison
+// of decoded Soroban values.
+function stableJson(value) {
+  if (typeof value === 'bigint') return JSON.stringify(value.toString());
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stableJson(value[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
 }
 
 function check(id, description, passed, details) {
@@ -206,6 +234,8 @@ async function checkEvidenceFiles() {
     ['test_report', manifest.tests.evidence_sha256, path.join(EVIDENCE, 'test_report.json')],
     ['test_run_log', manifest.tests.raw_log_sha256, path.join(EVIDENCE, 'test_run.log')],
     ['local_bench', manifest.benchmarks.evidence_sha256, path.join(EVIDENCE, 'benchmarks', 'local_bench.json')],
+    ['rpc_archive', manifest.evidence_lifetime && manifest.evidence_lifetime.rpc_archive.evidence_sha256, path.join(EVIDENCE, 'rpc_archive.json')],
+    ['ttl_extension', manifest.evidence_lifetime && manifest.evidence_lifetime.storage_ttl_extension.evidence_sha256, path.join(EVIDENCE, 'ttl_extension.json')],
   ];
   for (const [id, expected, file] of hashed) {
     const actual = fs.existsSync(file) ? sha256(fs.readFileSync(file)) : null;
@@ -333,31 +363,8 @@ async function checkAssetIdentity() {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Transactions: RPC + Horizon
+// 4. Transactions: RPC + Horizon (retention-aware)
 // ---------------------------------------------------------------------------
-
-function decodeContractEvents(tx) {
-  const out = [];
-  const lists = (tx.events && tx.events.contractEventsXdr) || [];
-  for (const lst of lists) {
-    for (const ev of lst) {
-      let cid = null;
-      try {
-        cid = JSON.parse(JSON.stringify(ev.contractId));
-      } catch {
-        cid = null;
-      }
-      const v0 = ev.body && ev.body.v0;
-      if (!v0) continue;
-      out.push({
-        contract_id: cid,
-        topics: (v0.topics || []).map((t) => scValToNative(t)),
-        data: scValToNative(v0.data),
-      });
-    }
-  }
-  return out;
-}
 
 function emitterNames() {
   const map = new Map();
@@ -366,9 +373,43 @@ function emitterNames() {
   return map;
 }
 
+// Raw JSON-RPC getTransaction. Returns the raw result object (status,
+// ledger, envelopeXdr, resultXdr, resultMetaXdr, events, ...). Using the raw
+// transport keeps archive and live responses directly comparable and lets the
+// verifier decode events / return values itself.
+async function rawRpcGetTransaction(hash) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const res = await fetch(RPC_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getTransaction', params: { hash } }),
+      });
+      if (!res.ok) throw new Error(`RPC HTTP ${res.status}: ${(await res.text()).slice(0, 160)}`);
+      const body = await res.json();
+      if (body.error) throw new Error(`RPC error: ${JSON.stringify(body.error).slice(0, 200)}`);
+      return body.result;
+    } catch (err) {
+      lastErr = err;
+      await sleep(400 * attempt);
+    }
+  }
+  throw lastErr;
+}
+
+async function rpcRetention() {
+  const h = await server.getHealth();
+  return {
+    latestLedger: Number(h.latestLedger),
+    oldestLedger: Number(h.oldestLedger),
+    ledgerRetentionWindow: h.ledgerRetentionWindow !== undefined ? Number(h.ledgerRetentionWindow) : null,
+  };
+}
+
 const txCache = new Map();
 async function getTx(hash) {
-  if (!txCache.has(hash)) txCache.set(hash, await server.getTransaction(hash));
+  if (!txCache.has(hash)) txCache.set(hash, await rawRpcGetTransaction(hash));
   return txCache.get(hash);
 }
 
@@ -376,21 +417,52 @@ async function checkTransactions() {
   const recorded = e2e.transactions;
   const submitted = recorded.filter((t) => t.tx_hash);
   let rpcOk = 0;
+  let rpcPruned = 0;
   let horizonOk = 0;
   const mismatches = [];
+  const pruned = [];
   const feeMismatches = [];
   for (const t of submitted) {
-    let got;
+    let got = null;
+    let rpcErr = null;
     try {
       got = await getTx(t.tx_hash);
     } catch (err) {
-      mismatches.push({ label: t.label, tx_hash: t.tx_hash, error: String(err && err.message) });
-      continue;
+      rpcErr = String(err && err.message);
     }
-    const statusOk = got.status === t.status;
-    const ledgerOk = got.ledger === t.ledger;
-    if (statusOk && ledgerOk) rpcOk++;
-    else mismatches.push({ label: t.label, tx_hash: t.tx_hash, recorded: { status: t.status, ledger: t.ledger }, observed: { status: got.status, ledger: got.ledger } });
+    if (got && got.status !== 'NOT_FOUND') {
+      const statusOk = got.status === t.status;
+      const ledgerOk = Number(got.ledger) === Number(t.ledger);
+      if (statusOk && ledgerOk) rpcOk++;
+      else
+        mismatches.push({
+          label: t.label,
+          tx_hash: t.tx_hash,
+          recorded: { status: t.status, ledger: t.ledger },
+          observed: { status: got.status, ledger: got.ledger },
+        });
+    } else if (got && got.status === 'NOT_FOUND') {
+      // The RPC prunes history after a rolling window. NOT_FOUND is only
+      // acceptable if the transaction ledger is now older than the live
+      // oldestLedger (re-read after the lookup to avoid a boundary race);
+      // Horizon below still has to confirm the recorded outcome.
+      const retention = await rpcRetention();
+      if (Number(t.ledger) < retention.oldestLedger) {
+        rpcPruned++;
+        pruned.push({ label: t.label, tx_hash: t.tx_hash, ledger: Number(t.ledger), oldest_ledger: retention.oldestLedger });
+      } else {
+        mismatches.push({
+          label: t.label,
+          tx_hash: t.tx_hash,
+          rpc_status: 'NOT_FOUND',
+          tx_ledger: Number(t.ledger),
+          oldest_ledger: retention.oldestLedger,
+          note: 'transaction missing from RPC while its ledger is still inside the live retention window',
+        });
+      }
+    } else {
+      mismatches.push({ label: t.label, tx_hash: t.tx_hash, rpc_error: rpcErr || 'empty RPC response' });
+    }
 
     let horizonFee = null;
     try {
@@ -423,9 +495,16 @@ async function checkTransactions() {
   }
   check(
     'chain.transactions.rpc',
-    `all ${submitted.length} recorded testnet transactions are SUCCESS/FAILED as recorded with the same ledger, per RPC getTransaction`,
-    rpcOk === submitted.length,
-    { submitted: submitted.length, rpc_ok: rpcOk, mismatches: mismatches.slice(0, 20) }
+    `all ${submitted.length} recorded testnet transactions are confirmed with recorded status+ledger either by live RPC getTransaction or, once aged out of the RPC retention window, by live Horizon testnet (RPC NOT_FOUND + tx ledger below live oldestLedger)`,
+    rpcOk + rpcPruned === submitted.length && mismatches.length === 0,
+    {
+      submitted: submitted.length,
+      rpc_ok_live: rpcOk,
+      rpc_pruned_and_horizon_confirmed: rpcPruned,
+      pruned_count: pruned.length,
+      pruned_sample: pruned.slice(0, 3),
+      mismatches: mismatches.slice(0, 20),
+    }
   );
   check(
     'chain.transactions.horizon',
@@ -445,25 +524,203 @@ async function checkTransactions() {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Key outcomes: return values and contract events decoded from chain
+// 5. Key outcomes: return values and contract events decoded from the archive
+//    (anchored live to Horizon; compared byte-for-byte with RPC while retained)
 // ---------------------------------------------------------------------------
+
+function decodeRawEvents(raw) {
+  const out = [];
+  const lists = (raw.events && raw.events.contractEventsXdr) || [];
+  for (const lst of lists) {
+    for (const b64 of lst) {
+      const ev = xdr.ContractEvent.fromXDR(b64, 'base64');
+      let cid = null;
+      try {
+        cid = JSON.parse(JSON.stringify(ev.contractId));
+      } catch {
+        cid = null;
+      }
+      const v0 = ev.body && ev.body.v0;
+      if (!v0) continue;
+      out.push({
+        contract_id: cid,
+        topics: (v0.topics || []).map((t) => scValToNative(t)),
+        data: scValToNative(v0.data),
+      });
+    }
+  }
+  return out;
+}
+
+function decodeRawReturnValue(raw) {
+  const meta = xdr.TransactionMeta.fromXDR(raw.resultMetaXdr, 'base64');
+  const mv = meta.value;
+  const sm = mv && mv.sorobanMeta;
+  if (!sm || !sm.returnValue) return null;
+  return scValToNative(sm.returnValue);
+}
 
 async function checkKeyOutcomes() {
   const names = emitterNames();
+  const ledgerTxByLabel = new Map(e2e.transactions.filter((t) => t.tx_hash).map((t) => [t.label, t]));
   for (const [key, spec] of Object.entries(manifest.key_transactions)) {
-    let tx;
+    const entry = rpcArchive.entries && rpcArchive.entries[key];
+    const raw = entry && entry.raw_result;
+
+    // Archive structural integrity: the archived raw response must belong to
+    // this tx hash and match the recorded e2e transaction.
+    let archiveOk = Boolean(entry && raw && raw.status === 'SUCCESS' && entry.tx_hash === spec.tx_hash && raw.txHash === spec.tx_hash);
+    let hashOk = false;
+    let metaRoundtrip = false;
+    let resultRoundtrip = false;
+    let archiveError = null;
+    if (archiveOk) {
+      try {
+        const env = TransactionBuilder.fromXDR(raw.envelopeXdr, manifest.network.passphrase);
+        hashOk = Buffer.from(env.hash()).toString('hex') === spec.tx_hash;
+        metaRoundtrip = xdr.TransactionMeta.fromXDR(raw.resultMetaXdr, 'base64').toXDR('base64') === raw.resultMetaXdr;
+        resultRoundtrip = xdr.TransactionResult.fromXDR(raw.resultXdr, 'base64').toXDR('base64') === raw.resultXdr;
+      } catch (err) {
+        archiveError = String(err && err.message);
+      }
+    }
+    const rec = ledgerTxByLabel.get(spec.label);
+    archiveOk =
+      archiveOk &&
+      hashOk &&
+      metaRoundtrip &&
+      resultRoundtrip &&
+      Boolean(rec) &&
+      rec.tx_hash === spec.tx_hash &&
+      Number(entry.ledger) === Number(rec.ledger) &&
+      Number(raw.ledger) === Number(rec.ledger);
+    check(
+      `outcome.${key}.archive_integrity`,
+      `${key} archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record`,
+      archiveOk,
+      {
+        hash_ok: hashOk,
+        result_roundtrip: resultRoundtrip,
+        meta_roundtrip: metaRoundtrip,
+        archive_ledger: entry ? entry.ledger : null,
+        recorded_ledger: rec ? rec.ledger : null,
+        captured_at_utc: entry ? entry.captured_at_utc : null,
+        error: archiveError,
+      }
+    );
+
+    // Live Horizon anchor: Horizon keeps full history and must serve the same
+    // envelope and transaction result for this hash.
+    let h = null;
+    let hErr = null;
     try {
-      tx = await getTx(spec.tx_hash);
+      h = await fetchJson(`${HORIZON_TESTNET}/transactions/${spec.tx_hash}`);
     } catch (err) {
-      check(`outcome.${key}.lookup`, `${key} transaction is retrievable from RPC`, false, { error: String(err && err.message) });
+      hErr = String(err && err.message);
+    }
+    const horizonMatch = Boolean(
+      entry &&
+        raw &&
+        h &&
+        h.status === 200 &&
+        h.body &&
+        h.body.envelope_xdr === raw.envelopeXdr &&
+        h.body.result_xdr === raw.resultXdr &&
+        Number(h.body.ledger) === Number(raw.ledger) &&
+        Boolean(h.body.successful) === (raw.status === 'SUCCESS')
+    );
+    check(
+      `outcome.${key}.horizon_corroboration`,
+      `${key} archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash`,
+      horizonMatch,
+      {
+        http_status: h && h.status,
+        horizon_ledger: h && h.body && h.body.ledger,
+        archive_ledger: raw && raw.ledger,
+        envelope_equal: Boolean(h && h.body && raw && h.body.envelope_xdr === raw.envelopeXdr),
+        result_equal: Boolean(h && h.body && raw && h.body.result_xdr === raw.resultXdr),
+        successful: h && h.body && h.body.successful,
+        error: hErr,
+      }
+    );
+
+    // Live RPC match while retained; clean fallback to archive after pruning.
+    let liveRaw = null;
+    let liveErr = null;
+    try {
+      liveRaw = await rawRpcGetTransaction(spec.tx_hash);
+    } catch (err) {
+      liveErr = String(err && err.message);
+    }
+    if (liveRaw && liveRaw.status !== 'NOT_FOUND') {
+      const same = Boolean(raw);
+      const envEq = same && liveRaw.envelopeXdr === raw.envelopeXdr;
+      const resEq = same && liveRaw.resultXdr === raw.resultXdr;
+      const evEq = same && JSON.stringify((liveRaw.events || {}).contractEventsXdr) === JSON.stringify((raw.events || {}).contractEventsXdr);
+      const statusEq = same && liveRaw.status === raw.status;
+      const ledgerEq = same && Number(liveRaw.ledger) === Number(raw.ledger);
+      // Raw resultMetaXdr bytes are informational only: repeated testnet RPC
+      // calls for the same tx returned the operation LedgerEntryChanges in a
+      // varying order. Compare the decoded return value instead.
+      const metaBytesEq = same && liveRaw.resultMetaXdr === raw.resultMetaXdr;
+      let rvEq = false;
+      let rvError = null;
+      try {
+        rvEq = same && stableJson(decodeRawReturnValue(liveRaw)) === stableJson(decodeRawReturnValue(raw));
+      } catch (err) {
+        rvError = String(err && err.message);
+      }
+      check(
+        `outcome.${key}.live_rpc`,
+        `${key} is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value`,
+        envEq && resEq && evEq && statusEq && ledgerEq && rvEq,
+        {
+          source: 'live_rpc_matches_archive',
+          envelope_equal: envEq,
+          result_equal: resEq,
+          events_equal: evEq,
+          return_value_equal: rvEq,
+          status_equal: statusEq,
+          ledger_equal: ledgerEq,
+          result_meta_bytes_equal_informational: metaBytesEq,
+          live_status: liveRaw.status,
+          live_ledger: liveRaw.ledger,
+          return_value_error: rvError,
+        }
+      );
+    } else if (liveRaw && liveRaw.status === 'NOT_FOUND') {
+      const retention = await rpcRetention();
+      const pruned = Boolean(raw) && Number(raw.ledger) < retention.oldestLedger;
+      check(
+        `outcome.${key}.live_rpc`,
+        `${key} has aged out of the RPC retention window (live NOT_FOUND, tx ledger below live oldestLedger); outcome checks use the archived raw response anchored to live Horizon`,
+        pruned,
+        {
+          source: 'archive_after_rpc_pruning',
+          rpc_status: 'NOT_FOUND',
+          tx_ledger: raw && raw.ledger,
+          oldest_ledger: retention.oldestLedger,
+          latest_ledger: retention.latestLedger,
+        }
+      );
+    } else {
+      check(`outcome.${key}.live_rpc`, `${key} live raw RPC getTransaction either matches the archive or is cleanly pruned`, false, {
+        error: liveErr || 'empty RPC response',
+      });
+    }
+
+    if (!archiveOk) {
+      // Keep downstream checks explicit failures rather than crashing.
+      check(`outcome.${key}.status`, `${key} (${spec.label}) landed SUCCESS`, false, { error: 'archive entry invalid', archiveError });
       continue;
     }
-    check(`outcome.${key}.status`, `${key} (${spec.label}) landed SUCCESS`, tx.status === 'SUCCESS', { status: tx.status, ledger: tx.ledger });
+
+    check(`outcome.${key}.status`, `${key} (${spec.label}) landed SUCCESS`, raw.status === 'SUCCESS', { status: raw.status, ledger: raw.ledger });
 
     if (spec.expect_return) {
       let rv = null;
       try {
-        rv = tx.returnValue ? scValToNative(tx.returnValue) : null;
+        rv = decodeRawReturnValue(raw);
       } catch (err) {
         rv = { decode_error: String(err && err.message) };
       }
@@ -472,13 +729,19 @@ async function checkKeyOutcomes() {
         Object.entries(spec.expect_return).every(([k, v]) => rv[k] !== undefined && String(rv[k]) === String(v));
       check(
         `outcome.${key}.return_value`,
-        `${key} on-chain return value matches ${JSON.stringify(spec.expect_return)}`,
+        `${key} on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches ${JSON.stringify(spec.expect_return)}`,
         matches,
-        { observed: rv, expected: spec.expect_return }
+        { observed: rv, expected: spec.expect_return, source: 'evidence/rpc_archive.json' }
       );
     }
 
-    const events = decodeContractEvents(tx);
+    let events = [];
+    let eventError = null;
+    try {
+      events = decodeRawEvents(raw);
+    } catch (err) {
+      eventError = String(err && err.message);
+    }
     for (const exp of spec.expect_events || []) {
       const emitterAddr =
         exp.emitter === 'asset' ? manifest.test_assets[exp.asset].sac_address : manifest.deployed_contracts[exp.emitter].address;
@@ -491,8 +754,12 @@ async function checkKeyOutcomes() {
       check(
         `outcome.${key}.event.${exp.emitter}.${exp.topics.join('.')}`,
         `${key} emitted (${exp.topics.join(',')}) from ${exp.emitter}${exp.data_index !== undefined ? ` with data[${exp.data_index}]==${exp.data_equals}` : ''}`,
-        Boolean(found),
-        { observed_events: events.map((e) => ({ emitter: names.get(e.contract_id) || e.contract_id, topics: e.topics, data: e.data })) }
+        Boolean(found) && !eventError,
+        {
+          source: 'evidence/rpc_archive.json',
+          error: eventError,
+          observed_events: events.map((e) => ({ emitter: names.get(e.contract_id) || e.contract_id, topics: e.topics, data: e.data })),
+        }
       );
     }
     for (const noEmit of spec.expect_no_events_from || []) {
@@ -501,8 +768,8 @@ async function checkKeyOutcomes() {
       check(
         `outcome.${key}.no_event.${noEmit}`,
         `${key} does not emit any event from ${noEmit} (it never passed through the firewall)`,
-        leaked.length === 0,
-        { emitter: noEmit, observed_events: leaked }
+        leaked.length === 0 && !eventError,
+        { source: 'evidence/rpc_archive.json', error: eventError, emitter: noEmit, observed_events: leaked }
       );
     }
   }
@@ -590,7 +857,158 @@ async function checkLiveState() {
 }
 
 // ---------------------------------------------------------------------------
-// 7. Historical incident (Horizon mainnet + testnet RPC retention observation)
+// 7. Evidence lifetime: TTL extension tx + live remaining storage TTL
+// ---------------------------------------------------------------------------
+
+async function checkEvidenceLifetime() {
+  const ext = manifest.evidence_lifetime && manifest.evidence_lifetime.storage_ttl_extension;
+  const rec = ttlExtension;
+  check(
+    'lifetime.record',
+    'ttl_extension.json matches the manifest (tx hash, ledger, admin key, entries) and records a minimum TTL after extension of at least 30 days of ledgers',
+    Boolean(
+      ext &&
+        ext.tx_hash === rec.tx_hash &&
+        Number(ext.ledger) === Number(rec.ledger) &&
+        ext.signed_by_admin_public_key === rec.signed_by_admin_public_key &&
+        Number(rec.minimum_ttl_after_ledgers) >= MIN_REMAINING_LEDGERS &&
+        Array.isArray(rec.entries) &&
+        rec.entries.length > 0 &&
+        rec.entries.every((e) => Number(e.ttl_ledgers_after) >= MIN_REMAINING_LEDGERS)
+    ),
+    {
+      tx_hash: rec.tx_hash,
+      ledger: rec.ledger,
+      entries: rec.entries && rec.entries.length,
+      min_ttl_after_ledgers: rec.minimum_ttl_after_ledgers,
+      required_ledgers: MIN_REMAINING_LEDGERS,
+    }
+  );
+
+  let h = null;
+  let hErr = null;
+  try {
+    h = await fetchJson(`${HORIZON_TESTNET}/transactions/${rec.tx_hash}`);
+  } catch (err) {
+    hErr = String(err && err.message);
+  }
+  check(
+    'lifetime.ttl_extension.horizon',
+    `TTL extension tx ${String(rec.tx_hash).slice(0, 12)}… is SUCCESS on Horizon testnet at the recorded ledger, paid by the recorded admin account, with the recorded fee`,
+    Boolean(
+      h &&
+        h.status === 200 &&
+        h.body &&
+        h.body.successful === true &&
+        Number(h.body.ledger) === Number(rec.ledger) &&
+        String(h.body.fee_charged) === String(rec.horizon_fee_charged_stroops) &&
+        String(h.body.max_fee) === String(rec.horizon_max_fee_stroops) &&
+        h.body.source_account === rec.signed_by_admin_public_key
+    ),
+    {
+      http_status: h && h.status,
+      observed:
+        h && h.body && {
+          successful: h.body.successful,
+          ledger: h.body.ledger,
+          fee_charged: h.body.fee_charged,
+          max_fee: h.body.max_fee,
+          source_account: h.body.source_account,
+        },
+      expected: {
+        ledger: rec.ledger,
+        fee_charged_stroops: rec.horizon_fee_charged_stroops,
+        max_fee_stroops: rec.horizon_max_fee_stroops,
+        source_account: rec.signed_by_admin_public_key,
+      },
+      error: hErr,
+    }
+  );
+
+  let got = null;
+  let rpcErr = null;
+  try {
+    got = await rawRpcGetTransaction(rec.tx_hash);
+  } catch (err) {
+    rpcErr = String(err && err.message);
+  }
+  let rpcLifetime;
+  if (got && got.status !== 'NOT_FOUND') {
+    rpcLifetime = { source: 'live_rpc', ok: got.status === 'SUCCESS' && Number(got.ledger) === Number(rec.ledger), status: got.status, ledger: got.ledger };
+  } else if (got && got.status === 'NOT_FOUND') {
+    const retention = await rpcRetention();
+    rpcLifetime = {
+      source: 'pruned_from_rpc_use_horizon',
+      ok: Number(rec.ledger) < retention.oldestLedger,
+      tx_ledger: Number(rec.ledger),
+      oldest_ledger: retention.oldestLedger,
+    };
+  } else {
+    rpcLifetime = { ok: false, error: rpcErr || 'empty RPC response' };
+  }
+  check(
+    'lifetime.ttl_extension.rpc',
+    'TTL extension tx is confirmed SUCCESS by the RPC while retained, or cleanly reported NOT_FOUND after its ledger falls below the live oldestLedger (the Horizon check above remains live)',
+    rpcLifetime.ok,
+    rpcLifetime
+  );
+
+  const latest = await server.getLatestLedger();
+  const latestSeq = Number(latest.sequence);
+  const rows = [];
+  let present = 0;
+  let atLeastMonth = 0;
+  let atLeastRecorded = 0;
+  let minRemaining = null;
+  for (const e of rec.entries) {
+    let r;
+    try {
+      const key = xdr.LedgerKey.fromXDR(e.key_xdr_base64, 'base64');
+      r = await server.getLedgerEntries(key);
+    } catch (err) {
+      rows.push({ label: e.label, error: String(err && err.message) });
+      continue;
+    }
+    const found = r.entries && r.entries[0];
+    if (!found) {
+      rows.push({ label: e.label, found: false });
+      continue;
+    }
+    present++;
+    const liveUntil = Number(found.liveUntilLedgerSeq);
+    const remaining = liveUntil - Number(r.latestLedger || latestSeq);
+    if (liveUntil >= Number(e.live_until_ledger_after)) atLeastRecorded++;
+    if (remaining >= MIN_REMAINING_LEDGERS) atLeastMonth++;
+    if (minRemaining === null || remaining < minRemaining) minRemaining = remaining;
+    rows.push({
+      label: e.label,
+      found: true,
+      live_until_ledger: liveUntil,
+      recorded_live_until_after: Number(e.live_until_ledger_after),
+      remaining_ledgers: remaining,
+      remaining_days_at_5s: Number(((remaining * 5) / 86400).toFixed(2)),
+    });
+  }
+  check(
+    'lifetime.storage_ttl',
+    `all ${rec.entries.length} ledger entries extended by ${String(rec.tx_hash).slice(0, 12)}… still exist on-chain with TTL at least the recorded extended value and at least 30 days of ledgers remaining`,
+    present === rec.entries.length && atLeastRecorded === rec.entries.length && atLeastMonth === rec.entries.length,
+    {
+      checked: rec.entries.length,
+      present,
+      live_until_at_least_recorded_after: atLeastRecorded,
+      at_least_30_days_remaining: atLeastMonth,
+      min_remaining_ledgers: minRemaining,
+      min_remaining_days_at_5s: minRemaining === null ? null : Number(((minRemaining * 5) / 86400).toFixed(2)),
+      latest_ledger: latestSeq,
+      ledger_seconds_assumption: 5,
+      entries: rows,
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 8. Historical incident (Horizon mainnet + testnet RPC retention observation)
 // ---------------------------------------------------------------------------
 
 async function checkHistorical() {
@@ -673,6 +1091,7 @@ async function main() {
     ['transactions', checkTransactions],
     ['key outcomes', checkKeyOutcomes],
     ['live state', checkLiveState],
+    ['evidence lifetime', checkEvidenceLifetime],
     ['historical incident', checkHistorical],
   ];
 
@@ -702,9 +1121,18 @@ async function main() {
     },
     all_passed: failures === 0,
     checks,
+    evidence_lifetime: {
+      rpc_archive_sha256: manifest.evidence_lifetime ? manifest.evidence_lifetime.rpc_archive.evidence_sha256 : null,
+      rpc_archive_entries: manifest.evidence_lifetime ? manifest.evidence_lifetime.rpc_archive.entries : null,
+      ttl_extension_tx_hash: manifest.evidence_lifetime ? manifest.evidence_lifetime.storage_ttl_extension.tx_hash : null,
+      ttl_extension_min_ttl_after_ledgers: ttlExtension.minimum_ttl_after_ledgers,
+      at_least_30_days_remaining_required_ledgers: MIN_REMAINING_LEDGERS,
+    },
     notes: [
-      'Every check compares a value observed live from RPC/Horizon at verification time with the expectation recorded in evidence/manifest.json (which is generated from the evidence artifacts by tools/build-manifest.js).',
-      'Testnet history is pruned by the RPC; historical mainnet transactions are therefore verified on Horizon mainnet, and the testnet RPC NOT_FOUND observation is itself re-checked.',
+      'Every check compares a value observed live from RPC/Horizon at verification time with the expectation recorded in evidence/manifest.json (which is generated from the evidence artifacts by tools/build-manifest.js), except the decoded resultMetaXdr of key transactions, which is read from evidence/rpc_archive.json; that archive is hash-pinned in the manifest, its envelope/result XDR are checked byte-for-byte against live Horizon testnet on every run, and while the RPC still retains a tx its live response is checked against the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value. Repeated testnet RPC calls were observed to return the same operation LedgerEntryChanges in varying order inside resultMetaXdr, so raw resultMetaXdr bytes are not required to match across calls; the archived value is checked to round-trip canonically.',
+      'The testnet RPC prunes transaction history after a rolling window (~120,960 ledgers). Transactions still retained are checked on RPC and Horizon; once aged out, getTransaction must return NOT_FOUND with the tx ledger below the live oldestLedger and Horizon testnet must confirm the outcome. After pruning, contract events and return values (resultMetaXdr) can only be checked against the archived raw RPC response, whose sha256 is recorded in the manifest; Horizon testnet still independently anchors the signed envelope, transaction result, status, ledger and fee.',
+      'Live storage (contract instances/code, pool liquidity, SAC instances and SAC balances) is kept alive by evidence/ttl_extension.json (an ExtendFootprintTTLOp transaction); the verifier recomputes remaining TTL from live ledger entries and requires at least 30 days of ledgers remaining. Re-run node tools/extend-evidence-ttl.js before that drops below 30 days.',
+      'Historical mainnet incident transactions are verified on Horizon mainnet; the testnet RPC NOT_FOUND observation for them is itself re-checked.',
     ],
   };
   fs.writeFileSync(path.join(EVIDENCE, 'verification_report.json'), safeJson(report, true) + '\n');

@@ -1,0 +1,211 @@
+{
+  "generated_by": "tools/extend-evidence-ttl.js",
+  "command": "node tools/extend-evidence-ttl.js",
+  "executed_at_utc": "2026-12-21T07:28:00.016Z",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "signed_by_admin_public_key": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+  "operation": "ExtendFootprintTTLOp",
+  "extend_to_ledgers": 1036800,
+  "extend_to_days_at_5s": 60,
+  "min_useful_remaining_ledgers": 518400,
+  "tx_hash": "50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e",
+  "status": "SUCCESS",
+  "ledger": 6362883,
+  "created_at_unix": "1797838071",
+  "created_at_utc": "2026-12-21T07:27:51.000Z",
+  "horizon_fee_charged_stroops": "53289684",
+  "horizon_max_fee_stroops": "71284236",
+  "simulation_min_resource_fee_stroops": "61284236",
+  "latest_ledger_after": 6362883,
+  "minimum_ttl_before_ledgers": 105492,
+  "minimum_ttl_after_ledgers": 1036800,
+  "entries": [
+    {
+      "label": "contract_instance:registry",
+      "key_xdr_base64": "AAAABgAAAAG6qGRg7mHYy+AfyRkkMOUKnnZlJ5rRHBpxq9hVE9svzgAAABQAAAAB",
+      "live_until_ledger_before": 7384227,
+      "ttl_ledgers_before": 1021346,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_instance:firewall",
+      "key_xdr_base64": "AAAABgAAAAHfl5YHL1RHXvXXrmvU7pa9mF8rgfB8teckK3JNXQEYgQAAABQAAAAB",
+      "live_until_ledger_before": 7384231,
+      "ttl_ledgers_before": 1021350,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_instance:pool_protected",
+      "key_xdr_base64": "AAAABgAAAAG6yh2A9z3+stSWNSfjwfcxEPX0n5s/fIhIaeqXUXhFhAAAABQAAAAB",
+      "live_until_ledger_before": 7384232,
+      "ttl_ledgers_before": 1021351,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_instance:pool_baseline",
+      "key_xdr_base64": "AAAABgAAAAGyYNKJ4BlCpvTeZb+BkT5YswYpFDSD+PtDJyDLTHasBQAAABQAAAAB",
+      "live_until_ledger_before": 7384233,
+      "ttl_ledgers_before": 1021352,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_code:registry",
+      "key_xdr_base64": "AAAAB6aMelYjeGKHyxpUMxLwzv5dydb+Tz1CMn8TWRtTIeWo",
+      "live_until_ledger_before": 7383955,
+      "ttl_ledgers_before": 1021074,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_code:firewall",
+      "key_xdr_base64": "AAAAB7KcSVo9PPcuiEf2k+QPPMgTBqV+qyv/aK3t/2/qPp4e",
+      "live_until_ledger_before": 7383959,
+      "ttl_ledgers_before": 1021078,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "contract_code:pool_protected",
+      "key_xdr_base64": "AAAAB8E9twvmstvwF+oXEpAEX2BtvvM0Tps4Z7fremnq0/rG",
+      "live_until_ledger_before": 7383960,
+      "ttl_ledgers_before": 1021079,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "pool_liquidity:pool_protected:xlm",
+      "key_xdr_base64": "AAAABgAAAAG6yh2A9z3+stSWNSfjwfcxEPX0n5s/fIhIaeqXUXhFhAAAABAAAAABAAAAAgAAAA8AAAAJTGlxdWlkaXR5AAAAAAAAEgAAAAE7w6Z5FixF2mkQ+V11ISWRvaSkPHeUzHKAwBv9az3BpgAAAAE=",
+      "live_until_ledger_before": 7384248,
+      "ttl_ledgers_before": 1021367,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "pool_liquidity:pool_protected:usdc",
+      "key_xdr_base64": "AAAABgAAAAG6yh2A9z3+stSWNSfjwfcxEPX0n5s/fIhIaeqXUXhFhAAAABAAAAABAAAAAgAAAA8AAAAJTGlxdWlkaXR5AAAAAAAAEgAAAAFSGmNN9Rh9O/UccFFVRywZTypvndBnLjU4JzCGcqZVXQAAAAE=",
+      "live_until_ledger_before": 7384247,
+      "ttl_ledgers_before": 1021366,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "pool_liquidity:pool_baseline:xlm",
+      "key_xdr_base64": "AAAABgAAAAGyYNKJ4BlCpvTeZb+BkT5YswYpFDSD+PtDJyDLTHasBQAAABAAAAABAAAAAgAAAA8AAAAJTGlxdWlkaXR5AAAAAAAAEgAAAAE7w6Z5FixF2mkQ+V11ISWRvaSkPHeUzHKAwBv9az3BpgAAAAE=",
+      "live_until_ledger_before": 7384250,
+      "ttl_ledgers_before": 1021369,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "pool_liquidity:pool_baseline:usdc",
+      "key_xdr_base64": "AAAABgAAAAGyYNKJ4BlCpvTeZb+BkT5YswYpFDSD+PtDJyDLTHasBQAAABAAAAABAAAAAgAAAA8AAAAJTGlxdWlkaXR5AAAAAAAAEgAAAAFSGmNN9Rh9O/UccFFVRywZTypvndBnLjU4JzCGcqZVXQAAAAE=",
+      "live_until_ledger_before": 7384249,
+      "ttl_ledgers_before": 1021368,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_instance:xlm",
+      "key_xdr_base64": "AAAABgAAAAE7w6Z5FixF2mkQ+V11ISWRvaSkPHeUzHKAwBv9az3BpgAAABQAAAAB",
+      "live_until_ledger_before": 6468373,
+      "ttl_ledgers_before": 105492,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_instance:usdc",
+      "key_xdr_base64": "AAAABgAAAAFSGmNN9Rh9O/UccFFVRywZTypvndBnLjU4JzCGcqZVXQAAABQAAAAB",
+      "live_until_ledger_before": 6468374,
+      "ttl_ledgers_before": 105493,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_instance:ustry",
+      "key_xdr_base64": "AAAABgAAAAHI2jjtC+Wcy8TKF9pjqpoZXnV/CwvracJcT2Tduj/kigAAABQAAAAB",
+      "live_until_ledger_before": 6468375,
+      "ttl_ledgers_before": 105494,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:xlm:pool_protected",
+      "key_xdr_base64": "AAAABgAAAAE7w6Z5FixF2mkQ+V11ISWRvaSkPHeUzHKAwBv9az3BpgAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbrKHYD3Pf6y1JY1J+PB9zEQ9fSfmz98iEhp6pdReEWEAAAAAQ==",
+      "live_until_ledger_before": 6865848,
+      "ttl_ledgers_before": 502967,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:usdc:pool_protected",
+      "key_xdr_base64": "AAAABgAAAAFSGmNN9Rh9O/UccFFVRywZTypvndBnLjU4JzCGcqZVXQAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbrKHYD3Pf6y1JY1J+PB9zEQ9fSfmz98iEhp6pdReEWEAAAAAQ==",
+      "live_until_ledger_before": 6865847,
+      "ttl_ledgers_before": 502966,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:ustry:pool_protected",
+      "key_xdr_base64": "AAAABgAAAAHI2jjtC+Wcy8TKF9pjqpoZXnV/CwvracJcT2Tduj/kigAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbrKHYD3Pf6y1JY1J+PB9zEQ9fSfmz98iEhp6pdReEWEAAAAAQ==",
+      "live_until_ledger_before": 6865873,
+      "ttl_ledgers_before": 502992,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:xlm:pool_baseline",
+      "key_xdr_base64": "AAAABgAAAAE7w6Z5FixF2mkQ+V11ISWRvaSkPHeUzHKAwBv9az3BpgAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbJg0ongGUKm9N5lv4GRPlizBikUNIP4+0MnIMtMdqwFAAAAAQ==",
+      "live_until_ledger_before": 6865850,
+      "ttl_ledgers_before": 502969,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:usdc:pool_baseline",
+      "key_xdr_base64": "AAAABgAAAAFSGmNN9Rh9O/UccFFVRywZTypvndBnLjU4JzCGcqZVXQAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbJg0ongGUKm9N5lv4GRPlizBikUNIP4+0MnIMtMdqwFAAAAAQ==",
+      "live_until_ledger_before": 6865849,
+      "ttl_ledgers_before": 502968,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    },
+    {
+      "label": "sac_balance:ustry:pool_baseline",
+      "key_xdr_base64": "AAAABgAAAAHI2jjtC+Wcy8TKF9pjqpoZXnV/CwvracJcT2Tduj/kigAAABAAAAABAAAAAgAAAA8AAAAHQmFsYW5jZQAAAAASAAAAAbJg0ongGUKm9N5lv4GRPlizBikUNIP4+0MnIMtMdqwFAAAAAQ==",
+      "live_until_ledger_before": 6865892,
+      "ttl_ledgers_before": 503011,
+      "live_until_ledger_after": 7399683,
+      "ttl_ledgers_after": 1036800,
+      "ttl_days_at_5s_after": 60
+    }
+  ],
+  "notes": [
+    "Only storage TTLs were extended; no contract was called and no balance or contract state value changed.",
+    "Classic account trustline entries (which hold SAC balances for accounts) are not subject to contract-data TTL and are not extended here.",
+    "TTL extension can be repeated at any time (permissionless ExtendFootprintTTLOp) by re-running this script before entries expire.",
+    "Testnet RPC transaction retention (~120,960 ledgers) is a separate server-side limit that this transaction does not change; see tools/verify-evidence.js for the Horizon fallback and evidence/rpc_archive.json for archived return values/events."
+  ]
+}

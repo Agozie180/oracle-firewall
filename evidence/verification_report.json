@@ -1,14 +1,14 @@
 {
   "generated_by": "tools/verify-evidence.js",
   "command": "node tools/verify-evidence.js",
-  "verified_at_utc": "2026-12-21T07:11:10.118Z",
+  "verified_at_utc": "2026-12-21T07:44:42.396Z",
   "rpc_url": "https://soroban-testnet.stellar.org",
   "horizon_testnet_url": "https://horizon-testnet.stellar.org",
   "horizon_mainnet_url": "https://horizon.stellar.org",
-  "manifest_generated_at_utc": "2026-12-21T07:00:54.236Z",
+  "manifest_generated_at_utc": "2026-12-21T07:33:49.001Z",
   "summary": {
-    "checks_total": 105,
-    "checks_passed": 105,
+    "checks_total": 141,
+    "checks_passed": 141,
     "checks_failed": 0
   },
   "all_passed": true,
@@ -291,6 +291,24 @@
       }
     },
     {
+      "id": "evidence.sha256.rpc_archive",
+      "description": "evidence\\rpc_archive.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356",
+        "expected": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356"
+      }
+    },
+    {
+      "id": "evidence.sha256.ttl_extension",
+      "description": "evidence\\ttl_extension.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "78730d97bef571106e69b4b92f020bd33a2df271b8ff327085a633f9ff6745cb",
+        "expected": "78730d97bef571106e69b4b92f020bd33a2df271b8ff327085a633f9ff6745cb"
+      }
+    },
+    {
       "id": "evidence.local_bench",
       "description": "local benchmark evidence exists with baseline/protected comparisons and caveats",
       "passed": true,
@@ -305,10 +323,10 @@
       "passed": true,
       "details": {
         "status": "healthy",
-        "latestLedger": 6362663,
-        "latestLedgerCloseTime": "1797836971",
-        "oldestLedger": 6241704,
-        "oldestLedgerCloseTime": "1797232172",
+        "latestLedger": 6363062,
+        "latestLedgerCloseTime": "1797838966",
+        "oldestLedger": 6242103,
+        "oldestLedgerCloseTime": "1797234167",
         "ledgerRetentionWindow": 120960
       }
     },
@@ -326,8 +344,8 @@
       "description": "testnet RPC returns a latest ledger",
       "passed": true,
       "details": {
-        "sequence": 6362663,
-        "close_time_unix": "1797836971"
+        "sequence": 6363062,
+        "close_time_unix": "1797838966"
       }
     },
     {
@@ -480,11 +498,14 @@
     },
     {
       "id": "chain.transactions.rpc",
-      "description": "all 112 recorded testnet transactions are SUCCESS/FAILED as recorded with the same ledger, per RPC getTransaction",
+      "description": "all 112 recorded testnet transactions are confirmed with recorded status+ledger either by live RPC getTransaction or, once aged out of the RPC retention window, by live Horizon testnet (RPC NOT_FOUND + tx ledger below live oldestLedger)",
       "passed": true,
       "details": {
         "submitted": 112,
-        "rpc_ok": 112,
+        "rpc_ok_live": 112,
+        "rpc_pruned_and_horizon_confirmed": 0,
+        "pruned_count": 0,
+        "pruned_sample": [],
         "mismatches": []
       }
     },
@@ -509,6 +530,52 @@
       }
     },
     {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.archive_integrity",
+      "description": "user_borrow_60_usdc_at_60pct_capacity archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347465,
+        "recorded_ledger": 6347465,
+        "captured_at_utc": "2026-12-21T07:33:46.206Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.horizon_corroboration",
+      "description": "user_borrow_60_usdc_at_60pct_capacity archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347465,
+        "archive_ledger": 6347465,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.live_rpc",
+      "description": "user_borrow_60_usdc_at_60pct_capacity is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347465,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.status",
       "description": "user_borrow_60_usdc_at_60pct_capacity (user_borrow_60_usdc_at_60pct_capacity) landed SUCCESS",
       "passed": true,
@@ -519,7 +586,7 @@
     },
     {
       "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.return_value",
-      "description": "user_borrow_60_usdc_at_60pct_capacity on-chain return value matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"collateral_price_e7\":\"1609348\",\"sources_used\":\"3\"}",
+      "description": "user_borrow_60_usdc_at_60pct_capacity on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"collateral_price_e7\":\"1609348\",\"sources_used\":\"3\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -537,7 +604,8 @@
           "debt_value_e7": "600000000",
           "collateral_price_e7": "1609348",
           "sources_used": "3"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -545,6 +613,8 @@
       "description": "user_borrow_60_usdc_at_60pct_capacity emitted (fw,accepted) from firewall",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -592,6 +662,8 @@
       "description": "user_borrow_60_usdc_at_60pct_capacity emitted (pool,borrow) from pool_protected with data[3]==600000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -635,6 +707,52 @@
       }
     },
     {
+      "id": "outcome.user_withdraw_100_xlm.archive_integrity",
+      "description": "user_withdraw_100_xlm archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347468,
+        "recorded_ledger": 6347468,
+        "captured_at_utc": "2026-12-21T07:33:46.518Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.horizon_corroboration",
+      "description": "user_withdraw_100_xlm archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347468,
+        "archive_ledger": 6347468,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.live_rpc",
+      "description": "user_withdraw_100_xlm is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347468,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.user_withdraw_100_xlm.status",
       "description": "user_withdraw_100_xlm (user_withdraw_100_xlm) landed SUCCESS",
       "passed": true,
@@ -645,7 +763,7 @@
     },
     {
       "id": "outcome.user_withdraw_100_xlm.return_value",
-      "description": "user_withdraw_100_xlm on-chain return value matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"sources_used\":\"3\"}",
+      "description": "user_withdraw_100_xlm on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"sources_used\":\"3\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -662,7 +780,8 @@
           "code": "0",
           "debt_value_e7": "600000000",
           "sources_used": "3"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -670,6 +789,8 @@
       "description": "user_withdraw_100_xlm emitted (fw,withdraw) from firewall with data[2]==1000000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:xlm",
@@ -713,6 +834,8 @@
       "description": "user_withdraw_100_xlm emitted (pool,wd_coll) from pool_protected with data[2]==1000000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:xlm",
@@ -752,6 +875,52 @@
       }
     },
     {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347474,
+        "recorded_ledger": 6347474,
+        "captured_at_utc": "2026-12-21T07:33:46.822Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347474,
+        "archive_ledger": 6347474,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.live_rpc",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347474,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.status",
       "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected (attacker_borrow_150000_usdc_with_inflated_ustry_protected) landed SUCCESS",
       "passed": true,
@@ -762,7 +931,7 @@
     },
     {
       "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.return_value",
-      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected on-chain return value matches {\"accepted\":\"false\",\"code\":\"15\"}",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"15\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -777,7 +946,8 @@
         "expected": {
           "accepted": "false",
           "code": "15"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -785,6 +955,8 @@
       "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected emitted (fw,rejected) from firewall with data[3]==15",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "firewall",
@@ -808,8 +980,56 @@
       "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected does not emit any event from pool_protected (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "pool_protected",
         "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347481,
+        "recorded_ledger": 6347481,
+        "captured_at_utc": "2026-12-21T07:33:47.126Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347481,
+        "archive_ledger": 6347481,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.live_rpc",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347481,
+        "return_value_error": null
       }
     },
     {
@@ -823,7 +1043,7 @@
     },
     {
       "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.return_value",
-      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected on-chain return value matches {\"accepted\":\"false\",\"code\":\"12\"}",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"12\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -838,7 +1058,8 @@
         "expected": {
           "accepted": "false",
           "code": "12"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -846,6 +1067,8 @@
       "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected emitted (fw,rejected) from firewall with data[3]==12",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "firewall",
@@ -869,8 +1092,56 @@
       "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected does not emit any event from pool_protected (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "pool_protected",
         "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347490,
+        "recorded_ledger": 6347490,
+        "captured_at_utc": "2026-12-21T07:33:47.404Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347490,
+        "archive_ledger": 6347490,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.live_rpc",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347490,
+        "return_value_error": null
       }
     },
     {
@@ -884,7 +1155,7 @@
     },
     {
       "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.return_value",
-      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected on-chain return value matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"500000000000\",\"collateral_price_e7\":\"10574264\",\"sources_used\":\"3\"}",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"500000000000\",\"collateral_price_e7\":\"10574264\",\"sources_used\":\"3\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -902,7 +1173,8 @@
           "debt_value_e7": "500000000000",
           "collateral_price_e7": "10574264",
           "sources_used": "3"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -910,6 +1182,8 @@
       "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected emitted (fw,accepted) from firewall",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -957,6 +1231,8 @@
       "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected emitted (pool,borrow) from pool_protected with data[3]==500000000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1000,6 +1276,52 @@
       }
     },
     {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.archive_integrity",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347493,
+        "recorded_ledger": 6347493,
+        "captured_at_utc": "2026-12-21T07:33:47.678Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.horizon_corroboration",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347493,
+        "archive_ledger": 6347493,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.live_rpc",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347493,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.status",
       "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline (operator_borrow_150000_usdc_against_100000_ustry_baseline) landed SUCCESS",
       "passed": true,
@@ -1013,6 +1335,8 @@
       "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline emitted (pool,borrow) from pool_baseline with data[3]==1500000000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1045,6 +1369,8 @@
       "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline does not emit any event from firewall (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "firewall",
         "observed_events": []
       }
@@ -1054,8 +1380,56 @@
       "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline does not emit any event from pool_protected (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "pool_protected",
         "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.archive_integrity",
+      "description": "liquidator_liquidate_20_usdc archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347505,
+        "recorded_ledger": 6347505,
+        "captured_at_utc": "2026-12-21T07:33:47.958Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.horizon_corroboration",
+      "description": "liquidator_liquidate_20_usdc archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347505,
+        "archive_ledger": 6347505,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.live_rpc",
+      "description": "liquidator_liquidate_20_usdc is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347505,
+        "return_value_error": null
       }
     },
     {
@@ -1069,7 +1443,7 @@
     },
     {
       "id": "outcome.liquidator_liquidate_20_usdc.return_value",
-      "description": "liquidator_liquidate_20_usdc on-chain return value matches {\"accepted\":\"true\",\"code\":\"0\",\"collateral_price_e7\":\"1223104\",\"seize_amount\":\"1716943122\",\"sources_used\":\"3\"}",
+      "description": "liquidator_liquidate_20_usdc on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"collateral_price_e7\":\"1223104\",\"seize_amount\":\"1716943122\",\"sources_used\":\"3\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -1087,7 +1461,8 @@
           "collateral_price_e7": "1223104",
           "seize_amount": "1716943122",
           "sources_used": "3"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -1095,6 +1470,8 @@
       "description": "liquidator_liquidate_20_usdc emitted (fw,liq_ok) from firewall with data[2]==200000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1152,6 +1529,8 @@
       "description": "liquidator_liquidate_20_usdc emitted (pool,liquidate) from pool_protected with data[3]==200000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1205,6 +1584,52 @@
       }
     },
     {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.archive_integrity",
+      "description": "protected_borrow_during_oracle_maintenance archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347509,
+        "recorded_ledger": 6347509,
+        "captured_at_utc": "2026-12-21T07:33:48.222Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.horizon_corroboration",
+      "description": "protected_borrow_during_oracle_maintenance archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347509,
+        "archive_ledger": 6347509,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.live_rpc",
+      "description": "protected_borrow_during_oracle_maintenance is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347509,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.protected_borrow_during_oracle_maintenance.status",
       "description": "protected_borrow_during_oracle_maintenance (protected_borrow_during_oracle_maintenance) landed SUCCESS",
       "passed": true,
@@ -1215,7 +1640,7 @@
     },
     {
       "id": "outcome.protected_borrow_during_oracle_maintenance.return_value",
-      "description": "protected_borrow_during_oracle_maintenance on-chain return value matches {\"accepted\":\"false\",\"code\":\"103\"}",
+      "description": "protected_borrow_during_oracle_maintenance on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"103\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -1230,7 +1655,8 @@
         "expected": {
           "accepted": "false",
           "code": "103"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -1238,6 +1664,8 @@
       "description": "protected_borrow_during_oracle_maintenance emitted (fw,rejected) from firewall with data[3]==103",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "firewall",
@@ -1261,8 +1689,56 @@
       "description": "protected_borrow_during_oracle_maintenance does not emit any event from pool_protected (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "pool_protected",
         "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.archive_integrity",
+      "description": "protected_borrow_after_oracle_recovery archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347521,
+        "recorded_ledger": 6347521,
+        "captured_at_utc": "2026-12-21T07:33:48.501Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.horizon_corroboration",
+      "description": "protected_borrow_after_oracle_recovery archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347521,
+        "archive_ledger": 6347521,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.live_rpc",
+      "description": "protected_borrow_after_oracle_recovery is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347521,
+        "return_value_error": null
       }
     },
     {
@@ -1276,7 +1752,7 @@
     },
     {
       "id": "outcome.protected_borrow_after_oracle_recovery.return_value",
-      "description": "protected_borrow_after_oracle_recovery on-chain return value matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"10000000\",\"sources_used\":\"3\"}",
+      "description": "protected_borrow_after_oracle_recovery on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"10000000\",\"sources_used\":\"3\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -1293,7 +1769,8 @@
           "code": "0",
           "debt_value_e7": "10000000",
           "sources_used": "3"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -1301,6 +1778,8 @@
       "description": "protected_borrow_after_oracle_recovery emitted (fw,accepted) from firewall",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1348,6 +1827,8 @@
       "description": "protected_borrow_after_oracle_recovery emitted (pool,borrow) from pool_protected with data[3]==10000000",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "asset:usdc",
@@ -1391,6 +1872,52 @@
       }
     },
     {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.archive_integrity",
+      "description": "protected_borrow_with_301s_stale_xlm archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6347526,
+        "recorded_ledger": 6347526,
+        "captured_at_utc": "2026-12-21T07:33:48.779Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.horizon_corroboration",
+      "description": "protected_borrow_with_301s_stale_xlm archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6347526,
+        "archive_ledger": 6347526,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.live_rpc",
+      "description": "protected_borrow_with_301s_stale_xlm is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6347526,
+        "return_value_error": null
+      }
+    },
+    {
       "id": "outcome.protected_borrow_with_301s_stale_xlm.status",
       "description": "protected_borrow_with_301s_stale_xlm (protected_borrow_with_301s_stale_xlm) landed SUCCESS",
       "passed": true,
@@ -1401,7 +1928,7 @@
     },
     {
       "id": "outcome.protected_borrow_with_301s_stale_xlm.return_value",
-      "description": "protected_borrow_with_301s_stale_xlm on-chain return value matches {\"accepted\":\"false\",\"code\":\"8\"}",
+      "description": "protected_borrow_with_301s_stale_xlm on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"8\"}",
       "passed": true,
       "details": {
         "observed": {
@@ -1416,7 +1943,8 @@
         "expected": {
           "accepted": "false",
           "code": "8"
-        }
+        },
+        "source": "evidence/rpc_archive.json"
       }
     },
     {
@@ -1424,6 +1952,8 @@
       "description": "protected_borrow_with_301s_stale_xlm emitted (fw,rejected) from firewall with data[3]==8",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "observed_events": [
           {
             "emitter": "firewall",
@@ -1447,6 +1977,8 @@
       "description": "protected_borrow_with_301s_stale_xlm does not emit any event from pool_protected (it never passed through the firewall)",
       "passed": true,
       "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
         "emitter": "pool_protected",
         "observed_events": []
       }
@@ -1664,6 +2196,228 @@
       }
     },
     {
+      "id": "lifetime.record",
+      "description": "ttl_extension.json matches the manifest (tx hash, ledger, admin key, entries) and records a minimum TTL after extension of at least 30 days of ledgers",
+      "passed": true,
+      "details": {
+        "tx_hash": "50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e",
+        "ledger": 6362883,
+        "entries": 20,
+        "min_ttl_after_ledgers": 1036800,
+        "required_ledgers": 518400
+      }
+    },
+    {
+      "id": "lifetime.ttl_extension.horizon",
+      "description": "TTL extension tx 50b2bf82e332… is SUCCESS on Horizon testnet at the recorded ledger, paid by the recorded admin account, with the recorded fee",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "observed": {
+          "successful": true,
+          "ledger": 6362883,
+          "fee_charged": "53289684",
+          "max_fee": "71284236",
+          "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+        },
+        "expected": {
+          "ledger": 6362883,
+          "fee_charged_stroops": "53289684",
+          "max_fee_stroops": "71284236",
+          "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "lifetime.ttl_extension.rpc",
+      "description": "TTL extension tx is confirmed SUCCESS by the RPC while retained, or cleanly reported NOT_FOUND after its ledger falls below the live oldestLedger (the Horizon check above remains live)",
+      "passed": true,
+      "details": {
+        "source": "live_rpc",
+        "ok": true,
+        "status": "SUCCESS",
+        "ledger": 6362883
+      }
+    },
+    {
+      "id": "lifetime.storage_ttl",
+      "description": "all 20 ledger entries extended by 50b2bf82e332… still exist on-chain with TTL at least the recorded extended value and at least 30 days of ledgers remaining",
+      "passed": true,
+      "details": {
+        "checked": 20,
+        "present": 20,
+        "live_until_at_least_recorded_after": 20,
+        "at_least_30_days_remaining": 20,
+        "min_remaining_ledgers": 1036599,
+        "min_remaining_days_at_5s": 59.99,
+        "latest_ledger": 6363083,
+        "ledger_seconds_assumption": 5,
+        "entries": [
+          {
+            "label": "contract_instance:registry",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_instance:firewall",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_instance:pool_protected",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_instance:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_code:registry",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_code:firewall",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "contract_code:pool_protected",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036600,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "pool_liquidity:pool_protected:xlm",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "pool_liquidity:pool_protected:usdc",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "pool_liquidity:pool_baseline:xlm",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "pool_liquidity:pool_baseline:usdc",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_instance:xlm",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_instance:usdc",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_instance:ustry",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:xlm:pool_protected",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:usdc:pool_protected",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:ustry:pool_protected",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:xlm:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:usdc:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          },
+          {
+            "label": "sac_balance:ustry:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7399683,
+            "recorded_live_until_after": 7399683,
+            "remaining_ledgers": 1036599,
+            "remaining_days_at_5s": 59.99
+          }
+        ]
+      }
+    },
+    {
       "id": "historical.incident_window_invoke_host_function_1.horizon",
       "description": "historical incident_window_invoke_host_function_1 tx ae721cacee38… exists on Horizon mainnet with the recorded status/ledger/fee/source",
       "passed": true,
@@ -1732,8 +2486,17 @@
       }
     }
   ],
+  "evidence_lifetime": {
+    "rpc_archive_sha256": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356",
+    "rpc_archive_entries": 10,
+    "ttl_extension_tx_hash": "50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e",
+    "ttl_extension_min_ttl_after_ledgers": 1036800,
+    "at_least_30_days_remaining_required_ledgers": 518400
+  },
   "notes": [
-    "Every check compares a value observed live from RPC/Horizon at verification time with the expectation recorded in evidence/manifest.json (which is generated from the evidence artifacts by tools/build-manifest.js).",
-    "Testnet history is pruned by the RPC; historical mainnet transactions are therefore verified on Horizon mainnet, and the testnet RPC NOT_FOUND observation is itself re-checked."
+    "Every check compares a value observed live from RPC/Horizon at verification time with the expectation recorded in evidence/manifest.json (which is generated from the evidence artifacts by tools/build-manifest.js), except the decoded resultMetaXdr of key transactions, which is read from evidence/rpc_archive.json; that archive is hash-pinned in the manifest, its envelope/result XDR are checked byte-for-byte against live Horizon testnet on every run, and while the RPC still retains a tx its live response is checked against the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value. Repeated testnet RPC calls were observed to return the same operation LedgerEntryChanges in varying order inside resultMetaXdr, so raw resultMetaXdr bytes are not required to match across calls; the archived value is checked to round-trip canonically.",
+    "The testnet RPC prunes transaction history after a rolling window (~120,960 ledgers). Transactions still retained are checked on RPC and Horizon; once aged out, getTransaction must return NOT_FOUND with the tx ledger below the live oldestLedger and Horizon testnet must confirm the outcome. After pruning, contract events and return values (resultMetaXdr) can only be checked against the archived raw RPC response, whose sha256 is recorded in the manifest; Horizon testnet still independently anchors the signed envelope, transaction result, status, ledger and fee.",
+    "Live storage (contract instances/code, pool liquidity, SAC instances and SAC balances) is kept alive by evidence/ttl_extension.json (an ExtendFootprintTTLOp transaction); the verifier recomputes remaining TTL from live ledger entries and requires at least 30 days of ledgers remaining. Re-run node tools/extend-evidence-ttl.js before that drops below 30 days.",
+    "Historical mainnet incident transactions are verified on Horizon mainnet; the testnet RPC NOT_FOUND observation for them is itself re-checked."
   ]
 }

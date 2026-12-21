@@ -1,0 +1,3 @@
+# Evidence files are content-addressed (SHA-256 recorded in evidence/manifest.json);
+# never apply CRLF line-ending conversion to them, on any platform.
+evidence/** -text

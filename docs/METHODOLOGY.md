@@ -16,8 +16,10 @@ It re-reads live Stellar testnet RPC and Horizon state and compares it with `evi
 | `evidence/dataset_eval.json` | `cargo run -p oracle-firewall --example dataset_eval` | Evaluation over 721 days of real XLM data: 15,862 dataset-derived cases and 16 unsafe scenarios × 721 days = 11,536 synthetic-fault cases. |
 | `evidence/benchmarks/local_bench.json` | `cargo run -p oracle-firewall --example local_bench` | Local Soroban-native-host metered instructions, memory, ledger entries, SDK fee estimates, and a 27-case micro-scenario matrix. |
 | `evidence/testnet_e2e.json` | `node tools/e2e-testnet.js` | One live Stellar testnet run: WASM uploads, deployments, test SACs, **113 transaction records** (112 landed: 110 successful + 2 expected-failure direct-bypass attempts; 1 strict-entry rejection observed at simulation only) with real hashes, status, ledger, simulation resources, charged fees, wall-clock latency, balances, and 32 expected-vs-actual assertions. |
-| `evidence/manifest.json` | `node tools/build-manifest.js` | Aggregates the above with historical incident references, contract addresses, WASM hashes, key transaction outcomes and state assertions. Self-checks the balance flow; refuses to build from a failed e2e run. |
-| `evidence/verification_report.json` | `node tools/verify-evidence.js` | Result of re-checking the manifest against live RPC/Horizon. |
+| `evidence/rpc_archive.json` | `node tools/archive-rpc-evidence.js` | Raw Soroban RPC `getTransaction` responses (envelope, result, resultMeta, events) for the 10 key transactions, captured while the RPC still retains them; used to keep decoding return values/events after RPC pruning. |
+| `evidence/ttl_extension.json` | `node tools/extend-evidence-ttl.js` | One real testnet `ExtendFootprintTTLOp` transaction that extended the 20 existing ledger entries read by the verifier to 60 days of ledgers, with before/after TTL per entry and Horizon/RPC confirmation. |
+| `evidence/manifest.json` | `node tools/build-manifest.js` | Aggregates the above with historical incident references, contract addresses, WASM hashes, key transaction outcomes, state assertions and the evidence-lifetime record (archive SHA-256, TTL extension). Self-checks the balance flow; refuses to build from a failed e2e run. |
+| `evidence/verification_report.json` | `node tools/verify-evidence.js` | Result of re-checking the manifest against live RPC/Horizon (141 checks in the recorded run). |
 
 Raw logs are kept next to the JSON files; nothing in `evidence/` is hand-edited.
 
@@ -184,7 +186,11 @@ cargo run -p oracle-firewall --example local_bench > evidence/benchmarks/local_b
 # 6. Live testnet end-to-end run (deploys fresh contracts, ~5-10 minutes)
 node tools/e2e-testnet.js
 
-# 7. Build the manifest and verify it against live RPC/Horizon
+# 7. While the RPC still retains the new txs: archive raw key-tx responses, extend storage TTL
+node tools/archive-rpc-evidence.js
+node tools/extend-evidence-ttl.js
+
+# 8. Build the manifest and verify it against live RPC/Horizon
 node tools/build-manifest.js
 node tools/verify-evidence.js
 ```
@@ -193,20 +199,21 @@ Caveats on reproducibility:
 
 - Re-running `fetch-market-data.js` re-downloads candles; the most recent still-forming candle can differ from the stored hashes, while completed days should match.
 - Re-running the testnet E2E creates new contract IDs, SACs and transactions (fresh salts); the checked-in `evidence/` refers to one specific run and its contracts. Old testnet contracts remain queryable on testnet (within Horizon history), but the manifest is verified against the run it describes.
-- Testnet RPC prunes transaction history after ~120,960 ledgers (about 7 days). After that, `verify-evidence.js` will report the RPC transaction checks as failed/NOT_FOUND while Horizon testnet may still confirm them; re-run `node tools/e2e-testnet.js` to refresh the evidence.
+- Testnet RPC prunes transaction history after ~120,960 ledgers (about 7 days). The committed evidence is set up to verify for at least 30 days without re-running the E2E: live storage TTLs were extended to 60 days by `tools/extend-evidence-ttl.js` (the verifier fails when fewer than 30 days of ledgers remain on any extended entry, so re-run the extension before then), RPC `NOT_FOUND` on pruned tx ledgers is accepted only when the ledger is below the live `oldestLedger` and Horizon testnet confirms the recorded outcome, and decoded return values/events after pruning come from `evidence/rpc_archive.json` (hash-pinned in the manifest; envelope/result XDR still checked live against Horizon). After RPC pruning the archive's `resultMetaXdr` cannot be re-fetched from Horizon; see `docs/LIMITATIONS.md` §4.3.
 
 ## 8. The verification command
 
-`node tools/verify-evidence.js` reads `evidence/manifest.json` and the underlying evidence files and checks, against live infrastructure:
+`node tools/verify-evidence.js` reads `evidence/manifest.json` and the underlying evidence files (including `rpc_archive.json` and `ttl_extension.json`) and checks, against live infrastructure (141 checks in the recorded run):
 
 1. **Local artifacts**: SHA-256 and size of each `artifacts/wasm/*.wasm` against the manifest and the upload return values.
 2. **Network**: testnet RPC `getHealth`, `getNetwork` (passphrase must match), `getLatestLedger`.
 3. **Contract identity**: for each deployed contract, `getContractInstance` wasm hash must equal the manifest's WASM hash, and the fetched WASM bytes must hash to it. For each test SAC, the executable must be `stellar_asset` and `name()` / `decimals()` / `admin()` must match the manifest.
-4. **Every recorded testnet transaction**: RPC `getTransaction(hash)` must return the recorded status and ledger; Horizon testnet `/transactions/{hash}` must confirm `successful` and `ledger`, and its `fee_charged` must equal the recorded charged fee for Soroban transactions (classic trustline transactions are checked for a positive fee).
-5. **Key transaction outcomes**: for designated transactions, the decoded return value fields (e.g. `accepted=false, code=12`) and expected contract events (emitter contract, topics, data element index and value) must match, and transactions expected not to touch the pool must have no events from it.
+4. **Every recorded testnet transaction**: RPC `getTransaction(hash)` must return the recorded status and ledger while the tx is retained; once its ledger is below the RPC's live `oldestLedger`, RPC must return `NOT_FOUND`. Horizon testnet `/transactions/{hash}` must confirm `successful` and `ledger`, and its `fee_charged` must equal the recorded charged fee for Soroban transactions (classic trustline transactions are checked for a positive fee).
+5. **Key transaction outcomes**: for the 10 designated transactions, the archived raw RPC response must be self-consistent (envelope hashes to the tx hash, result/meta XDR round-trip, status/ledger match), its `envelopeXdr`/`resultXdr` must byte-match live Horizon testnet, and while the RPC retains the tx its live raw response must match the archive on envelope, result, status, ledger, contract events and decoded return value (raw `resultMetaXdr` bytes are informational because the testnet RPC was observed to reorder operation `LedgerEntryChanges` across calls). The decoded return value fields (e.g. `accepted=false, code=12`) and expected contract events (emitter contract, topics, data element index and value) must match, and transactions expected not to touch the pool must have no events from it.
 6. **Live state**: SAC `balance()` for every holder in the final snapshot must equal the recorded ending balances; firewall `stats` must match the recorded accepted/rejected/price_syncs counters; the pool's `liquidity(usdc)` must match the recorded liquidity.
 7. **State assertions**: manifest assertions (e.g. protected pool USDC = 300,000 + 20 repaid; attacker USDC = 200,000 + 150,000 from the baseline pool only) are re-checked against live balances.
-8. **Historical incident**: Horizon mainnet for each incident transaction (successful, ledger, fee_charged, max_fee, source_account, created_at); testnet RPC `getTransaction` for the same hashes must return `NOT_FOUND` (documenting the retention limitation).
-9. **Evidence consistency**: SHA-256 of the evidence files referenced by the manifest must match the files on disk.
+8. **Evidence lifetime**: the TTL-extension transaction must be SUCCESS on Horizon testnet at the recorded ledger, source account and fee, and on RPC while retained (otherwise cleanly `NOT_FOUND` with tx ledger below live `oldestLedger`). Each of the 20 extended ledger entries (looked up by its recorded XDR key) must still exist with `liveUntilLedgerSeq` at least the recorded extended value and at least 30 days of ledgers (518,400 at 5 s/ledger) remaining.
+9. **Historical incident**: Horizon mainnet for each incident transaction (successful, ledger, fee_charged, max_fee, source_account, created_at); testnet RPC `getTransaction` for the same hashes must return `NOT_FOUND` (documenting the retention limitation).
+10. **Evidence consistency**: SHA-256 of the evidence files referenced by the manifest must match the files on disk, including `rpc_archive.json` and `ttl_extension.json`.
 
-The report is written to `evidence/verification_report.json`. Any failed check makes the command exit with status 1. The verifier contains no hard-coded transaction outcomes: it decodes the chain responses and compares them to the manifest.
+The report is written to `evidence/verification_report.json`. Any failed check makes the command exit with status 1. The verifier contains no hard-coded transaction outcomes: it decodes the chain responses/archive and compares them to the manifest. The RPC-pruning fallback path was also exercised locally by simulating `NOT_FOUND` (and an `oldestLedger` above all recorded tx ledgers) while keeping Horizon and live ledger entries real: 141/141 checks passed with all 112 transactions reported as pruned-and-Horizon-confirmed and key outcomes read from the archive. That simulation was a local test only, not committed evidence.
