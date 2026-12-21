@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">Oracle Firewall</title>
+  <desc id="logoDesc">A shield stopping a manipulated price spike at a firewall bar while an honest price line passes beneath.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1220"/>
+      <stop offset="1" stop-color="#0E1A30"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.62">
+      <stop offset="0" stop-color="#2563EB" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7DD3FC"/>
+      <stop offset="0.55" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F2A44"/>
+      <stop offset="1" stop-color="#0B1B33"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="0.5" stop-color="#A5B4FC"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="spike" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EF4444"/>
+    </linearGradient>
+    <linearGradient id="honest" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#22C55E"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+  </defs>
+
+  <!-- rounded tile + ambient glow -->
+  <rect width="240" height="240" rx="54" fill="url(#bg)"/>
+  <rect width="240" height="240" rx="54" fill="url(#glow)"/>
+
+  <!-- shield -->
+  <path d="M120 30 L190 55 V120 C190 160 159 190 120 207 C81 190 50 160 50 120 V55 Z"
+        fill="url(#shieldFill)" stroke="url(#rim)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M120 42 L180 63 V120 C180 154 153 180 120 195 C87 180 60 154 60 120 V63 Z"
+        fill="none" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="2"/>
+
+  <!-- honest price path passing beneath the firewall -->
+  <polyline points="66,168 82,160 96,164 110,152 124,156 138,146 152,150 170,138"
+            fill="none" stroke="url(#honest)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="170" cy="138" r="4.5" fill="#22C55E"/>
+
+  <!-- manipulated price spike: upper (blocked) part fades out above the bar -->
+  <line x1="150" y1="104" x2="162" y2="64" stroke="#EF4444" stroke-width="4" stroke-linecap="round"
+        stroke-dasharray="5 6" opacity="0.5"/>
+  <circle cx="162" cy="64" r="4" fill="#EF4444" opacity="0.65"/>
+
+  <!-- manipulated spike: solid part approaching the firewall -->
+  <line x1="138" y1="146" x2="150" y2="106" stroke="url(#spike)" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- firewall bar with glow -->
+  <rect x="66" y="98" width="108" height="13" rx="6.5" fill="#38BDF8" opacity="0.65" filter="url(#soft)"/>
+  <rect x="66" y="98" width="108" height="13" rx="6.5" fill="url(#bar)"/>
+  <rect x="100" y="98" width="3" height="13" fill="#0B1220" opacity="0.6"/>
+  <rect x="137" y="98" width="3" height="13" fill="#0B1220" opacity="0.6"/>
+
+  <!-- blocked marker at the intersection -->
+  <circle cx="150" cy="104" r="12" fill="#0B1220" stroke="#F87171" stroke-width="3"/>
+  <path d="M145.5 99.5 L154.5 108.5 M154.5 99.5 L145.5 108.5" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round"/>
+</svg>

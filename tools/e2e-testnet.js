@@ -327,6 +327,9 @@ async function execute(label, phase, assembledPromise, extra = {}) {
   let sent;
   try {
     sent = await assembled.signAndSend({
+      // force: an uploadContractWasm has no auth entries and no write
+      // footprint, so the SDK would otherwise classify it as a "read call".
+      force: true,
       watcher: {
         onSubmitted: () => {
           submittedAt = Date.now();
@@ -402,7 +405,23 @@ async function execute(label, phase, assembledPromise, extra = {}) {
     ...jsonSafe(extra),
   };
   evidence.transactions.push(record);
-  return { sent, record, result: (() => { try { return sent.result; } catch { return null; } })() };
+  // Contract functions that return Result<T, Error> are decoded by the SDK
+  // into a Result wrapper (with isOk()/unwrap()); plain return types such as
+  // Decision come back as the native value. Unwrap so callers always see the
+  // native return value; on Err keep the wrapper (and its error payload).
+  return {
+    sent,
+    record,
+    result: (() => {
+      try {
+        const r = sent.result;
+        if (r && typeof r.isOk === 'function') return r.isOk() ? r.unwrap() : r;
+        return r;
+      } catch {
+        return null;
+      }
+    })(),
+  };
 }
 
 // Runs a call that is expected NOT to take effect, and accepts any of the
@@ -449,11 +468,22 @@ async function read(contractId, method, args = {}) {
   return result;
 }
 
+// Accounts that hold a trustline for each test asset. A Stellar Asset
+// Contract `balance(id)` call for an account without a trustline fails with
+// contract error #13, so balance snapshots only cover actual holders plus the
+// two pool contracts (contract addresses hold SAC balances without trustlines).
+const ASSET_HOLDERS = {
+  xlm: ['user', 'attacker', 'liquidator', 'lp'],
+  usdc: ['lp', 'attacker', 'liquidator', 'user'],
+  ustry: ['attacker', 'lp'],
+};
+
 async function readBalances(contracts, accounts, label) {
   const out = { label, at_utc: new Date().toISOString(), balances: {} };
   for (const [assetName, info] of Object.entries(contracts.assets)) {
     out.balances[assetName] = {};
-    for (const [accountName, kp] of Object.entries(accounts)) {
+    for (const accountName of ASSET_HOLDERS[assetName]) {
+      const kp = accounts[accountName];
       out.balances[assetName][accountName] = String(
         await read(info.sac, 'balance', { id: kp.publicKey() })
       );
@@ -525,6 +555,47 @@ async function deploySac(assetName, code) {
   return contractId;
 }
 
+// Classic changeTrust operation: a Stellar Asset Contract only lets an
+// ACCOUNT hold the asset if the account has a trustline for the underlying
+// classic asset (contract addresses hold SAC balances without trustlines).
+async function addTrustline(assetName, assetCode, accountName, kp) {
+  const asset = new Asset(assetCode, keys.admin.publicKey());
+  const account = await server.getAccount(kp.publicKey());
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
+    .addOperation(Operation.changeTrust({ asset, limit: '922337203685.4775807' }))
+    .setTimeout(60)
+    .build();
+  tx.sign(kp);
+  const t0 = Date.now();
+  const submit = await server.sendTransaction(tx);
+  if (submit.status !== 'PENDING') {
+    throw new Error(`trustline ${assetName} for ${accountName}: send returned ${JSON.stringify(submit)}`);
+  }
+  const submittedAt = Date.now();
+  const got = await server.pollTransaction(submit.hash, { attempts: 30 });
+  const confirmedAt = Date.now();
+  const record = {
+    label: `trustline_${assetName}_${accountName}`,
+    phase: 'setup',
+    kind: 'classic_change_trust',
+    outcome: got.status === rpc.Api.GetTransactionStatus.SUCCESS ? 'success' : 'failed',
+    tx_hash: submit.hash,
+    ledger: got.ledger,
+    created_at: got.createdAt,
+    status: got.status,
+    latency: {
+      submit_to_confirmation_wall_ms: confirmedAt - submittedAt,
+      total_wall_ms: confirmedAt - t0,
+      note: 'Wall-clock measured on this machine against testnet using SDK polling; includes polling granularity.',
+    },
+    asset: `${assetCode}:${keys.admin.publicKey()}`,
+    account: accountName,
+  };
+  evidence.transactions.push(record);
+  assert(got.status === rpc.Api.GetTransactionStatus.SUCCESS, `trustline ${assetName} for ${accountName} succeeded`);
+  return record;
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -565,6 +636,16 @@ async function main() {
   const xlmSac = await deploySac('xlm', `X${suffix}XLM`.slice(0, 12));
   const usdcSac = await deploySac('usdc', `U${suffix}USDC`.slice(0, 12));
   const ustrySac = await deploySac('ustry', `S${suffix}USTRY`.slice(0, 12));
+
+  // Trustlines so testnet ACCOUNTS can hold our three test assets (SAC mint
+  // to an account requires a classic trustline; contract addresses do not).
+  const assetCode = (name) => evidence.contracts.assets[name].asset_code;
+  for (const [assetName, names] of Object.entries(ASSET_HOLDERS)) {
+    for (const name of names) {
+      await addTrustline(assetName, assetCode(assetName), name, keys[name]);
+      console.log(`trustline ${assetName} -> ${name}`);
+    }
+  }
 
   evidence.contracts.network = { rpc_url: RPC_URL, passphrase: PASSPHRASE };
 
@@ -753,8 +834,11 @@ async function main() {
   expect('protected attack (honest price) rejected', false, Boolean(protectedAttack.result && protectedAttack.result.accepted));
 
   // Now publish the incident's inflated USTRY price from all three sources.
+  // Also refresh the (unchanged) USDC observations so the testnet run is not
+  // sensitive to how long the preceding steps took against the 300 s window.
   ts = await obsTs();
   await publish('ustry', USTRY_INFLATED, ts, 'inflated');
+  await publish('usdc', USDC_PRICE, ts, 'refresh_at_inflated');
   const protectedInflated = await execute(
     'attacker_borrow_150000_usdc_after_inflated_ustry_protected',
     'protected_attack',
@@ -770,6 +854,7 @@ async function main() {
   // Restore honest USTRY and show the same position can borrow a safe amount.
   ts = await obsTs();
   await publish('ustry', USTRY_HONEST, ts, 'restored');
+  await publish('usdc', USDC_PRICE, ts, 'refresh_at_restored');
   const recoveredBorrow = await execute(
     'attacker_borrow_50000_usdc_at_honest_ustry_protected',
     'protected_attack',
@@ -817,6 +902,7 @@ async function main() {
   const crashed = (XLM_PRICE * 7_600n) / 10_000n;
   ts = await obsTs();
   await publish('xlm', crashed, ts, 'crash24pct');
+  await publish('usdc', USDC_PRICE, ts, 'refresh_at_crash');
   const crashSync = await execute('sync_xlm_24pct_drop', 'liquidation', clients.firewall.sync_price({ asset: xlmSac }), {});
   expect('24% drop accepted by circuit breaker', crashed.toString(), String(crashSync.result.price_e7));
   const liq = await execute(
@@ -849,6 +935,7 @@ async function main() {
   ts = await obsTs();
   await publish('ustry', USTRY_HONEST, ts, 'recovery');
   await publish('xlm', crashed, ts, 'recovery');
+  await publish('usdc', USDC_PRICE, ts, 'recovery');
   const recovery = await execute(
     'protected_borrow_after_oracle_recovery',
     'oracle_failure',
