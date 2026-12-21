@@ -41,7 +41,7 @@ Confirmed defects that were safe to fix in this change set **were fixed**, each 
 - **Evidence:** README named `QuorumNotMet`, `SourceDeviation`, `PriceDeviation` and `ZeroPrice`; the contracts and evidence use `InsufficientSources` (7), `ConflictingSources` (11), `CircuitBreaker` (12) and `NonPositivePrice` (2). Latency numbers did not match `evidence/manifest.json` (`p50_ms 3497`, `p95_ms 6017`, `min_ms 1236`, `max_ms 6475`). Box-drawing/arrow characters were corrupted. Integration, limitations, repository map and rubric sections were missing.
 - **Impact:** A judge checking the README against the code would find discrepancies; the document was visibly incomplete.
 - **Correction:** `README.md` fully rewritten from the evidence files; every number, id, name and hash is copied from `evidence/manifest.json`, `evidence/dataset_eval.json`, `evidence/benchmarks/local_bench.json`, `evidence/test_report.json` and `evidence/verification_report.json`.
-- **Regression check:** `scripts/check-readme.js` (run in CI) asserts that the README contains the verifier summary numbers, every deployed contract id, the 10 key transaction hashes, the 141-check figure, and does **not** contain the retired wrong identifiers (`QuorumNotMet`, `SourceDeviation`, `PriceDeviation`, `ZeroPrice`), replacement characters (`\uFFFD`) or mojibake sequences, and that every relative link target exists.
+- **Regression check:** `scripts/check-readme.js` (run in CI) asserts that the README contains the verifier summary numbers, every deployed contract id, the 10 key transaction hashes, the 141-check figure, and does **not** contain the retired wrong identifiers (`QuorumNotMet`, `SourceDeviation`, `PriceDeviation`, `ZeroPrice`, `SourceNotRegistered`), is pure ASCII (so no replacement characters or mojibake), and that every relative link target exists.
 
 ### F-04 - `borrow_checked` does not attest pool-level failures (`PoolRejected` 105 reverts) (CONFIRMED, documented, by design)
 
@@ -144,7 +144,7 @@ These are confirmed properties of the prototype and are intentionally **not** fi
 - **Evidence:** Running the workflow's commands locally (`cargo rustc -p oracle-registry --target wasm32v1-none --release --crate-type cdylib`) exited 101: `error: soroban-sdk requires stellar-cli v30.0.0+ to build a contract`. The soroban-sdk 30.1.0 `build.rs` reads `STELLAR_CLI_VERSION` for wasm targets; `docs/METHODOLOGY.md` section 7 already set it, the CI draft did not.
 - **Impact:** The `rust` CI job would have failed at the WASM step even though tests passed; the integration guide's copy-paste build commands would also have failed.
 - **Correction:** Set `STELLAR_CLI_VERSION: "30.1.0"` on the WASM step in `ci.yml` and `export STELLAR_CLI_VERSION=30.1.0` in `docs/INTEGRATION.md`.
-- **Regression check:** Re-ran all three WASM builds locally with `STELLAR_CLI_VERSION=30.1.0`: exit 0, and the resulting SHA-256 hashes match `artifacts/wasm/` and the manifest byte-for-byte (`a68c7a56...` registry, `c13db70b...` pool, `b29c495a...` firewall).
+- **Regression check:** Re-ran all three WASM builds locally with `STELLAR_CLI_VERSION=30.1.0`: exit 0, and the resulting SHA-256 hashes match `artifacts/wasm/` and the manifest byte-for-byte (`a68c7a56...` registry, `c13db70b...` pool, `b29c495a...` firewall). The first GitHub `ci` run (50817212235, 2026-12-21) passed the full rust job including the WASM builds.
 
 ---
 
@@ -191,9 +191,11 @@ These are confirmed properties of the prototype and are intentionally **not** fi
 | README consistency | `node scripts/check-readme.js` | 227/227 checks passed |
 | Rust workspace tests | `cargo test --workspace -- --test-threads=1` | Re-run 2026-12-21: **100 passed, 0 failed, 0 ignored** (replay suite 272 s); examples build exit 0. Same result as `evidence/test_report.json` from the recorded run |
 | WASM build reproduction | `STELLAR_CLI_VERSION=30.1.0 cargo rustc -p <crate> --target wasm32v1-none --release --crate-type cdylib` | Exit 0 for all three crates; SHA-256 matches `artifacts/wasm/` and the manifest (`a68c7a56...`, `c13db70b...`, `b29c495a...`) |
-| Live chain verification | `node tools/verify-evidence.js` | 141/141 passed on 2026-12-21 (see `evidence/verification_report.json`) |
+| Live chain verification (local) | `node tools/verify-evidence.js` | 141/141 passed on 2026-12-21 (see `evidence/verification_report.json`) |
+| GitHub Actions `ci` | Run 50817212235 on `main` (2026-12-21T14:01:43Z-14:09:33Z) | **Success**: all three jobs green - Evidence tooling syntax, Demo dashboard offline checks, Rust workspace tests (tests, examples build, WASM builds) |
+| GitHub Actions `verify-evidence` | Run 50817361156 on `main` (`workflow_dispatch`, 2026-12-21T14:02:31Z-14:03:07Z) | **Success**: `VERIFIED: 141/141 checks passed` against live endpoints from GitHub's runner; report artifact uploaded (10,180 bytes) |
 
-CI workflows `.github/workflows/ci.yml` and `.github/workflows/verify-evidence.yml` were added in this change set and have **not yet executed on GitHub**; that is stated in `HACKATHON_REQUIREMENTS.md` and `IMPLEMENTATION_PLAN.md`.
+CI workflows `.github/workflows/ci.yml` and `.github/workflows/verify-evidence.yml` were added in this change set; both ran on GitHub on 2026-12-21 and passed (runs 50817212235 and 50817361156). The only annotations were non-failing Node.js 20 deprecation warnings for `actions/checkout@v4` and `actions/setup-node@v4`.
 
 ## 5. Audit verdict
 
@@ -201,4 +203,4 @@ CI workflows `.github/workflows/ci.yml` and `.github/workflows/verify-evidence.y
 - Five real defects in the new dashboard/README/CI work (F-01, F-02, F-03, F-12, F-13) and one informational defect (F-10) were found and fixed before commit, each with a regression check.
 - Six confirmed behaviours/limitations (F-04 to F-09) are documented rather than changed because the deployed WASM and evidence pin the contract bytecode, or because they are deliberate design choices.
 - Fifteen attack hypotheses were tested and **not reproduced**.
-- The project remains an **unaudited testnet prototype**, not production-ready, and makes no claim that the original exploit would have been prevented. The blocking submission item is the owner's repository-visibility decision (OD-1).
+- The project remains an **unaudited testnet prototype**, not production-ready, and makes no claim that the original exploit would have been prevented. Both GitHub Actions workflows ran green on 2026-12-21 (runs 50817212235 and 50817361156, the latter re-verifying 141/141 checks live from GitHub's runner). The blocking submission item is the owner's repository-visibility decision (OD-1).

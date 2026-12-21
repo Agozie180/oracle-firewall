@@ -82,7 +82,7 @@ A further commit dated 2026-12-21 (the final documentation, dashboard, CI and RE
 | Tests | 100 test functions, 0 failed; 25,410 generated/replayed cases; 112 landed testnet transactions; 141 live verifier checks. |
 | Structure and readability | 4-crate Rust workspace with pure `no_std` core; zero-dependency Node tools and web app; pinned lockfiles. |
 | Docs and honesty | `docs/RESEARCH.md`, `HACKATHON_REQUIREMENTS.md`, `INCIDENT_ANALYSIS.md`, `COMPETITIVE_ANALYSIS.md`, `THREAT_MODEL.md`, `ARCHITECTURE.md`, `INVARIANTS.md`, `IMPLEMENTATION_PLAN.md`, `METHODOLOGY.md`, `LIMITATIONS.md`, `AUDIT.md`, `FINAL_AUDIT.md`, `INTEGRATION.md`, `DEMO.md`, `SECURITY.md`, README. |
-| CI and reproducibility | `.github/workflows/ci.yml` (offline tests, WASM builds, web and README checks), `.github/workflows/verify-evidence.yml` (manual/scheduled live verification). CI has not yet run on GitHub - see `FINAL_AUDIT.md`. |
+| CI and reproducibility | `.github/workflows/ci.yml` (offline tests, WASM builds, web and README checks), `.github/workflows/verify-evidence.yml` (manual/scheduled live verification). Both ran green on GitHub on 2026-12-21: `ci` run 50817212235 (all three jobs) and `verify-evidence` run 50817361156 (141/141 live checks from GitHub's runner) - see `FINAL_AUDIT.md`. |
 
 ## 4. Submission checklist for the owner
 
