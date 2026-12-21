@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oracle Firewall · Stellar testnet incident lab</title>
+  <meta name="description" content="A Soroban oracle firewall for collateralised lending on Stellar. Recorded testnet evidence, a protected-vs-unprotected incident lab, and a live read-only chain panel." />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" id="top">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Oracle Firewall home">
+        <img src="/assets/logo.svg" width="34" height="34" alt="" />
+        <span class="brand-text">Oracle Firewall</span>
+      </a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#signal">Why</a>
+        <a href="#lab">Incident lab</a>
+        <a href="#invariants">Invariants</a>
+        <a href="#incident">Real incident</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#metrics">Measured</a>
+        <a href="#integrate">Integrate</a>
+      </nav>
+      <span class="pill pill-amber" title="All project transactions are on Stellar testnet, against our own contracts and test assets.">Testnet prototype</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================================================================ HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot dot-cyan"></span>Stellar Hacks: Full Orbit · Soroban · Stellar testnet</p>
+          <h1 id="hero-title">The oracle was right.<br /><span class="grad">The pool still wasn’t safe.</span></h1>
+          <p class="lead">
+            A price feed can be fresh, signed and unanimous — and still be economically wrong.
+            The Oracle Firewall is a Soroban contract that sits between an oracle and a lending pool,
+            rejects prices that fail hard risk checks, and refuses to let the pool be called around it.
+          </p>
+          <p class="lead lead-sub">
+            We rebuilt the failure that drained a YieldBlox / Blend V2 pool on Stellar in February 2026 as a
+            repeatable incident lab: the same 100,000 USTRY collateral, the same 150,000 USDC borrow attempt,
+            with and without the firewall. Every number on this page is a recorded testnet transaction or a
+            read-only chain read.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#lab">Open the incident lab</a>
+            <a class="btn btn-ghost" href="#evidence">Verify the evidence</a>
+          </div>
+          <p class="hero-fine" id="hero-source">Loading recorded evidence…</p>
+        </div>
+        <div class="hero-panel" aria-label="Key measured results">
+          <div class="hero-panel-head">
+            <span class="pill pill-green">Recorded on testnet</span>
+            <span class="mono muted" id="hero-run-time"></span>
+          </div>
+          <div id="hero-stats" class="hero-stats" aria-live="polite"></div>
+          <p class="hero-panel-foot">
+            Our own contracts, our own test assets, no third-party protocol touched.
+            <a href="#honesty">What is real and what is replayed →</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ HONESTY -->
+    <section class="wrap honesty" id="honesty" aria-labelledby="honesty-title">
+      <div class="honesty-head">
+        <h2 id="honesty-title">Read this before the numbers</h2>
+        <p class="muted">The page mixes four kinds of information. Every card, table and badge is tagged so you never have to guess which is which.</p>
+      </div>
+      <div class="legend-grid">
+        <div class="legend-card">
+          <span class="tag tag-recorded">Recorded</span>
+          <p><strong>Testnet run, 20 Dec 2026.</strong> Real Stellar testnet transactions against contracts we deployed. Committed in <code>evidence/</code> and re-checked by the verifier. Not real funds.</p>
+        </div>
+        <div class="legend-card">
+          <span class="tag tag-fixture">Historical fixture</span>
+          <p><strong>YieldBlox incident trace.</strong> USTRY price observations from the public February 2026 incident, replayed on our testnet contracts. Mechanism-level, not a fork of the victim pool.</p>
+        </div>
+        <div class="legend-card">
+          <span class="tag tag-live">Live read</span>
+          <p><strong>Fetched when you open this page.</strong> Read-only calls to Stellar testnet RPC / Horizon and mainnet Horizon. No wallet, no signature, no transaction.</p>
+        </div>
+        <div class="legend-card">
+          <span class="tag tag-not">Not claimed</span>
+          <p><strong>No live oracle, no production readiness, no prevention of the original exploit.</strong> Not affiliated with or endorsed by YieldBlox, Blend, Reflector or any oracle provider. Contracts are unaudited.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== SIGNAL -->
+    <section class="section" id="signal" aria-labelledby="signal-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">In ten seconds</p>
+          <h2 id="signal-title">The failure, the failed assumption, the intervention</h2>
+        </div>
+        <div class="signal-grid">
+          <article class="card card-red">
+            <span class="tag tag-fixture">Historical incident</span>
+            <h3>1 · The failure</h3>
+            <p>
+              On <strong>22 February 2026</strong>, an attacker pushed the price of <strong>USTRY</strong> on a thin
+              Stellar DEX market from about <strong>$1.0574</strong> to about <strong>$106.7373</strong> — roughly
+              <strong id="signal-ratio">100.9×</strong> — and borrowed against it from a YieldBlox DAO pool built on
+              Blend V2. Public analyses put the loss above <strong>$10M</strong> (~61.25M XLM and ~1.0M USDC).
+            </p>
+            <p class="fine">Figures quoted from public postmortems (BlockSec, 0xdefence, Olympix, SLP-0006). We did not re-measure the loss.</p>
+          </article>
+          <article class="card card-amber">
+            <span class="tag tag-not">Design premise</span>
+            <h3>2 · The failed assumption</h3>
+            <p>
+              “Enough independent sources agreed, so the price is safe to lend against.” On the incident trace all
+              three sources printed the manipulated price. Quorum, median and spread checks all passed — and the
+              borrow was still economically catastrophic. A fresh price is not the same as a <em>valid</em> price.
+            </p>
+            <p class="fine">The incident is described in public sources as an oracle-configuration / risk-control failure, not a Blend V2 core bug.</p>
+          </article>
+          <article class="card card-cyan">
+            <span class="tag tag-recorded">Implemented &amp; tested</span>
+            <h3>3 · The intervention</h3>
+            <p>
+              A firewall the pool cannot route around: multi-source quorum, per-source deviation and
+              cross-source spread, staleness, <strong>a circuit breaker against the last accepted price</strong>,
+              fail-closed oracle outage handling, and LTV / liquidation math enforced before any pool call.
+              The protected pool only accepts its guard — the firewall — as caller.
+            </p>
+            <p class="fine">Soroban contract in Rust. 100 test functions, 25,410 cases, plus the live testnet run.</p>
+          </article>
+        </div>
+
+        <div class="diff-strip" id="signal-diff" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ LAB -->
+    <section class="section section-alt" id="lab" aria-labelledby="lab-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span class="tag tag-recorded">Recorded</span> Testnet run · 2026-12-20</p>
+            <h2 id="lab-title">Incident lab</h2>
+            <p class="section-sub">
+              Step through what actually happened on Stellar testnet. Each step names the transactions that were
+              submitted, links to the explorer, and shows the balance snapshots the run recorded at that point.
+            </p>
+          </div>
+          <div class="lab-meta" id="lab-meta"></div>
+        </div>
+
+        <div class="lab-controls">
+          <div class="tabs" id="lab-tabs" role="tablist" aria-label="Scenario"></div>
+          <div class="path-toggle" id="lab-path" hidden></div>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-main" id="lab-body" aria-live="polite">
+            <div class="skeleton">Loading recorded testnet evidence…</div>
+          </div>
+          <aside class="lab-side">
+            <div class="side-card">
+              <h3>Run at a glance</h3>
+              <dl class="kv" id="lab-glance"></dl>
+            </div>
+            <div class="side-card side-card-warn">
+              <h3>What this run is not</h3>
+              <ul class="tiny-list" id="lab-limitations"></ul>
+            </div>
+          </aside>
+        </div>
+
+        <div class="money-section">
+          <h3>Where the money ended up</h3>
+          <p class="muted">
+            Recorded <code>balances.final</code> snapshot, converted from 7-decimal raw units. The protected pool’s
+            12.65436 USDC difference from its 300,000 start is a legitimate borrower’s 112.65436 borrow partially
+            repaid with 20 USDC during liquidation — not attacker profit. Only the baseline pool paid the attacker.
+          </p>
+          <div class="table-wrap" id="lab-money"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= INVARIANTS -->
+    <section class="section" id="invariants" aria-labelledby="invariants-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">What the firewall will not let happen</p>
+            <h2 id="invariants-title">Invariants, enforced before the pool is called</h2>
+            <p class="section-sub">
+              Every rule below fails closed: a rejected operation changes no position, balance, price state or
+              counter. The <code>borrow_checked</code> path records the rejection on-chain in a successful
+              transaction; <code>withdraw</code> and <code>liquidate</code> revert at simulation.
+            </p>
+          </div>
+        </div>
+        <div class="inv-grid" id="invariant-grid"></div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Final state assertions</h3>
+              <span class="pill pill-green" id="assertions-pill"></span>
+            </div>
+            <p class="muted small">Each row is a committed assertion from <code>evidence/manifest.json</code>; the verifier re-reads the contract and token state from testnet RPC and compares.</p>
+            <div class="table-wrap" id="state-assertions"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Rejections &amp; phases</h3>
+              <span class="pill pill-green" id="phases-pill"></span>
+            </div>
+            <p class="muted small">The interesting failures are recorded as evidence, not hidden. A healthy position cannot be liquidated; an oracle outage and a direct call to the pool both leave balances untouched.</p>
+            <div id="phase-results" class="phase-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ INCIDENT -->
+    <section class="section section-alt" id="incident" aria-labelledby="incident-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><span class="tag tag-fixture">Historical fixture</span> Read-only mainnet checks</p>
+            <h2 id="incident-title">The real incident this lab reconstructs</h2>
+          </div>
+        </div>
+        <div class="incident-grid">
+          <article class="panel incident-narrative">
+            <div id="incident-facts"></div>
+            <h3>Verified on mainnet Horizon (read-only)</h3>
+            <p class="muted small">
+              Two transactions from the attacker’s source account in the minutes after the final trace observation.
+              We read them from public Horizon; we never submitted anything to mainnet and never called the victim
+              protocol. Attribution to “exploit borrows” is an inference from the public timeline, not a claim
+              about unpublished postmortem text.
+            </p>
+            <div id="incident-txs"></div>
+          </article>
+          <article class="panel">
+            <h3>Public sources</h3>
+            <p class="muted small">Every external link opens in a new tab. Facts are quoted with attribution; open questions are flagged in <code>docs/INCIDENT_ANALYSIS.md</code>.</p>
+            <ul class="source-list" id="incident-sources"></ul>
+            <div class="callout callout-amber">
+              <strong>Scope honesty.</strong> Our reconstruction replays the price path and the attacker’s borrow
+              against our own firewall contracts. It is not a fork of the victim pool and does not reproduce
+              Reflector’s SDEX ingestion. We do not claim the firewall would have prevented the original exploit
+              in its original form.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ EVIDENCE -->
+    <section class="section" id="evidence" aria-labelledby="evidence-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">One command · live chain state</p>
+            <h2 id="evidence-title">Verify the evidence yourself</h2>
+            <p class="section-sub">
+              The committed <code>verification_report.json</code> is not hand-written. It is produced by
+              <code>node tools/verify-evidence.js</code>, which re-reads WASM hashes, contracts, token metadata,
+              transactions, balances, storage TTL and the historical mainnet transactions from live endpoints.
+            </p>
+          </div>
+          <div class="verify-badge" id="verif-summary" aria-live="polite"></div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-row">
+            <code id="verify-command">node tools/verify-evidence.js</code>
+            <button class="btn btn-small btn-ghost" type="button" data-copy-target="verify-command">Copy</button>
+          </div>
+          <p class="muted small">
+            Requires <code>tools/node_modules</code> (<code>cd tools &amp;&amp; npm ci</code>) and network access to
+            Stellar testnet RPC, testnet Horizon and mainnet Horizon. Exits non-zero on any failed check.
+            The report below is a <strong>recorded run</strong>; the live panel beside it reads the chain now.
+          </p>
+        </div>
+
+        <div class="evidence-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Verification checks</h3>
+              <span class="muted small" id="verif-time"></span>
+            </div>
+            <div id="verif-groups" class="group-list"></div>
+            <div id="verif-notes" class="verif-notes"></div>
+          </div>
+          <div class="panel live-panel" id="live-panel">
+            <div class="panel-head">
+              <h3><span class="live-dot" aria-hidden="true"></span>Live chain read <span class="tag tag-live">Live read</span></h3>
+              <button class="btn btn-small btn-ghost" type="button" id="live-refresh">Refresh</button>
+            </div>
+            <p class="muted small">
+              Fetched at request time by the local demo server from public endpoints. Read-only; no keys are used.
+              These are the same sources the verifier uses, not an on-chain monitoring product.
+            </p>
+            <div id="live-body" aria-live="polite"><div class="skeleton">Reading chain state…</div></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>How the evidence stays verifiable for a month</h3>
+              <span class="tag tag-recorded">On-chain + archive</span>
+            </div>
+            <div id="lifetime-record"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Evidence files &amp; SHA-256</h3>
+              <span class="muted small">manifest-pinned</span>
+            </div>
+            <div class="table-wrap" id="evidence-files"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= METRICS -->
+    <section class="section section-alt" id="metrics" aria-labelledby="metrics-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Measured, with caveats attached</p>
+            <h2 id="metrics-title">Tests, real-market replay and cost</h2>
+            <p class="section-sub">
+              Real market data is kept separate from synthetic attacks. Counts are reported as they are in
+              <code>evidence/test_report.json</code>, <code>dataset_eval.json</code> and
+              <code>benchmarks/local_bench.json</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="panel">
+            <h3>Rust test suite</h3>
+            <div id="metrics-tests"></div>
+          </article>
+          <article class="panel">
+            <h3>Real-market dataset evaluation</h3>
+            <div id="metrics-dataset"></div>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Local host cost — baseline vs firewall</h3>
+            <span class="muted small" id="bench-env"></span>
+          </div>
+          <div class="table-wrap" id="metrics-bench"></div>
+          <p class="muted small" id="bench-caveats"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Testnet run cost &amp; latency</h3>
+            <span class="muted small" id="testnet-run-env"></span>
+          </div>
+          <div id="metrics-testnet"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== INTEGRATE -->
+    <section class="section" id="integrate" aria-labelledby="integrate-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Developer integration</p>
+            <h2 id="integrate-title">How a pool would use the firewall</h2>
+            <p class="section-sub">
+              The firewall is a price-consuming guard, not a drop-in replacement for an oracle. The full guide,
+              caveats and deployment steps are in <code>docs/INTEGRATION.md</code>; this is the short version.
+            </p>
+          </div>
+        </div>
+        <div class="integrate-grid">
+          <article class="card">
+            <h3>1 · Read the price through the firewall</h3>
+            <p>
+              The firewall consumes a SEP-40-shaped oracle (<code>lastprice</code>, <code>decimals</code>) and
+              applies policy per asset: minimum quorum, max staleness, max spread, per-source deviation, circuit
+              breaker against the last accepted price, and minimum reported depth.
+            </p>
+            <pre class="code"><code>// guarded borrow (attestable: rejection returns Decision{accepted:false,code})
+firewall.borrow_checked(user, pool, collateral_asset,
+                        borrow_asset, collateral_amount, borrow_amount)
+
+// strict path: any policy failure reverts the transaction
+firewall.borrow(user, pool, collateral_asset, borrow_asset,
+                collateral_amount, borrow_amount)
+
+// permissionless price refresh
+firewall.sync_price(asset) -&gt; PriceView</code></pre>
+          </article>
+          <article class="card">
+            <h3>2 · Make the pool unbypassable</h3>
+            <p>
+              The lending pool’s <code>guard</code> must be the firewall contract. Then
+              <code>borrow</code>, <code>withdraw_collateral</code> and <code>liquidate</code> only accept calls
+              made inside the firewall’s own invocation frame. Our testnet run proves the bypass fails:
+              two direct attacker calls landed <code>FAILED</code> on-chain.
+            </p>
+            <p class="fine">
+              Caveat from Blend’s public docs: a Blend pool’s oracle is fixed when the pool is created and cannot
+              be changed later. A production integration therefore means a firewall-aware pool or wrapper, not
+              retrofitting an existing Blend pool.
+            </p>
+          </article>
+          <article class="card">
+            <h3>3 · Wire up operations like a mainnet system</h3>
+            <p>
+              The testnet deployment uses one hot admin key for roles that should be separated in production:
+              admin / policy owner, oracle registry admin, pool guard and pauser — each behind a multisig and
+              timelock, with per-asset debt caps and a pause as the manual backstop the circuit breaker cannot be.
+            </p>
+            <p class="fine">
+              This prototype is unaudited, not formally verified, single-collateral and interest-free. See
+              limitations below and <code>SECURITY.md</code>.
+            </p>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Error codes you will actually see</h3>
+            <span class="muted small">from <code>docs/ARCHITECTURE.md</code></span>
+          </div>
+          <div class="code-table" id="error-codes"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Reproduce from zero</h3>
+          </div>
+          <pre class="code code-block"><code># 0. serve this dashboard (zero npm dependencies, Node 20+)
+node apps/web/server.js                       # http://127.0.0.1:4173
+
+# 1. tests (100 functions) + report
+node scripts/run-tests-and-collect.js         # or: cargo test --workspace
+
+# 2. real-market replay, dataset evaluation and local benchmarks
+cargo run -p oracle-firewall --example dataset_eval
+cargo run -p oracle-firewall --example local_bench
+
+# 3. fresh testnet E2E (~11 min, needs funded testnet keys in gitignored testnet-keys/)
+node tools/e2e-testnet.js
+
+# 4. keep outcomes verifiable after RPC pruning and storage expiry
+node tools/archive-rpc-evidence.js
+node tools/extend-evidence-ttl.js
+
+# 5. rebuild manifest, then independently verify against live chain state
+node tools/build-manifest.js
+node tools/verify-evidence.js</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= LIMITATIONS -->
+    <section class="section section-alt" id="limits" aria-labelledby="limits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Boring on purpose</p>
+            <h2 id="limits-title">Limitations and things this does not claim</h2>
+          </div>
+        </div>
+        <div class="limits-grid" id="limits-grid"></div>
+        <p class="muted small">
+          Full list: <code>docs/LIMITATIONS.md</code> and <code>docs/THREAT_MODEL.md</code>. Owner decisions and the
+          hostile self-audit are recorded in <code>docs/FINAL_AUDIT.md</code>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top"><img src="/assets/logo.svg" width="28" height="28" alt="" /><span class="brand-text">Oracle Firewall</span></a>
+        <p class="muted small">
+          Research prototype for Stellar Hacks: Full Orbit. MIT License. Contracts are unaudited and deployed on
+          Stellar testnet only. Not affiliated with or endorsed by YieldBlox, Blend, Reflector or any oracle provider.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#lab">Incident lab</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#integrate">Integrate</a>
+        <a href="#limits">Limitations</a>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="noscript">This dashboard needs JavaScript to render the committed evidence. You can also run <code>node tools/verify-evidence.js</code> and read <code>evidence/</code> directly.</div>
+  </noscript>
+</body>
+</html>

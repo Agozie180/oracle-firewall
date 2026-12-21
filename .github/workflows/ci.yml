@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust workspace tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test (workspace, single-threaded like the recorded run)
+        run: cargo test --workspace -- --test-threads=1
+      - name: Dataset evaluation example builds
+        run: cargo build -p oracle-firewall --example dataset_eval --example local_bench
+      - name: WASM artifacts build
+        env:
+          # soroban-sdk's build script refuses to build for wasm without a stellar-cli
+          # version; the SDK itself is the builder here. See docs/METHODOLOGY.md section 7.
+          STELLAR_CLI_VERSION: "30.1.0"
+        run: |
+          rustup target add wasm32v1-none
+          cargo rustc -p oracle-registry --target wasm32v1-none --release --crate-type cdylib
+          cargo rustc -p lending-pool --target wasm32v1-none --release --crate-type cdylib
+          cargo rustc -p oracle-firewall --target wasm32v1-none --release --crate-type cdylib
+
+  web:
+    name: Demo dashboard offline checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax-check JS entry points
+        run: |
+          node --check apps/web/server.js
+          node --check apps/web/lib/report.js
+          node --check apps/web/lib/live.js
+          node --check apps/web/public/app.js
+          node --check scripts/check-web.js
+          node --check scripts/check-readme.js
+      - name: Static id cross-check + HTTP smoke test (LIVE_CHECKS=0, no network)
+        run: node scripts/check-web.js
+      - name: README claims vs evidence files
+        run: node scripts/check-readme.js
+
+  tooling:
+    name: Evidence tooling syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax-check evidence tools and scripts
+        run: |
+          for f in tools/*.js scripts/*.js; do node --check "$f"; done

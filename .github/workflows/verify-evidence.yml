@@ -1,0 +1,37 @@
+name: verify-evidence
+
+# Manual or scheduled live-chain verification. This reads the public Stellar
+# testnet RPC / Horizon endpoints and mainnet Horizon (read-only) and overwrites
+# evidence/verification_report.json in the runner workspace only; it does not
+# commit anything. It can legitimately fail once evidence TTL falls below 30
+# days or live state changes (see docs/LIMITATIONS.md).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pinned evidence-tool dependencies
+        run: npm ci
+        working-directory: tools
+      - name: Verify live chain state against the committed manifest
+        run: node tools/verify-evidence.js
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: evidence/verification_report.json
+          if-no-files-found: error
