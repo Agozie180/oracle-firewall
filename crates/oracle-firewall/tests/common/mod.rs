@@ -1,4 +1,4 @@
-//! Shared integration-test harness for the Oracle Firewall workspace tests.
+//! Shared integration-test harness for the Oracle firewall workspace tests.
 //!
 //! Deploys the real contracts natively in the Soroban test environment:
 //! oracle registry, firewall, a protected pool (guard = firewall) and an

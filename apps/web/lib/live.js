@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Live, read-only chain reads for the Oracle Firewall evidence UI.
+ * Live, read-only chain reads for the Oracle firewall evidence UI.
  *
  * Everything under `checkLive()` is fetched at request time from the public
  * Stellar testnet RPC / Horizon endpoints and the Stellar mainnet Horizon

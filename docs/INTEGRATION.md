@@ -1,6 +1,6 @@
 # Developer Integration Guide
 
-How to put Oracle Firewall between a lending pool and its price sources, how to call it, and what a real production integration would still need. This guide describes the contracts in this repository; the tested reference implementation of every call is `tools/e2e-testnet.js`.
+How to put Oracle firewall between a lending pool and its price sources, how to call it, and what a real production integration would still need. This guide describes the contracts in this repository; the tested reference implementation of every call is `tools/e2e-testnet.js`.
 
 ## 1. Two integration shapes
 

@@ -80,7 +80,7 @@ If those four things land, the rest of the demo is confirmation.
 
 ## Optional 2-4 minute recording outline
 
-1. Title card: Oracle Firewall - Stellar Hacks: Full Orbit.
+1. Title card: Oracle firewall - Stellar Hacks: Full Orbit.
 2. 20 s: incident and failed assumption (use the hero and the **Why** signal cards / diff strip).
 3. 70 s: incident lab - Attack path with/without firewall, Forced liquidation, Outage/staleness/bypass; codes 15, 12, 17, 103, 8.
 4. 30 s: Real incident section and the attribution caveat.

@@ -5,7 +5,7 @@
 //! (`borrow`, `withdraw_collateral`, `liquidate`) requires authorization from
 //! the configured `guard` address:
 //!
-//! * In a protected deployment the guard is the Oracle Firewall contract, so
+//! * In a protected deployment the guard is the Oracle firewall contract, so
 //!   risk operations can only happen when the firewall has approved them.
 //! * In the unprotected baseline deployment the guard is the operator account,
 //!   which calls the pool directly with no valuation checks (the "before" side

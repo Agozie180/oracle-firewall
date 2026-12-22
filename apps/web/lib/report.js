@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Assembles the read-only data model served to the Oracle Firewall demo UI.
+ * Assembles the read-only data model served to the Oracle firewall demo UI.
  *
  * Every value comes from a committed evidence file (or is computed directly
  * from one). Nothing here is a live chain read; live reads live in live.js

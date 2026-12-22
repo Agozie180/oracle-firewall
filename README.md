@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="210" alt="Oracle Firewall logo: a shield and firewall bar stopping a manipulated price spike at the boundary while an honest price line passes beneath">
+  <img src="docs/assets/logo.svg" width="210" alt="Oracle firewall logo: a shield and firewall bar stopping a manipulated price spike at the boundary while an honest price line passes beneath">
 </p>
 
-<h1 align="center">Oracle Firewall</h1>
+<h1 align="center">Oracle firewall</h1>
 
 <p align="center"><strong>An in-path economic firewall for Soroban lending pools. It rejects oracle readings that are fresh and correctly reported but not safe to lend against - and leaves on-chain receipts you can verify.</strong></p>
 
@@ -89,7 +89,7 @@ This is not a controversial claim. SEP-40, the Stellar oracle consumer interface
 
 ## 3. The intervention
 
-**Oracle Firewall** sits on the call path between a lending pool and its price sources. A borrow, collateral withdrawal or liquidation reaches the pool only if the price reading passes a deterministic policy inside the contract call:
+**Oracle firewall** sits on the call path between a lending pool and its price sources. A borrow, collateral withdrawal or liquidation reaches the pool only if the price reading passes a deterministic policy inside the contract call:
 
 1. **Quorum and identity** - at least `min_sources` observations (1 to 16) for the requested asset; asset mismatches fail the call.
 2. **Timestamp validity** - zero and future-dated timestamps fail the call; stale observations are dropped.
@@ -368,7 +368,7 @@ Testnet RPC retains a rolling window (~120,960 ledgers), so transaction history 
 
 ```bash
 node apps/web/server.js
-# Oracle Firewall dashboard
+# Oracle firewall dashboard
 #   local:   http://127.0.0.1:4173
 ```
 

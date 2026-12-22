@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Oracle Firewall dashboard client.
+ * Oracle firewall dashboard client.
  *
  * Zero dependencies. Loads the committed evidence report from /api/report and
  * renders the hero, the incident lab, the invariant/evidence panels, and the

@@ -221,7 +221,7 @@ Contract sources, WASM artifacts, manifest and all testnet evidence JSON other t
 
 | Decision | Status | Needed for |
 |---|---|---|
-| **OD-1** Repository visibility | **OPEN.** DoraHacks requires a public GitHub/GitLab/Bitbucket repo; the owner instructed the repo stay private. No visibility change has been made. | Eligibility. Command if approved: `gh repo edit Agozie180/stellar-economic-invariant-firewall --visibility public --accept-visibility-change-consequences` |
+| **OD-1** Repository visibility | **OPEN.** DoraHacks requires a public GitHub/GitLab/Bitbucket repo; the owner instructed the repo stay private. No visibility change has been made. | Eligibility. Command if approved: `gh repo edit Agozie180/oracle-firewall --visibility public --accept-visibility-change-consequences` |
 | **OD-2** Submit on DoraHacks | **OPEN.** Deadline 2026-12-29 20:00 UTC. | Award consideration |
 | **OD-3** Optional 2-4 minute demo video | OPEN; script in `DEMO.md` | Presentation |
 | **OD-4** Hosted demo link | Optional; requires a rate-limited reverse proxy in front of `apps/web/server.js` | Working-product confidence |

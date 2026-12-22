@@ -1,4 +1,4 @@
-//! Pure, deterministic risk logic for the Stellar Oracle Firewall.
+//! Pure, deterministic risk logic for the Stellar Oracle firewall.
 //!
 //! This crate intentionally has no Soroban dependency so that every rule can be
 //! unit- and property-tested on the host, and so the same code is compiled into

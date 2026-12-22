@@ -92,7 +92,7 @@ async function httpChecks() {
     ok(/default-src 'self'/.test(home.headers.get('content-security-policy') || ''), 'GET / carries the self-only CSP');
     ok(home.headers.get('x-content-type-options') === 'nosniff', 'GET / sets nosniff');
     ok(home.headers.get('x-frame-options') === 'DENY', 'GET / sets X-Frame-Options DENY');
-    ok(html.includes('Oracle Firewall') && html.includes('/app.js'), 'GET / serves the dashboard document');
+    ok(html.includes('Oracle firewall') && html.includes('/app.js'), 'GET / serves the dashboard document');
 
     for (const [p, type] of [
       ['/styles.css', 'text/css'],

@@ -1,4 +1,4 @@
-//! Oracle Firewall: the guarded risk layer between users and a lending pool.
+//! Oracle firewall: the guarded risk layer between users and a lending pool.
 //!
 //! The pool only accepts `borrow`, `withdraw_collateral` and `liquidate` when
 //! they come from its configured `guard`, which in a protected deployment is

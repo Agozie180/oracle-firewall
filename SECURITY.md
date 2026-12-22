@@ -1,6 +1,6 @@
 # Security Policy
 
-Oracle Firewall is a **testnet research prototype and hackathon submission**. It has not been externally audited, formally verified, or deployed to mainnet. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for the security boundary and [`docs/AUDIT.md`](docs/AUDIT.md) for the internal self-audit.
+Oracle firewall is a **testnet research prototype and hackathon submission**. It has not been externally audited, formally verified, or deployed to mainnet. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for the security boundary and [`docs/AUDIT.md`](docs/AUDIT.md) for the internal self-audit.
 
 ## Supported scope
 

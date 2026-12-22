@@ -34,7 +34,7 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Public repository | **NOT MET - NEEDS OWNER DECISION** | `gh repo view` reports `isPrivate: true`, `visibility: PRIVATE` for `Agozie180/stellar-economic-invariant-firewall`. Rules require public. Do not change without owner approval. |
+| Public repository | **NOT MET - NEEDS OWNER DECISION** | `gh repo view` reports `isPrivate: true`, `visibility: PRIVATE` for `Agozie180/oracle-firewall`. Rules require public. Do not change without owner approval. |
 | Running on Stellar testnet | **MET** | 4 contracts deployed on testnet with contract IDs and 112 landed transactions; see `evidence/manifest.json`, `evidence/testnet_e2e.json`, README contract table. |
 | Contract IDs or transaction hashes | **MET** | README tables; `evidence/manifest.json` (`deployed_contracts`, `key_transactions`, `historical_incident.verified_transactions`). |
 | Clear run instructions | **MET** | README quick start: `node apps/web/server.js` for the dashboard, `node tools/verify-evidence.js` for live verification; `docs/METHODOLOGY.md` §7 for the full rebuild. |
@@ -91,7 +91,7 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 Before submitting on DoraHacks (all times UTC):
 
-1. **Decide repository visibility.** Rules require public. If approved: `gh repo edit Agozie180/stellar-economic-invariant-firewall --visibility public --accept-visibility-change-consequences` (owner action; not run by this repository).
+1. **Decide repository visibility.** Rules require public. If approved: `gh repo edit Agozie180/oracle-firewall --visibility public --accept-visibility-change-consequences` (owner action; not run by this repository).
 2. Confirm the final commit is pushed to `main` and the working tree is clean.
 3. Run `node tools/verify-evidence.js` within 24 hours of submission and confirm it still exits 0. If evidence TTL is close to 30 days remaining, run `node tools/extend-evidence-ttl.js` first. Re-run the verifier and commit the refreshed report if changed.
 4. Start `node apps/web/server.js` and confirm the dashboard loads, shows the hero, the incident lab and the live panel (requires network access to Stellar testnet RPC/Horizon and mainnet Horizon).

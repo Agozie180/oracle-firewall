@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * Oracle Firewall demo server.
+ * Oracle firewall demo server.
  *
  *   node apps/web/server.js
  *   PORT=4173 HOST=127.0.0.1 node apps/web/server.js
@@ -195,7 +195,7 @@ if (require.main === module) {
     process.exit(1);
   });
   server.listen(PORT, HOST, () => {
-    console.log('Oracle Firewall dashboard');
+    console.log('Oracle firewall dashboard');
     console.log(`  local:   http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
     console.log('  source:  committed evidence in evidence/ + /api/live read-only chain reads');
     console.log('  stop:    Ctrl+C');
