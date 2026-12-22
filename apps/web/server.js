@@ -84,10 +84,26 @@ function resolveStatic(urlPath) {
   if (urlPath === '/' || urlPath === '/index.html') return path.join(PUBLIC_DIR, 'index.html');
   if (urlPath === '/assets/logo.svg') return LOGO_PATH;
   if (urlPath === '/favicon.ico') return LOGO_PATH;
-  const safe = /^\/[A-Za-z0-9._/-]+$/.test(urlPath) && !urlPath.includes('..');
+  const safe = /^\/[A-Za-z0-9._/-]+$/.test(urlPath) && !urlPath.includes('..') && !urlPath.includes('//');
   if (!safe) return null;
+  // A file URL must not end in a slash: `/app.js/` is not `/app.js`.
+  if (urlPath.endsWith('/')) return null;
   const abs = path.resolve(PUBLIC_DIR, `.${urlPath}`);
   if (!abs.startsWith(PUBLIC_DIR + path.sep)) return null;
+  // Windows and macOS filesystems are case-insensitive. Walk the real directory
+  // entries so `/APP.JS` or `/Assets/logo.svg` cannot resolve to a file either.
+  const parts = path.relative(PUBLIC_DIR, abs).split(path.sep);
+  let dir = PUBLIC_DIR;
+  for (let i = 0; i < parts.length; i++) {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir);
+    } catch {
+      return null;
+    }
+    if (!entries.includes(parts[i])) return null;
+    dir = path.join(dir, parts[i]);
+  }
   return abs;
 }
 
@@ -142,7 +158,13 @@ function createServer() {
             sendJson(res, 404, { error: 'not_found' });
             return;
           }
-          res.writeHead(200, { 'content-length': stat.size, ...SECURITY_HEADERS });
+          const ext = path.extname(filePath).toLowerCase();
+          res.writeHead(200, {
+            'content-type': MIME[ext] || 'application/octet-stream',
+            'content-length': stat.size,
+            'cache-control': 'no-cache',
+            ...SECURITY_HEADERS,
+          });
           res.end();
         });
         return;

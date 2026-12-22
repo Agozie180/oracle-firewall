@@ -26,14 +26,14 @@
 |---|---|
 | **See the product** | `node apps/web/server.js` then open <http://127.0.0.1:4173> (zero npm dependencies, Node >= 20) |
 | **Verify the on-chain claims myself** | `node tools/verify-evidence.js` - recorded run: **141 / 141 checks passed** against live Stellar testnet RPC/Horizon and mainnet Horizon (`evidence/verification_report.json`) |
-| **Check the dashboard offline** | `node scripts/check-web.js` - **42 checks passed** (static id cross-check + HTTP smoke test, no network) |
+| **Check the dashboard offline** | `node scripts/check-web.js` - **71 checks passed** (static id cross-check, HTTP smoke, manifest/verifier parity and fake-fetch live-coalescing checks, no network) |
 | **Check this README against the evidence** | `node scripts/check-readme.js` - every id, hash and headline number below is checked against `evidence/` |
 | **See the testnet contracts** | [Contracts and WASM](#contracts-and-wasm) - 4 contracts, 3 test SACs, 112 landed transactions |
 | **Watch a 3-minute walkthrough script** | [`docs/DEMO.md`](docs/DEMO.md) |
 | **Understand the incident** | [`docs/INCIDENT_ANALYSIS.md`](docs/INCIDENT_ANALYSIS.md) and [`docs/RESEARCH.md`](docs/RESEARCH.md) |
 | **Integrate it** | [`docs/INTEGRATION.md`](docs/INTEGRATION.md) |
 | **Read the evidence manifest** | [`evidence/manifest.json`](evidence/manifest.json) |
-| **See what is wrong or missing** | [Limitations](#11-limitations), [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), [`docs/FINAL_AUDIT.md`](docs/FINAL_AUDIT.md) |
+| **See what is wrong or missing** | [Limitations](#11-limitations), [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md), [`docs/FINAL_AUDIT.md`](docs/FINAL_AUDIT.md), [`docs/RE_AUDIT.md`](docs/RE_AUDIT.md) |
 
 ### Read this first (honesty box)
 
@@ -266,7 +266,7 @@ Caveats (from the file): native-host counters omit Wasm VM instantiation, byteco
 
 ### 7.5 Live verifier
 
-`node tools/verify-evidence.js`, verified 2026-12-21T13:49:54.999Z: **141 / 141 checks passed** in 9 groups: `wasm` 3, `manifest` 7, `evidence` 14, `rpc` 3, `chain` 17, `outcome` 70, `state` 19, `lifetime` 4, `historical` 4. It re-hashes local WASM against the chain, re-reads every recorded transaction on RPC or Horizon, checks decoded return values and events against a hash-pinned RPC archive, re-reads final SAC balances, firewall stats, pool liquidity, storage TTLs and the two mainnet incident transactions.
+`node tools/verify-evidence.js`, verified 2026-12-22T10:00:54.117Z: **141 / 141 checks passed** in 9 groups: `wasm` 3, `manifest` 7, `evidence` 14, `rpc` 3, `chain` 17, `outcome` 70, `state` 19, `lifetime` 4, `historical` 4. It re-hashes local WASM against the chain, re-reads every recorded transaction on RPC or Horizon, checks decoded return values and events against a hash-pinned RPC archive, re-reads final SAC balances, firewall stats, pool liquidity, storage TTLs and the two mainnet incident transactions.
 
 ## 8. Verifiable evidence
 
@@ -365,7 +365,7 @@ What the page shows, top to bottom:
 - **Evidence** - the verifier summary by group, the live chain read panel, the lifetime panel (60-day TTL extension, archive pin, 20 extended ledger entries) and the evidence-file SHA-256 table. A failed live read is displayed as an error, never replaced with recorded values.
 - **Metrics, integrate and limitations** - tests and case accounting, dataset evaluation (including the 11,536 synthetic unsafe cases), local host benchmarks with caveats, the testnet run, the developer integration steps and the honest limits.
 
-`node scripts/check-web.js` starts the real server on an ephemeral port with `LIVE_CHECKS=0` and checks static element ids, routes, headers, traversal probes, malformed URLs, method handling and JSON shapes.
+`node scripts/check-web.js` starts the real server on an ephemeral port with `LIVE_CHECKS=0` and checks static element ids, routes, headers (GET and HEAD), canonical static paths, traversal probes, malformed URLs, method handling, JSON shapes, parity between `/api/report` and the manifest/verifier, and (against a fake `fetch`, no network) single-flight and forced-refresh cooldown in `/api/live`. It currently passes 71 checks.
 
 ## 10. Developer integration
 
@@ -420,7 +420,7 @@ Official weights (read 2026-12-21): Working product 30, Innovation 25, Market fi
 | **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 contracts live on testnet; `node tools/verify-evidence.js` -> 141/141; 112 landed testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
 | **Innovation (25)** | In-path economic firewall with combined quorum/freshness/spread/breaker/depth/LTV/exposure/liquidation policy; strict vs attestable borrow with on-chain rejection receipts; hash-pinned live evidence pipeline with 60-day TTL; incident-lab replay separated from synthetic faults |
 | **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends exactly these controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; costs measured (+1.76x to +3.42x instructions, +1,153 to +8,173 stroops on non-strict paths; 6.291829 XLM testnet fees for the whole 102-tx Soroban run) |
-| **Code quality (20)** | 100 passing test functions, 25,410 cases, 42 offline dashboard checks, README consistency check (227 checks), CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations and hostile final audit |
+| **Code quality (20)** | 100 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check (228 checks), CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
 
 ## 13. Repository map
 
@@ -444,6 +444,7 @@ docs/IMPLEMENTATION_PLAN.md  phases, status, remaining work, risks, roadmap
 docs/LIMITATIONS.md          every known weakness with the test that demonstrates it
 docs/AUDIT.md                earlier internal self-audit A-1..A-16
 docs/FINAL_AUDIT.md          hostile final audit: CONFIRMED / NOT REPRODUCED / NEEDS OWNER DECISION
+docs/RE_AUDIT.md             re-audit, end-to-end retest, breakage analysis, self-score, N-01..N-09 fixes
 docs/INTEGRATION.md          developer integration guide
 docs/DEMO.md                 3-minute demo script
 docs/assets/logo.svg         logo used by README and dashboard
@@ -470,7 +471,7 @@ SECURITY.md                  security policy and disclosure
 node apps/web/server.js
 
 # Offline checks
-node scripts/check-web.js          # 42 checks, ephemeral port, LIVE_CHECKS=0
+node scripts/check-web.js          # 71 checks, ephemeral port, LIVE_CHECKS=0, fake-fetch live checks
 node scripts/check-readme.js       # README claims vs evidence files
 for f in tools/*.js scripts/*.js apps/web/server.js apps/web/lib/*.js apps/web/public/app.js; do node --check "$f"; done
 

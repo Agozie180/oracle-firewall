@@ -148,6 +148,7 @@ has(verification.evidence_lifetime.rpc_archive_sha256, 'README contains rpc_arch
 
 // 8. Headline verification / test / dataset / E2E figures.
 const s = verification.summary;
+has(verification.verified_at_utc, 'README contains the verifier timestamp of the committed report');
 has(`${s.checks_passed} / ${s.checks_total}`, 'README contains the verifier pass ratio');
 ok(s.checks_failed === 0, 'verification report has zero failed checks', s);
 has(`${testReport.totals.passed} Rust test functions passed`, 'README contains the test-function count');

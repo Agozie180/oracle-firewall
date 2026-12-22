@@ -114,6 +114,15 @@ function buildReport() {
     };
   }
 
+  // Final counters are read live by the verifier. Use the verifier's own values
+  // instead of duplicating them by hand, so a future evidence refresh cannot
+  // leave the scenario text showing stale counters.
+  const statsCheck = checkById.get('state.firewall_stats');
+  const firewallStats =
+    (statsCheck && statsCheck.details && (statsCheck.details.live || statsCheck.details.recorded)) ||
+    e2e.phases.firewall_stats ||
+    null;
+
   // -------------------------------------------------------------------------
   // Scenario definitions (all references validated against evidence)
   // -------------------------------------------------------------------------
@@ -459,12 +468,14 @@ function buildReport() {
         title: 'Firewall stats at the end of the run',
         body:
           'These counters were re-read live from the firewall contract by the verifier. They are not edited by hand: stats() on-chain must equal the recorded values.',
-        stats: [
-          { label: 'Accepted decisions', value: '7' },
-          { label: 'Rejected decisions', value: '4' },
-          { label: 'Price syncs', value: '3' },
-          { label: 'Last reject code', value: '8' },
-        ],
+        stats: firewallStats
+          ? [
+              { label: 'Accepted decisions', value: String(firewallStats.accepted) },
+              { label: 'Rejected decisions', value: String(firewallStats.rejected) },
+              { label: 'Price syncs', value: String(firewallStats.price_syncs) },
+              { label: 'Last reject code', value: String(firewallStats.last_reject_code) },
+            ]
+          : [],
         snapshot: 'after_liquidation',
         snapshotCells: [
           { asset: 'usdc', holder: 'pool_protected', label: 'Protected pool · USDC', tone: 'protected' },
@@ -535,9 +546,11 @@ function buildReport() {
     .map((t) => (t.latency && t.latency.submit_to_confirmation_wall_ms != null ? Number(t.latency.submit_to_confirmation_wall_ms) : null))
     .filter((v) => v != null)
     .sort((a, b) => a - b);
+  // Same nearest-rank definition as tools/build-manifest.js so the dashboard
+  // can never show a percentile that differs from the committed manifest.
   const pct = (arr, p) => {
     if (!arr.length) return null;
-    const idx = Math.min(arr.length - 1, Math.max(0, Math.ceil((p / 100) * arr.length) - 1));
+    const idx = Math.min(arr.length - 1, Math.max(0, Math.floor((p / 100) * (arr.length - 1))));
     return arr[idx];
   };
   const sorobanTxs = e2e.transactions.filter((t) => t.charged_fees && t.charged_fees.charged && t.charged_fees.charged.total != null);

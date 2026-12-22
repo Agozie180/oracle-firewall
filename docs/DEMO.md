@@ -16,7 +16,7 @@ node tools/verify-evidence.js
 
 - The dashboard needs outbound HTTPS to `soroban-testnet.stellar.org`, `horizon-testnet.stellar.org` and `horizon.stellar.org` for the live panel. Without network, run `LIVE_CHECKS=0 node apps/web/server.js`; recorded evidence still renders and the live panel says it is disabled.
 - `PORT=4174 node apps/web/server.js` if 4173 is taken. Keep `HOST=127.0.0.1` unless you put a rate-limited reverse proxy in front (see `docs/FINAL_AUDIT.md` F-08).
-- Open the browser console once: it should be clean. `node scripts/check-web.js` gives the same guarantee offline (42 checks).
+- Open the browser console once: it should be clean. `node scripts/check-web.js` covers the dashboard HTTP contract and live-read coalescing offline (71 checks).
 
 ## 30-second hero check (what a judge should understand in 10 seconds)
 
@@ -73,7 +73,7 @@ If those four things land, the rest of the demo is confirmation.
 
 - If the live panel shows an error, say so: the dashboard is designed to show the error rather than substitute recorded values. The recorded evidence, the lab, the incident section and the verifier's last report still render.
 - Run `LIVE_CHECKS=0 node apps/web/server.js` to demonstrate offline mode: `/api/live` reports `disabled: true` and the live panel says so.
-- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (42 dashboard checks, 227 README checks).
+- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 228 README checks).
 - If the verifier fails because the evidence TTL is close to 30 days, run `node tools/extend-evidence-ttl.js` first (spends a small testnet fee) and then re-run the verifier. If the testnet RPC is down, report that honestly; do not edit evidence by hand.
 
 ## Optional 2-4 minute recording outline

@@ -479,6 +479,7 @@
   function stepStats(step) {
     if (!step.stats) return '';
     const live = R().lab.firewall_stats;
+    const recorded = R().lab.phases.firewall_stats;
     const rows = live
       ? [
           ['Accepted decisions', live.accepted],
@@ -487,13 +488,17 @@
           ['Last reject code', live.last_reject_code],
         ]
       : step.stats.map((s) => [s.label, s.value]);
+    const keys = ['accepted', 'rejected', 'price_syncs', 'last_reject_code'];
+    const matched = Boolean(live && recorded) && keys.every((k) => Number(live[k]) === Number(recorded[k]));
     return `<div class="step-metrics">${rows
       .map(
         ([label, value]) =>
           `<div class="metric"><div class="metric-label">${esc(label)}</div><div class="metric-value">${esc(value)}</div></div>`,
       )
       .join('')}</div>
-    <p class="fine">Re-read live from the firewall contract by the verifier; the recorded run ended with the same four values.</p>`;
+    <p class="fine">Re-read live from the firewall contract by the verifier; ${
+      matched ? 'it matches the counters recorded at the end of the run.' : 'it does NOT match the recorded run counters (see the Evidence panel).'
+    }</p>`;
   }
 
   function renderLabBody() {
@@ -799,13 +804,20 @@
       let actual;
 
       if (key === 'firewall_stats') {
-        badge = '<span class="pill pill-green">verified live</span>';
+        const keys = ['accepted', 'rejected', 'price_syncs', 'last_reject_code'];
+        const matched = Boolean(liveStats) && keys.every((k) => Number(liveStats[k]) === Number(p[k]));
+        badge = `<span class="pill ${matched ? 'pill-green' : 'pill-red'}">${matched ? 'verified live' : 'live mismatch'}</span>`;
         expected = `accepted ${p.accepted} \u00b7 rejected ${p.rejected} \u00b7 price_syncs ${p.price_syncs} \u00b7 last_reject_code ${p.last_reject_code}`;
         actual = liveStats
           ? `live re-read: accepted ${liveStats.accepted} \u00b7 rejected ${liveStats.rejected} \u00b7 price_syncs ${liveStats.price_syncs} \u00b7 last_reject_code ${liveStats.last_reject_code}`
           : 'live re-read value not present in the report';
       } else if (key === 'pool_liquidity_usdc') {
-        badge = '<span class="pill pill-green">verified live</span>';
+        const matched =
+          liveLiq.protected != null &&
+          liveLiq.baseline != null &&
+          String(liveLiq.protected) === String(p.protected) &&
+          String(liveLiq.baseline) === String(p.baseline);
+        badge = `<span class="pill ${matched ? 'pill-green' : 'pill-red'}">${matched ? 'verified live' : 'live mismatch'}</span>`;
         expected = `protected ${rawToUnits(p.protected)} USDC \u00b7 baseline ${rawToUnits(p.baseline)} USDC`;
         actual = liveLiq.protected != null
           ? `live re-read: protected ${rawToUnits(liveLiq.protected)} USDC \u00b7 baseline ${rawToUnits(liveLiq.baseline)} USDC`
@@ -1040,6 +1052,24 @@
     // dataset
     const d = r.metrics.dataset;
     const c = d.count || {};
+    const dataDays =
+      d.dataset && d.dataset.days_with_all_three_venues != null
+        ? Number(d.dataset.days_with_all_three_venues)
+        : null;
+    // d.dataset is the provenance object from evidence/dataset_eval.json; it
+    // must be rendered field by field (esc() on the object prints [object Object]).
+    const ds = d.dataset && typeof d.dataset === 'object' ? d.dataset : {};
+    const datasetSource = [
+      ds.path || null,
+      ds.days_total_in_file != null ? `${fmtInt(ds.days_total_in_file)} calendar days in file` : null,
+      ds.days_with_all_three_venues != null ? `${fmtInt(ds.days_with_all_three_venues)} days with all three venues` : null,
+      ds.real_price_observations != null ? `${fmtInt(ds.real_price_observations)} real price observations` : null,
+      ds.first_date && ds.last_date ? `${ds.first_date} to ${ds.last_date}` : null,
+      ds.fetched_at ? `fetched ${String(ds.fetched_at).slice(0, 10)}` : null,
+      Array.isArray(ds.venues) && ds.venues.length ? `venues ${ds.venues.join(', ')}` : null,
+    ]
+      .filter(Boolean)
+      .join(' \u00b7 ');
     const unsafeRejected = (d.unsafe_scenarios || []).reduce((a, s) => a + num(s.rejected), 0);
     const unsafeCases = (d.unsafe_scenarios || []).reduce((a, s) => a + num(s.cases), 0);
     const unsafeMatched = (d.unsafe_scenarios || []).reduce((a, s) => a + num(s.matched), 0);
@@ -1052,7 +1082,9 @@
         <div class="big-number"><div class="bn bn-good">${fmtInt(d.legit.expected_accept_rejected)}</div><div class="bl">false positives across ${fmtInt(d.legit.expected_accept_cases)} expected-accept operations on real prices</div></div>
         <div class="big-number"><div class="bn bn-good">${fmtInt(unsafeRejected)} / ${fmtInt(unsafeCases)}</div><div class="bl">synthetic unsafe operations rejected; ${fmtInt(unsafeMatched)} returned the expected error code</div></div>
       </div>
-      <div class="subhead">Real prices only \u2014 XLM daily closes, ${esc(d.stats.daily_move_bps ? '721 days' : '')}</div>
+      <div class="subhead">Real prices only \u2014 XLM daily closes, ${esc(
+        d.stats.daily_move_bps && dataDays != null ? `${fmtInt(dataDays)} days` : '',
+      )}</div>
       <ul class="mini-list">
         <li><span>Boundary cases expected to be rejected by policy and matched</span><span class="ml-v">${fmtInt(d.legit.boundary_cases_matched)} / ${fmtInt(d.legit.boundary_cases_expected_rejected_by_policy)}</span></li>
         <li><span>Fresh-state snapshot checks accepted</span><span class="ml-v">${fmtInt(d.fresh.accepted)} / ${fmtInt(d.fresh.cases)}</span></li>
@@ -1063,7 +1095,7 @@
       </ul>
       <div class="note-box warn">${esc(st.interpretation || '')} The measured false-positive cost of the breaker at daily cadence is ${fp.toFixed(3)}% (${fmtInt(st.rejected)} of ${fmtInt(st.cases)} days).</div>
       <div class="note-box">${esc(d.legit.note || '')}</div>
-      <div class="note-box">${esc(d.dataset || '')} \u00b7 Classification: real = ${esc(d.classification.real || '')}; synthetic = ${esc(d.classification.synthetic || '')}; not in dataset = ${esc(d.classification.not_in_dataset || '')}.</div>
+      <div class="note-box">${datasetSource ? `${esc(datasetSource)} \u00b7 ` : ''}Classification: real = ${esc(d.classification.real || '')}; synthetic = ${esc(d.classification.synthetic || '')}; not in dataset = ${esc(d.classification.not_in_dataset || '')}.</div>
       <details class="live-details">
         <summary>Show all ${(d.unsafe_scenarios || []).length} synthetic unsafe scenarios layered on real prices</summary>
         <div class="table-wrap">
@@ -1323,10 +1355,22 @@
     $$('[data-hist-live]').forEach((el) => {
       const hash = el.dataset.histLive;
       const live = state.live;
-      const item = live && live.historical && Array.isArray(live.historical.items)
-        ? live.historical.items.find((i) => i.tx_hash === hash)
-        : null;
-      if (!item) return;
+      if (!live) {
+        el.innerHTML = state.liveError
+          ? `Live read failed: ${esc(state.liveError)}. The recorded verification above is unaffected.`
+          : 'Live read pending\u2026';
+        return;
+      }
+      const hist = live.historical || {};
+      if (hist.ok === false || hist.error) {
+        el.innerHTML = `Live read failed: ${esc(hist.error || 'historical read unavailable')}. The recorded verification above is unaffected.`;
+        return;
+      }
+      const item = Array.isArray(hist.items) ? hist.items.find((i) => i.tx_hash === hash) : null;
+      if (!item) {
+        el.innerHTML = `Live read (${esc(fmtDate(live.checked_at_utc))}) did not return this transaction. The recorded verification above is unaffected.`;
+        return;
+      }
       const hz = item.horizon || {};
       const tr = item.testnet_rpc || {};
       if (hz.ok) {

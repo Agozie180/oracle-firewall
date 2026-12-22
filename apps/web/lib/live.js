@@ -31,6 +31,12 @@ const MIN_REMAINING_LEDGERS = 17280 * 30; // 30 days at 5 s per ledger
 const LEDGER_SECONDS = 5;
 
 const cache = { at: 0, value: null };
+// Concurrent requests share one outbound read, and forced refreshes are rate
+// limited, so a public demo endpoint cannot be used to amplify traffic against
+// the public RPC/Horizon endpoints.
+let inFlight = null;
+let lastForcedAt = 0;
+const MIN_FORCE_INTERVAL_MS = 2000;
 
 function truncate(text, n = 240) {
   const s = String(text == null ? '' : text);
@@ -227,35 +233,50 @@ async function checkLive({ maxAgeMs, force = false } = {}) {
   if (!force && cache.value && Date.now() - cache.at < effectiveMaxAgeMs) {
     return { ...cache.value, cached: true };
   }
+  if (inFlight) return inFlight;
+  if (force && cache.value && Date.now() - lastForcedAt < MIN_FORCE_INTERVAL_MS) {
+    return { ...cache.value, cached: true };
+  }
 
-  const checked_at_utc = new Date().toISOString();
-  const [rpcResult, ttlResult, keyResult, histResult] = await Promise.allSettled([
-    checkRpc(),
-    checkTtl(),
-    checkKeyTransactions(),
-    checkHistorical(),
-  ]);
+  const forced = force;
+  inFlight = (async () => {
+    const checked_at_utc = new Date().toISOString();
+    const [rpcResult, ttlResult, keyResult, histResult] = await Promise.allSettled([
+      checkRpc(),
+      checkTtl(),
+      checkKeyTransactions(),
+      checkHistorical(),
+    ]);
 
-  const wrap = (settled) => {
-    if (settled.status === 'fulfilled') return { ok: true, ...settled.value };
-    return { ok: false, error: truncate(settled.reason && settled.reason.message) };
-  };
+    const wrap = (settled) => {
+      if (settled.status === 'fulfilled') return { ok: true, ...settled.value };
+      return { ok: false, error: truncate(settled.reason && settled.reason.message) };
+    };
 
-  const value = {
-    disabled: false,
-    checked_at_utc,
-    cached: false,
-    retention_window_ledgers: RETENTION_WINDOW_LEDGERS,
-    ledger_seconds_assumption: LEDGER_SECONDS,
-    rpc: wrap(rpcResult),
-    ttl: wrap(ttlResult),
-    key_transactions: wrap(keyResult),
-    historical: wrap(histResult),
-  };
-  if (value.rpc.ok === false) value.rpc = { ...value.rpc, ok: false };
-  cache.at = Date.now();
-  cache.value = value;
-  return value;
+    const value = {
+      disabled: false,
+      checked_at_utc,
+      cached: false,
+      retention_window_ledgers: RETENTION_WINDOW_LEDGERS,
+      ledger_seconds_assumption: LEDGER_SECONDS,
+      rpc: wrap(rpcResult),
+      ttl: wrap(ttlResult),
+      key_transactions: wrap(keyResult),
+      historical: wrap(histResult),
+    };
+    if (value.rpc.ok === false) value.rpc = { ...value.rpc, ok: false };
+    cache.at = Date.now();
+    cache.value = value;
+    // Only an explicit refresh starts the forced-refresh cooldown, so pressing
+    // Refresh once right after the initial page load is not swallowed.
+    if (forced) lastForcedAt = Date.now();
+    return value;
+  })();
+  try {
+    return await inFlight;
+  } finally {
+    inFlight = null;
+  }
 }
 
 module.exports = {

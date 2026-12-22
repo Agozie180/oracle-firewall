@@ -1,7 +1,7 @@
 {
   "generated_by": "tools/verify-evidence.js",
   "command": "node tools/verify-evidence.js",
-  "verified_at_utc": "2026-12-21T13:49:54.999Z",
+  "verified_at_utc": "2026-12-22T10:00:54.117Z",
   "rpc_url": "https://soroban-testnet.stellar.org",
   "horizon_testnet_url": "https://horizon-testnet.stellar.org",
   "horizon_mainnet_url": "https://horizon.stellar.org",
@@ -323,10 +323,10 @@
       "passed": true,
       "details": {
         "status": "healthy",
-        "latestLedger": 6367445,
-        "latestLedgerCloseTime": "1797860882",
-        "oldestLedger": 6246486,
-        "oldestLedgerCloseTime": "1797256083",
+        "latestLedger": 6381975,
+        "latestLedgerCloseTime": "1797933532",
+        "oldestLedger": 6261016,
+        "oldestLedgerCloseTime": "1797328733",
         "ledgerRetentionWindow": 120960
       }
     },
@@ -344,8 +344,8 @@
       "description": "testnet RPC returns a latest ledger",
       "passed": true,
       "details": {
-        "sequence": 6367446,
-        "close_time_unix": "1797860887"
+        "sequence": 6381975,
+        "close_time_unix": "1797933532"
       }
     },
     {
@@ -569,7 +569,7 @@
         "return_value_equal": true,
         "status_equal": true,
         "ledger_equal": true,
-        "result_meta_bytes_equal_informational": false,
+        "result_meta_bytes_equal_informational": true,
         "live_status": "SUCCESS",
         "live_ledger": 6347465,
         "return_value_error": null
@@ -746,7 +746,7 @@
         "return_value_equal": true,
         "status_equal": true,
         "ledger_equal": true,
-        "result_meta_bytes_equal_informational": true,
+        "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
         "live_ledger": 6347468,
         "return_value_error": null
@@ -1911,7 +1911,7 @@
         "return_value_equal": true,
         "status_equal": true,
         "ledger_equal": true,
-        "result_meta_bytes_equal_informational": true,
+        "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
         "live_ledger": 6347526,
         "return_value_error": null
@@ -2249,9 +2249,9 @@
         "present": 20,
         "live_until_at_least_recorded_after": 20,
         "at_least_30_days_remaining": 20,
-        "min_remaining_ledgers": 1032216,
-        "min_remaining_days_at_5s": 59.73,
-        "latest_ledger": 6367466,
+        "min_remaining_ledgers": 1017684,
+        "min_remaining_days_at_5s": 58.89,
+        "latest_ledger": 6381998,
         "ledger_seconds_assumption": 5,
         "entries": [
           {
@@ -2259,160 +2259,160 @@
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_instance:firewall",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_instance:pool_protected",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_instance:pool_baseline",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_code:registry",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_code:firewall",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "contract_code:pool_protected",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "pool_liquidity:pool_protected:xlm",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "pool_liquidity:pool_protected:usdc",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "pool_liquidity:pool_baseline:xlm",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "pool_liquidity:pool_baseline:usdc",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_instance:xlm",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032217,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_instance:usdc",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_instance:ustry",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:xlm:pool_protected",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:usdc:pool_protected",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017685,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:ustry:pool_protected",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017684,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:xlm:pool_baseline",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017684,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:usdc:pool_baseline",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017684,
+            "remaining_days_at_5s": 58.89
           },
           {
             "label": "sac_balance:ustry:pool_baseline",
             "found": true,
             "live_until_ledger": 7399683,
             "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1032216,
-            "remaining_days_at_5s": 59.73
+            "remaining_ledgers": 1017684,
+            "remaining_days_at_5s": 58.89
           }
         ]
       }
