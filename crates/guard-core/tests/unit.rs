@@ -11,7 +11,7 @@ fn policy() -> PricePolicy {
         max_spread_bps: 500,
         max_deviation_bps: 500,
         min_liquidity_depth_e7: 1_000_000_000, // $100 at e7
-        max_price_change_bps: 2_500,          // 25% per accepted update
+        max_price_change_bps: 2_500,           // 25% per accepted update
         asset_decimals: 7,
         max_ltv_bps: 5_000, // 50%
         liquidation_threshold_bps: 8_000,
@@ -76,21 +76,27 @@ fn normalize_truncates_reflector_14_decimal_prices() {
     // Values from the public trace of the 2026-02-22 incident (14 decimals).
     assert_eq!(normalize_price(105_742_642_288_368, 14), Ok(10_574_264));
     assert_eq!(normalize_price(105_742_379_403_813, 14), Ok(10_574_237));
-    assert_eq!(normalize_price(10_673_728_301_028_137, 14), Ok(1_067_372_830));
-    assert_eq!(normalize_price(10_673_728_301_028_137, 14), Ok(1_067_372_830));
+    assert_eq!(
+        normalize_price(10_673_728_301_028_137, 14),
+        Ok(1_067_372_830)
+    );
+    assert_eq!(
+        normalize_price(10_673_728_301_028_137, 14),
+        Ok(1_067_372_830)
+    );
 }
 
 #[test]
 fn normalize_rejects_bad_inputs() {
     assert_eq!(normalize_price(0, 7), Err(RiskError::NonPositivePrice));
     assert_eq!(normalize_price(-5, 7), Err(RiskError::NonPositivePrice));
-    assert_eq!(
-        normalize_price(1, 15),
-        Err(RiskError::UnsupportedDecimals)
-    );
+    assert_eq!(normalize_price(1, 15), Err(RiskError::UnsupportedDecimals));
     // 0.0000001 with 14 decimals is 1/10^7 of a unit, which truncates to zero.
     assert_eq!(normalize_price(1, 14), Err(RiskError::PriceTooSmall));
-    assert_eq!(normalize_price(9_999_999, 14), Err(RiskError::PriceTooSmall));
+    assert_eq!(
+        normalize_price(9_999_999, 14),
+        Err(RiskError::PriceTooSmall)
+    );
     assert_eq!(normalize_price(10_000_000, 14), Ok(1));
     // i128::MAX scaled up by 10^7 overflows and is rejected, not wrapped.
     assert_eq!(normalize_price(i128::MAX, 0), Err(RiskError::Overflow));
@@ -420,20 +426,63 @@ fn first_observation_has_no_circuit_breaker() {
 #[test]
 fn invalid_policy_is_rejected_by_every_entrypoint() {
     let bad_policies = [
-        PricePolicy { min_sources: 0, ..policy() },
-        PricePolicy { min_sources: (MAX_OBSERVATIONS + 1) as u32, ..policy() },
-        PricePolicy { max_staleness_secs: 0, ..policy() },
-        PricePolicy { max_staleness_secs: MAX_STALENESS_SECS + 1, ..policy() },
-        PricePolicy { max_spread_bps: 10_001, ..policy() },
-        PricePolicy { max_deviation_bps: 10_001, ..policy() },
-        PricePolicy { max_price_change_bps: 10_001, ..policy() },
-        PricePolicy { asset_decimals: 19, ..policy() },
-        PricePolicy { min_liquidity_depth_e7: -1, ..policy() },
-        PricePolicy { max_total_debt_e7: -1, ..policy() },
-        PricePolicy { max_ltv_bps: 10_001, ..policy() },
-        PricePolicy { liquidation_threshold_bps: 10_001, ..policy() },
-        PricePolicy { liquidation_bonus_bps: 5_001, ..policy() },
-        PricePolicy { max_ltv_bps: 8_001, liquidation_threshold_bps: 8_000, ..policy() },
+        PricePolicy {
+            min_sources: 0,
+            ..policy()
+        },
+        PricePolicy {
+            min_sources: (MAX_OBSERVATIONS + 1) as u32,
+            ..policy()
+        },
+        PricePolicy {
+            max_staleness_secs: 0,
+            ..policy()
+        },
+        PricePolicy {
+            max_staleness_secs: MAX_STALENESS_SECS + 1,
+            ..policy()
+        },
+        PricePolicy {
+            max_spread_bps: 10_001,
+            ..policy()
+        },
+        PricePolicy {
+            max_deviation_bps: 10_001,
+            ..policy()
+        },
+        PricePolicy {
+            max_price_change_bps: 10_001,
+            ..policy()
+        },
+        PricePolicy {
+            asset_decimals: 19,
+            ..policy()
+        },
+        PricePolicy {
+            min_liquidity_depth_e7: -1,
+            ..policy()
+        },
+        PricePolicy {
+            max_total_debt_e7: -1,
+            ..policy()
+        },
+        PricePolicy {
+            max_ltv_bps: 10_001,
+            ..policy()
+        },
+        PricePolicy {
+            liquidation_threshold_bps: 10_001,
+            ..policy()
+        },
+        PricePolicy {
+            liquidation_bonus_bps: 5_001,
+            ..policy()
+        },
+        PricePolicy {
+            max_ltv_bps: 8_001,
+            liquidation_threshold_bps: 8_000,
+            ..policy()
+        },
     ];
     for p in bad_policies {
         assert_eq!(validate_policy(&p), Err(RiskError::InvalidPolicy), "{p:?}");
@@ -500,7 +549,10 @@ fn value_rejects_bad_inputs_and_overflow() {
     assert_eq!(value_e7_floor(0, 10_000_000, 7), Err(RiskError::ZeroAmount));
     assert_eq!(value_e7_ceil(-1, 10_000_000, 7), Err(RiskError::ZeroAmount));
     assert_eq!(value_e7_floor(1, 0, 7), Err(RiskError::NonPositivePrice));
-    assert_eq!(value_e7_floor(1, 10_000_000, 19), Err(RiskError::UnsupportedDecimals));
+    assert_eq!(
+        value_e7_floor(1, 10_000_000, 19),
+        Err(RiskError::UnsupportedDecimals)
+    );
     assert_eq!(value_e7_floor(i128::MAX, 2, 0), Err(RiskError::Overflow));
     assert_eq!(value_e7_ceil(i128::MAX, 2, 0), Err(RiskError::Overflow));
     // Ceiling addition overflow: product = i128::MAX-ish with decimals 0.
@@ -512,7 +564,10 @@ fn value_rejects_bad_inputs_and_overflow() {
 fn value_accepts_maximum_supported_amounts() {
     // 1e30 base units at 1e18 e7 with 18 decimals = 1e30 e7.
     let amount = 1_000_000_000_000_000_000_000_000_000_000i128; // 1e30 base units
-    assert_eq!(value_e7_floor(amount, 10_000_000, 18), Ok(10_000_000_000_000_000_000)); // $1e12 in e7
+    assert_eq!(
+        value_e7_floor(amount, 10_000_000, 18),
+        Ok(10_000_000_000_000_000_000)
+    ); // $1e12 in e7
 }
 
 #[test]
@@ -524,7 +579,14 @@ fn check_borrow_exact_capacity_is_allowed() {
         Ok(())
     );
     assert_eq!(
-        check_borrow(coll, 0, capacity + 1, capacity + 1, 1_000_000_000_000, 5_000),
+        check_borrow(
+            coll,
+            0,
+            capacity + 1,
+            capacity + 1,
+            1_000_000_000_000,
+            5_000
+        ),
         Err(RiskError::InsufficientCollateral)
     );
 }
@@ -532,9 +594,24 @@ fn check_borrow_exact_capacity_is_allowed() {
 #[test]
 fn check_borrow_existing_debt_counts() {
     let coll = 1_000_000_000i128;
-    assert!(check_borrow(coll, 200_000_000, 300_000_000, 300_000_000, 1_000_000_000_000, 5_000).is_ok());
+    assert!(check_borrow(
+        coll,
+        200_000_000,
+        300_000_000,
+        300_000_000,
+        1_000_000_000_000,
+        5_000
+    )
+    .is_ok());
     assert_eq!(
-        check_borrow(coll, 200_000_000, 300_000_001, 300_000_001, 1_000_000_000_000, 5_000),
+        check_borrow(
+            coll,
+            200_000_000,
+            300_000_001,
+            300_000_001,
+            1_000_000_000_000,
+            5_000
+        ),
         Err(RiskError::InsufficientCollateral)
     );
 }
@@ -552,11 +629,26 @@ fn check_borrow_exposure_cap_boundary() {
 
 #[test]
 fn check_borrow_bad_inputs() {
-    assert_eq!(check_borrow(100, 0, 0, 0, 100, 5000), Err(RiskError::ZeroAmount));
-    assert_eq!(check_borrow(100, 0, 1, 1, 100, 10_001), Err(RiskError::InvalidPolicy));
-    assert_eq!(check_borrow(100, 0, 1, 1, -1, 5000), Err(RiskError::InvalidPolicy));
-    assert_eq!(check_borrow(100, 0, 1, -1, 100, 5000), Err(RiskError::ZeroAmount));
-    assert_eq!(check_borrow(-1, 0, 1, 1, 100, 5000), Err(RiskError::ZeroAmount));
+    assert_eq!(
+        check_borrow(100, 0, 0, 0, 100, 5000),
+        Err(RiskError::ZeroAmount)
+    );
+    assert_eq!(
+        check_borrow(100, 0, 1, 1, 100, 10_001),
+        Err(RiskError::InvalidPolicy)
+    );
+    assert_eq!(
+        check_borrow(100, 0, 1, 1, -1, 5000),
+        Err(RiskError::InvalidPolicy)
+    );
+    assert_eq!(
+        check_borrow(100, 0, 1, -1, 100, 5000),
+        Err(RiskError::ZeroAmount)
+    );
+    assert_eq!(
+        check_borrow(-1, 0, 1, 1, 100, 5000),
+        Err(RiskError::ZeroAmount)
+    );
     // Overflow: collateral * ltv overflows i128.
     assert_eq!(
         check_borrow(i128::MAX, 0, 1, 1, i128::MAX, 10_000),
@@ -576,10 +668,16 @@ fn check_borrow_bad_inputs() {
 fn check_withdraw_boundaries() {
     // debt 800, 80% threshold -> needs collateral 1000.
     assert_eq!(check_withdraw(1_000, 800, 8_000), Ok(()));
-    assert_eq!(check_withdraw(999, 800, 8_000), Err(RiskError::InsufficientCollateral));
+    assert_eq!(
+        check_withdraw(999, 800, 8_000),
+        Err(RiskError::InsufficientCollateral)
+    );
     // No debt: any collateral is fine, including zero.
     assert_eq!(check_withdraw(0, 0, 8_000), Ok(()));
-    assert_eq!(check_withdraw(0, 1, 8_000), Err(RiskError::InsufficientCollateral));
+    assert_eq!(
+        check_withdraw(0, 1, 8_000),
+        Err(RiskError::InsufficientCollateral)
+    );
     assert_eq!(check_withdraw(1, 1, 10_001), Err(RiskError::InvalidPolicy));
     assert_eq!(check_withdraw(-1, 0, 8_000), Err(RiskError::ZeroAmount));
 }
@@ -592,7 +690,10 @@ fn is_liquidatable_boundaries() {
     assert_eq!(is_liquidatable(1_000, 801, 8_000), Ok(true));
     // No debt -> never liquidatable.
     assert_eq!(is_liquidatable(0, 0, 8_000), Ok(false));
-    assert_eq!(is_liquidatable(1_000, 1, 10_001), Err(RiskError::InvalidPolicy));
+    assert_eq!(
+        is_liquidatable(1_000, 1, 10_001),
+        Err(RiskError::InvalidPolicy)
+    );
     assert_eq!(is_liquidatable(-1, 1, 8_000), Err(RiskError::ZeroAmount));
 }
 
@@ -602,23 +703,44 @@ fn liquidation_seize_value_rounds_up() {
     assert_eq!(liquidation_seize_value_e7(1_000_000, 0), Ok(1_000_000));
     assert_eq!(liquidation_seize_value_e7(1, 500), Ok(2));
     assert_eq!(liquidation_seize_value_e7(2, 500), Ok(3));
-    assert_eq!(liquidation_seize_value_e7(0, 500), Err(RiskError::ZeroAmount));
-    assert_eq!(liquidation_seize_value_e7(1, 5_001), Err(RiskError::InvalidPolicy));
-    assert_eq!(liquidation_seize_value_e7(i128::MAX, 500), Err(RiskError::Overflow));
+    assert_eq!(
+        liquidation_seize_value_e7(0, 500),
+        Err(RiskError::ZeroAmount)
+    );
+    assert_eq!(
+        liquidation_seize_value_e7(1, 5_001),
+        Err(RiskError::InvalidPolicy)
+    );
+    assert_eq!(
+        liquidation_seize_value_e7(i128::MAX, 500),
+        Err(RiskError::Overflow)
+    );
 }
 
 #[test]
 fn seize_collateral_amount_ceils() {
     // Seize $1.0574264 of collateral priced $1.0574264 -> exactly 1 token (1e7 units).
-    assert_eq!(seize_collateral_amount(10_574_264, 10_574_264, 7), Ok(10_000_000));
+    assert_eq!(
+        seize_collateral_amount(10_574_264, 10_574_264, 7),
+        Ok(10_000_000)
+    );
     // 1 e7 unit of value at $0.30/token -> ceil(0.333..) = 1 base unit (0 decimals).
     assert_eq!(seize_collateral_amount(1, 30_000_000, 0), Ok(1));
     // Zero decimals, exact division.
     assert_eq!(seize_collateral_amount(30_000_000, 30_000_000, 0), Ok(1));
     assert_eq!(seize_collateral_amount(0, 1, 7), Err(RiskError::ZeroAmount));
-    assert_eq!(seize_collateral_amount(1, 0, 7), Err(RiskError::NonPositivePrice));
-    assert_eq!(seize_collateral_amount(1, 1, 19), Err(RiskError::UnsupportedDecimals));
-    assert_eq!(seize_collateral_amount(i128::MAX, 1, 7), Err(RiskError::Overflow));
+    assert_eq!(
+        seize_collateral_amount(1, 0, 7),
+        Err(RiskError::NonPositivePrice)
+    );
+    assert_eq!(
+        seize_collateral_amount(1, 1, 19),
+        Err(RiskError::UnsupportedDecimals)
+    );
+    assert_eq!(
+        seize_collateral_amount(i128::MAX, 1, 7),
+        Err(RiskError::Overflow)
+    );
 }
 
 #[test]

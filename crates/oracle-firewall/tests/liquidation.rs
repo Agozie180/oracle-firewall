@@ -65,8 +65,24 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
 
     let d = fw.liquidate(&liq, &st.pool, &user, &st.xlm, &st.usdc, &repay);
     // Events of this invocation.
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("liq_ok")), 1);
-    assert_eq!(count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("liquidate")), 1);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("liq_ok")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.pool,
+            symbol_short!("pool"),
+            symbol_short!("liquidate")
+        ),
+        1
+    );
     assert!(d.accepted);
     assert_eq!(d.code, 0);
     assert_eq!(d.seize_amount, exp_seize);
@@ -84,14 +100,8 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
     assert_eq!(st.pool().total_debt(&st.usdc), e7(500));
     assert_eq!(st.pool().liquidity(&st.usdc), e7(2_000_000) - e7(500));
     // Pool solvency accounting: token balance == tracked liquidity + collateral.
-    assert_eq!(
-        st.bal(&st.xlm, &st.pool),
-        pool_xlm_seed + pos.collateral
-    );
-    assert_eq!(
-        st.bal(&st.usdc, &st.pool),
-        st.pool().liquidity(&st.usdc)
-    );
+    assert_eq!(st.bal(&st.xlm, &st.pool), pool_xlm_seed + pos.collateral);
+    assert_eq!(st.bal(&st.usdc, &st.pool), st.pool().liquidity(&st.usdc));
     assert_eq!(fw.stats().accepted, 2); // borrow + liquidation
 
     // A second full-size liquidation would need more collateral than the
@@ -114,7 +124,10 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
     let d = fw.liquidate(&liq, &st.pool, &user, &st.xlm, &st.usdc, &repay2);
     assert!(d.accepted);
     assert_eq!(d.seize_amount, exp_seize2);
-    assert_eq!(st.bal(&st.xlm, &liq), liq_xlm_before + exp_seize + exp_seize2);
+    assert_eq!(
+        st.bal(&st.xlm, &liq),
+        liq_xlm_before + exp_seize + exp_seize2
+    );
     let pos = st.pool().position(&user);
     assert_eq!(pos.debt, e7(250));
     assert_eq!(pos.collateral, remaining - exp_seize2);
@@ -130,7 +143,8 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
 fn open_position(st: &Setup) {
     st.publish_honest_majors();
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    st.fw().borrow(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1_000));
+    st.fw()
+        .borrow(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1_000));
 }
 
 #[test]
@@ -227,7 +241,10 @@ fn liquidation_rejections_are_specific_and_side_effect_free() {
     fw.set_policy(&st.xlm, &p);
     let d = fw.liquidate(&liq, &st.pool, &user, &st.xlm, &st.usdc, &e7(100));
     assert!(d.accepted);
-    let exp_seize = ceil_div(ceil_div(e7(100) * USDC_PRICE_E7, ONE) * 10_500 / 10_000 * ONE, 1_029_982);
+    let exp_seize = ceil_div(
+        ceil_div(e7(100) * USDC_PRICE_E7, ONE) * 10_500 / 10_000 * ONE,
+        1_029_982,
+    );
     assert_eq!(d.seize_amount, exp_seize);
     assert_eq!(st.pool().position(&user).debt, e7(900));
     assert_eq!(fw.stats().accepted, stats_before.accepted + 1);
@@ -250,7 +267,6 @@ fn withdraw_with_debt_keeps_position_above_liquidation_threshold() {
     let price = XLM_PRICE_E7;
     let min_value = 12_500_000_000i128;
     let r_min = (min_value * ONE + price - 1) / price;
-    let r_min = r_min + 0; // exact
     // Verify the boundary really is the boundary at the unit level.
     assert_eq!((r_min * price) / ONE, min_value);
     assert_eq!(((r_min - 1) * price) / ONE, min_value - 1);
@@ -258,7 +274,15 @@ fn withdraw_with_debt_keeps_position_above_liquidation_threshold() {
     // Withdrawing down to exactly r_min is allowed (>= threshold).
     let withdraw_ok = e7(10_000) - r_min;
     let d = fw.withdraw(&user, &st.pool, &st.xlm, &withdraw_ok);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("withdraw")), 1);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("withdraw")
+        ),
+        1
+    );
     assert!(d.accepted);
     assert_eq!(d.code, 0);
     assert_eq!(d.collateral_value_e7, min_value);

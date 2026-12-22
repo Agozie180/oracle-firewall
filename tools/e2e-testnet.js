@@ -48,6 +48,7 @@ const {
   rpc,
   Address,
   scValToNative,
+  xdr,
 } = require('@stellar/stellar-sdk');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -55,6 +56,7 @@ const RPC_URL = process.env.STELLAR_RPC_URL || 'https://soroban-testnet.stellar.
 const HORIZON_URL = process.env.STELLAR_HORIZON_URL || 'https://horizon-testnet.stellar.org';
 const FRIENDBOT_URL = 'https://friendbot.stellar.org';
 const PASSPHRASE = Networks.TESTNET;
+const MAX_TRANSACTION_FEE_STROOPS = 4_294_967_295n;
 const WASM_DIR = path.join(ROOT, 'artifacts', 'wasm');
 const KEY_DIR = path.join(ROOT, 'testnet-keys');
 const KEY_PATH = path.join(KEY_DIR, 'keys.json');
@@ -266,6 +268,9 @@ function clientOptions(kp, extra = {}) {
     networkPassphrase: PASSPHRASE,
     publicKey: kp.publicKey(),
     timeoutInSeconds: 60,
+    // Simulate explicitly in execute() so transactions whose resource fee is
+    // above the uint32 transaction fee field can be sent through a fee bump.
+    simulate: false,
     ...contract.basicNodeSigner(kp, PASSPHRASE),
     ...extra,
   };
@@ -281,17 +286,125 @@ function extractContractError(err) {
   return { kind: 'other', code: null, message: msg.slice(0, 800) };
 }
 
+function assembleSorobanTransaction(raw, sim) {
+  const envelope = raw.toEnvelope();
+  envelope.value.tx.ext = xdr.TransactionExt.sorobanData(sim.transactionData.build());
+  const op = envelope.value.tx.operations[0];
+  if (op && op.body.type === 'invokeHostFunction' && op.body.invokeHostFunctionOp.auth.length === 0) {
+    op.body.invokeHostFunctionOp.auth = sim.result.auth;
+  }
+  return TransactionBuilder.fromXdr(envelope.toXDR('base64'), PASSPHRASE);
+}
+
+function transactionDataResources(sim) {
+  try {
+    const data = sim.transactionData.build();
+    const r = data.resources();
+    return {
+      instructions: r.instructions().toString(),
+      disk_read_bytes: r.diskReadBytes().toString(),
+      write_bytes: r.writeBytes().toString(),
+      resource_fee_stroops: data.resourceFee().toString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function keypairForPublicKey(publicKey) {
+  for (const kp of Object.values(keys)) {
+    if (kp.publicKey() === publicKey) return kp;
+  }
+  throw new Error(`no local signing key for transaction source ${publicKey}`);
+}
+
+async function sendFeeBumpedTransaction(label, phase, assembled, sim, extra, t0, cost) {
+  assembled.built = assembleSorobanTransaction(assembled.built, sim);
+  assembled.signed = TransactionBuilder.fromXdr(
+    assembled.built.toEnvelope().toXDR('base64'),
+    PASSPHRASE,
+  );
+  assembled.signed.sign(keypairForPublicKey(assembled.options.publicKey));
+  const resourceFee = BigInt(sim.minResourceFee || 0);
+  const totalFee = BigInt(BASE_FEE) * 2n + resourceFee;
+  const feeBump = TransactionBuilder.buildFeeBumpTransaction(
+    keys.admin.publicKey(),
+    BASE_FEE,
+    assembled.signed,
+    PASSPHRASE,
+  );
+  feeBump.sign(keys.admin);
+
+  const submittedAt = Date.now();
+  const submit = await server.sendTransaction(feeBump);
+  if (submit.status !== 'PENDING') {
+    throw new Error(`${label}: fee-bump send returned ${JSON.stringify(submit)}`);
+  }
+  const tx = await server.pollTransaction(submit.hash, { attempts: 30 });
+  const confirmedAt = Date.now();
+  let charged = null;
+  try {
+    charged = rpc.inspectChargedFees(tx);
+  } catch (err) {
+    charged = { error: err.message };
+  }
+  const record = {
+    label,
+    phase,
+    outcome: tx.status === rpc.Api.GetTransactionStatus.SUCCESS ? 'success' : 'failed',
+    tx_hash: submit.hash,
+    ledger: tx.ledger,
+    created_at: tx.createdAt,
+    status: tx.status,
+    fee_bumped: true,
+    fee_bump_source: keys.admin.publicKey(),
+    fee_bump_total_fee_stroops: totalFee.toString(),
+    simulation: {
+      cpu_insns: cost ? String(cost.cpuInsns) : null,
+      mem_bytes: cost ? String(cost.memBytes) : null,
+      min_resource_fee_stroops: String(sim.minResourceFee),
+      simulation_wall_ms: Date.now() - t0,
+      transaction_data_resources: transactionDataResources(sim),
+    },
+    charged_fees: charged,
+    latency: {
+      simulation_wall_ms: Date.now() - t0,
+      submit_to_confirmation_wall_ms: confirmedAt - submittedAt,
+      sign_and_send_wall_ms: null,
+      note:
+        'Fee-bumped Soroban transaction. The RPC simulation was run before signing; confirmation is detected by the SDK polling loop.',
+    },
+    ...jsonSafe(extra),
+  };
+  evidence.transactions.push(record);
+  assert(tx.status === rpc.Api.GetTransactionStatus.SUCCESS, `${label} succeeded`);
+  return {
+    sent: {
+      getTransactionResponse: tx,
+      sendTransactionResponse: { hash: submit.hash },
+    },
+    record,
+    result: (() => {
+      try {
+        const r = assembled.result;
+        if (r && typeof r.isOk === 'function') return r.isOk() ? r.unwrap() : r;
+        return r;
+      } catch {
+        return null;
+      }
+    })(),
+  };
+}
+
 async function execute(label, phase, assembledPromise, extra = {}) {
   const t0 = Date.now();
   let assembled = null;
   let simFailure = null;
   try {
     assembled = await assembledPromise;
-    // The SDK resolves the AssembledTransaction even when simulation failed;
-    // the error is carried on `assembled.simulation.error`.
-    const s = assembled && assembled.simulation;
-    if (!s) simFailure = new Error('simulation returned no result');
-    else if (typeof s.error === 'string') simFailure = new Error(s.error);
+    assembled.built = assembled.raw.build();
+    assembled.simulation = await server.simulateTransaction(assembled.built);
+    if (typeof assembled.simulation.error === 'string') simFailure = new Error(assembled.simulation.error);
   } catch (err) {
     simFailure = err;
   }
@@ -313,14 +426,33 @@ async function execute(label, phase, assembledPromise, extra = {}) {
 
   const simulationMs = Date.now() - t0;
   const sim = assembled.simulation;
-  let rawSim = null;
-  try {
-    rawSim = await server._simulateTransaction(assembled.built);
-  } catch (err) {
-    // keep going: the assembled simulation already succeeded
-    rawSim = null;
+  const cost = sim.cost || null;
+  const totalFee = BigInt(BASE_FEE) + BigInt(sim.minResourceFee || 0);
+
+  if (totalFee > MAX_TRANSACTION_FEE_STROOPS) {
+    try {
+      return await sendFeeBumpedTransaction(label, phase, assembled, sim, extra, t0, cost);
+    } catch (err) {
+      evidence.transactions.push({
+        label,
+        phase,
+        outcome: 'send_failed',
+        error: extractContractError(err),
+        fee_bumped: true,
+        simulation: {
+          cpu_insns: cost ? String(cost.cpuInsns) : null,
+          mem_bytes: cost ? String(cost.memBytes) : null,
+          min_resource_fee_stroops: String(sim.minResourceFee),
+          simulation_wall_ms: simulationMs,
+          transaction_data_resources: transactionDataResources(sim),
+        },
+        ...jsonSafe(extra),
+      });
+      throw err;
+    }
   }
-  const cost = rawSim && rawSim.cost ? rawSim.cost : null;
+
+  assembled.built = rpc.assembleTransaction(assembled.built, sim).build();
 
   let submittedAt = null;
   let confirmedAt = null;
@@ -503,12 +635,107 @@ function delta(before, after, asset, holder) {
 // Deployment
 // ---------------------------------------------------------------------------
 
+async function preflightUploadFee(op, name, wasmBytes) {
+  const account = await server.getAccount(keys.admin.publicKey());
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: PASSPHRASE })
+    .addOperation(op)
+    .setTimeout(60)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (sim.error) throw new Error(`upload_wasm_${name}: preflight simulation failed: ${sim.error}`);
+
+  const resourceFee = BigInt(sim.minResourceFee || 0);
+  const totalFee = BigInt(BASE_FEE) + resourceFee;
+  return { tx, sim, resourceFee, totalFee, wasmBytes };
+}
+
+async function sendFeeBumpedUpload(name, preflight, extra) {
+  const { tx: baseTx, sim } = preflight;
+  const env = baseTx.toEnvelope();
+  env.value.tx.ext = xdr.TransactionExt.sorobanData(sim.transactionData.build());
+
+  const innerTx = TransactionBuilder.fromXdr(env.toXDR('base64'), PASSPHRASE);
+  innerTx.sign(keys.admin);
+  const feeBump = TransactionBuilder.buildFeeBumpTransaction(
+    keys.admin.publicKey(),
+    BASE_FEE,
+    innerTx,
+    PASSPHRASE,
+  );
+  feeBump.sign(keys.admin);
+
+  const submittedAt = Date.now();
+  const submit = await server.sendTransaction(feeBump);
+  if (submit.status !== 'PENDING') {
+    throw new Error(`upload_wasm_${name}: fee-bump send returned ${JSON.stringify(submit)}`);
+  }
+  const tx = await server.pollTransaction(submit.hash, { attempts: 30 });
+  const confirmedAt = Date.now();
+  let charged = null;
+  try {
+    charged = rpc.inspectChargedFees(tx);
+  } catch (err) {
+    charged = { error: err.message };
+  }
+  const record = {
+    label: `upload_wasm_${name}`,
+    phase: 'deploy',
+    outcome: tx.status === rpc.Api.GetTransactionStatus.SUCCESS ? 'success' : 'failed',
+    tx_hash: submit.hash,
+    ledger: tx.ledger,
+    created_at: tx.createdAt,
+    status: tx.status,
+    fee_bumped: true,
+    fee_bump_source: keys.admin.publicKey(),
+    fee_bump_total_fee_stroops: preflight.totalFee.toString(),
+    simulation: {
+      cpu_insns: sim.cost ? String(sim.cost.cpuInsns) : null,
+      mem_bytes: sim.cost ? String(sim.cost.memBytes) : null,
+      min_resource_fee_stroops: String(sim.minResourceFee),
+      simulation_wall_ms: null,
+      transaction_data_resources: (() => {
+        try {
+          const data = sim.transactionData.build();
+          const r = data.resources();
+          return {
+            instructions: r.instructions().toString(),
+            disk_read_bytes: r.diskReadBytes().toString(),
+            write_bytes: r.writeBytes().toString(),
+            resource_fee_stroops: data.resourceFee().toString(),
+          };
+        } catch {
+          return null;
+        }
+      })(),
+    },
+    charged_fees: charged,
+    latency: {
+      simulation_wall_ms: null,
+      submit_to_confirmation_wall_ms: confirmedAt - submittedAt,
+      sign_and_send_wall_ms: null,
+      note:
+        'Fee-bumped upload. The RPC simulation was run before signing; confirmation is detected by the SDK polling loop.',
+    },
+    ...jsonSafe(extra),
+  };
+  evidence.transactions.push(record);
+  return { sent: { getTransactionResponse: tx }, record };
+}
+
 async function uploadWasm(name, file) {
   const wasm = fs.readFileSync(file);
   const sha256 = crypto.createHash('sha256').update(wasm).digest('hex');
   const op = Operation.uploadContractWasm({ wasm });
-  const assembled = contract.AssembledTransaction.buildWithOp(op, clientOptions(keys.admin));
-  const { sent, record } = await execute(`upload_wasm_${name}`, 'deploy', assembled, { wasm_file: path.relative(ROOT, file), local_sha256: sha256 });
+  const preflight = await preflightUploadFee(op, name, wasm.length);
+  const extra = { wasm_file: path.relative(ROOT, file), local_sha256: sha256 };
+  let sent;
+  let record;
+  if (preflight.totalFee > MAX_TRANSACTION_FEE_STROOPS) {
+    ({ sent, record } = await sendFeeBumpedUpload(name, preflight, extra));
+  } else {
+    const assembled = contract.AssembledTransaction.buildWithOp(op, clientOptions(keys.admin));
+    ({ sent, record } = await execute(`upload_wasm_${name}`, 'deploy', assembled, extra));
+  }
   const native = scValToNative(sent.getTransactionResponse.returnValue);
   const returnedHash = Buffer.from(native).toString('hex');
   expect(`upload ${name} returns the local sha256`, sha256, returnedHash);
@@ -1039,8 +1266,11 @@ main().catch(async (err) => {
   evidence.finished_at_utc = new Date().toISOString();
   evidence.fatal_error = String(err && (err.stack || err));
   evidence.all_assertions_passed = false;
-  fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
-  fs.writeFileSync(OUT_PATH, JSON.stringify(jsonSafe(evidence), null, 2) + '\n');
-  console.error(`wrote partial evidence to ${path.relative(ROOT, OUT_PATH)}`);
+  const failedPath = path.join(
+    require('node:os').tmpdir(),
+    `stellar-oracle-firewall-e2e-failed-${Date.now()}.json`,
+  );
+  fs.writeFileSync(failedPath, JSON.stringify(jsonSafe(evidence), null, 2) + '\n');
+  console.error(`wrote partial evidence to ${failedPath}`);
   process.exit(1);
 });

@@ -226,7 +226,8 @@ fn real_market_data_contract_replay() {
             // Case 5: attempt to push total debt to 80% of the remaining
             // collateral value (above the 70% LTV cap) — must be rejected.
             cases += 1;
-            let coll_after = value_e7_floor(e7(900), median, 7).expect("remaining collateral value");
+            let coll_after =
+                value_e7_floor(e7(900), median, 7).expect("remaining collateral value");
             let target = coll_after * 8_000 / 10_000;
             assert!(target > borrow60);
             let extra = target - borrow60;
@@ -247,7 +248,11 @@ fn real_market_data_contract_replay() {
         } else {
             // The 25% single-step circuit breaker rejected today's genuine
             // close (measured false positive at daily cadence).
-            assert!(!d.accepted, "{}: borrow accepted on a breaker day", day.date);
+            assert!(
+                !d.accepted,
+                "{}: borrow accepted on a breaker day",
+                day.date
+            );
             assert_eq!(d.code, Error::CircuitBreaker as u32);
             assert_eq!(st.pool().position(&user).debt, 0);
             assert_eq!(st.bal(&st.usdc, &user), start_user_usdc);
@@ -288,7 +293,10 @@ fn real_market_data_contract_replay() {
     assert_eq!(stats.accepted, expected_accepted);
     assert_eq!(stats.rejected, expected_rejected);
     assert_eq!(stats.price_syncs, synced_days);
-    assert_eq!(stats.last_reject_code, 0, "last op each day is accepted withdraw");
+    assert_eq!(
+        stats.last_reject_code, 0,
+        "last op each day is accepted withdraw"
+    );
     assert_eq!(over_ltv_rejections, synced_days);
     assert_eq!(breaker_rejections, breaker_days);
     assert_eq!(synced_days + breaker_days, days.len() as u32);
@@ -589,7 +597,7 @@ fn seeded_randomized_scenarios_preserve_invariants() {
     for _ in 0..N_USERS {
         users_vec.push(Address::generate(&st.env));
     }
-    let users: [Address; N_USERS] = users_vec.try_into().ok().expect("five users");
+    let users: [Address; N_USERS] = users_vec.try_into().expect("five users");
     for (i, u) in users.iter().enumerate() {
         if i < 3 {
             st.mint(&st.xlm, u, 200_000 * ONE);
@@ -770,7 +778,10 @@ fn seeded_randomized_scenarios_preserve_invariants() {
                     assert!(!paused, "sync succeeded while paused");
                     let after = fw.stats();
                     assert_eq!(after.price_syncs, before.price_syncs + 1);
-                    assert_eq!((after.accepted, after.rejected), (before.accepted, before.rejected));
+                    assert_eq!(
+                        (after.accepted, after.rejected),
+                        (before.accepted, before.rejected)
+                    );
                     let state = fw.price_state(&st.xlm);
                     assert!(state.initialized);
                     assert_eq!(state.last_price_e7, v.price_e7);
@@ -814,14 +825,19 @@ fn seeded_randomized_scenarios_preserve_invariants() {
         } else if (15..=22).contains(&op) || (23..=30).contains(&op) {
             // deposit collateral
             let is_xlm = op <= 22;
-            let (asset, user_idx_range) = if is_xlm { (&st.xlm, 3usize) } else { (&st.ustry, 2usize) };
-            let user = &users[rng.below(user_idx_range as u64) as usize + if is_xlm { 0 } else { 3 }];
+            let (asset, user_idx_range) = if is_xlm {
+                (&st.xlm, 3usize)
+            } else {
+                (&st.ustry, 2usize)
+            };
+            let user =
+                &users[rng.below(user_idx_range as u64) as usize + if is_xlm { 0 } else { 3 }];
             let bal = st.bal(asset, user);
             if bal < ONE {
                 tallies.skipped += 1;
                 continue;
             }
-            let max_tokens = ((bal / ONE) as u64).min(500).max(1);
+            let max_tokens = ((bal / ONE) as u64).clamp(1, 500);
             let amount = (1 + rng.below(max_tokens)) as i128 * ONE;
             let before_stats = fw.stats();
             let before_pos = st.pool().position(user);
@@ -853,8 +869,11 @@ fn seeded_randomized_scenarios_preserve_invariants() {
         } else if (31..=58).contains(&op) {
             // borrow_checked
             let is_xlm = rng.chance(65);
-            let (coll_asset, pool_users): (&Address, &[usize]) =
-                if is_xlm { (&st.xlm, &XLM_USERS) } else { (&st.ustry, &USTRY_USERS) };
+            let (coll_asset, pool_users): (&Address, &[usize]) = if is_xlm {
+                (&st.xlm, &XLM_USERS)
+            } else {
+                (&st.ustry, &USTRY_USERS)
+            };
             let user = &users[pool_users[rng.below(pool_users.len() as u64) as usize]];
 
             let before_stats = fw.stats();
@@ -903,9 +922,12 @@ fn seeded_randomized_scenarios_preserve_invariants() {
                 assert_eq!(after_stats.last_reject_code, 0);
                 let cp = predicted_coll.expect("accepted borrow requires a valid collateral price");
                 let dp = predicted_usdc.expect("accepted borrow requires a valid borrow price");
-                let total_coll = pos_coll + 0;
+                let total_coll = pos_coll;
                 assert_eq!(before_pos.collateral_asset.as_ref(), Some(coll_asset));
-                assert_eq!(d.collateral_value_e7, value_e7_floor(total_coll, cp, 7).unwrap());
+                assert_eq!(
+                    d.collateral_value_e7,
+                    value_e7_floor(total_coll, cp, 7).unwrap()
+                );
                 assert_eq!(d.collateral_price_e7, cp);
                 assert_eq!(d.sources_used, 3);
                 assert_eq!(d.seize_amount, 0);
@@ -977,8 +999,11 @@ fn seeded_randomized_scenarios_preserve_invariants() {
         } else if (59..=69).contains(&op) {
             // withdraw collateral
             let is_xlm = rng.chance(60);
-            let (coll_asset, pool_users): (&Address, &[usize]) =
-                if is_xlm { (&st.xlm, &XLM_USERS) } else { (&st.ustry, &USTRY_USERS) };
+            let (coll_asset, pool_users): (&Address, &[usize]) = if is_xlm {
+                (&st.xlm, &XLM_USERS)
+            } else {
+                (&st.ustry, &USTRY_USERS)
+            };
             let user = &users[pool_users[rng.below(pool_users.len() as u64) as usize]];
             let before_stats = fw.stats();
             let before_pos = st.pool().position(user);
@@ -988,10 +1013,18 @@ fn seeded_randomized_scenarios_preserve_invariants() {
             let before_xlm_state = fw.price_state(&st.xlm);
             let before_ustry_state = fw.price_state(&st.ustry);
             let before_usdc_state = fw.price_state(&st.usdc);
-            let predicted_coll = if before_pos.debt > 0 { oracle_price(&st, coll_asset) } else { None };
-            let predicted_usdc = if before_pos.debt > 0 { oracle_price(&st, &st.usdc) } else { None };
-            let amount: i128 = if before_pos.collateral == 0 ||
-                before_pos.collateral_asset.as_ref() != Some(coll_asset)
+            let predicted_coll = if before_pos.debt > 0 {
+                oracle_price(&st, coll_asset)
+            } else {
+                None
+            };
+            let predicted_usdc = if before_pos.debt > 0 {
+                oracle_price(&st, &st.usdc)
+            } else {
+                None
+            };
+            let amount: i128 = if before_pos.collateral == 0
+                || before_pos.collateral_asset.as_ref() != Some(coll_asset)
             {
                 ONE
             } else if rng.chance(55) {
@@ -1016,12 +1049,16 @@ fn seeded_randomized_scenarios_preserve_invariants() {
                     assert_eq!(st.bal(coll_asset, &st.pool), before_pool_coll - amount);
                     assert_eq!(st.bal(&st.usdc, user), before_user_usdc);
                     if before_pos.debt > 0 {
-                        let cp = predicted_coll
-                            .expect("accepted withdrawal with debt requires a valid collateral price");
+                        let cp = predicted_coll.expect(
+                            "accepted withdrawal with debt requires a valid collateral price",
+                        );
                         let dp = predicted_usdc
                             .expect("accepted withdrawal with debt requires a valid debt price");
                         assert_eq!(wd.collateral_price_e7, cp);
-                        assert_eq!(wd.debt_value_e7, value_e7_ceil(before_pos.debt, dp, 7).unwrap());
+                        assert_eq!(
+                            wd.debt_value_e7,
+                            value_e7_ceil(before_pos.debt, dp, 7).unwrap()
+                        );
                         assert_eq!(
                             wd.collateral_value_e7,
                             value_e7_floor(before_pos.collateral - amount, cp, 7).unwrap()
@@ -1103,8 +1140,11 @@ fn seeded_randomized_scenarios_preserve_invariants() {
         } else if (80..=95).contains(&op) {
             // guarded liquidation attempt
             let is_xlm = rng.chance(60);
-            let (coll_asset, pool_users): (&Address, &[usize]) =
-                if is_xlm { (&st.xlm, &XLM_USERS) } else { (&st.ustry, &USTRY_USERS) };
+            let (coll_asset, pool_users): (&Address, &[usize]) = if is_xlm {
+                (&st.xlm, &XLM_USERS)
+            } else {
+                (&st.ustry, &USTRY_USERS)
+            };
             // Prefer a user that actually has debt, when one exists.
             let mut with_debt: Vec<usize> = Vec::new();
             for i in pool_users {
@@ -1158,11 +1198,11 @@ fn seeded_randomized_scenarios_preserve_invariants() {
                     );
                     let after_pos = st.pool().position(user);
                     assert_eq!(after_pos.debt, before_user_pos.debt - repay);
-                    assert_eq!(after_pos.collateral, before_user_pos.collateral - d.seize_amount);
                     assert_eq!(
-                        st.bal(&st.usdc, &st.liquidator),
-                        before_liq_usdc - repay
+                        after_pos.collateral,
+                        before_user_pos.collateral - d.seize_amount
                     );
+                    assert_eq!(st.bal(&st.usdc, &st.liquidator), before_liq_usdc - repay);
                     assert_eq!(
                         st.bal(coll_asset, &st.liquidator),
                         before_liq_coll + d.seize_amount
@@ -1170,11 +1210,18 @@ fn seeded_randomized_scenarios_preserve_invariants() {
                     assert_eq!(st.bal(&st.usdc, user), before_user_usdc);
                     assert_eq!(st.bal(coll_asset, user), before_user_coll);
                     assert_eq!(st.bal(&st.usdc, &st.pool), before_pool_usdc + repay);
-                    assert_eq!(fw.price_state(coll_asset).last_price_e7, d.collateral_price_e7);
+                    assert_eq!(
+                        fw.price_state(coll_asset).last_price_e7,
+                        d.collateral_price_e7
+                    );
                     tallies.liquidate_accepted += 1;
                 }
                 Err(Ok(e)) => {
-                    assert_eq!(fw.stats(), before_stats, "rejected liquidation changed stats");
+                    assert_eq!(
+                        fw.stats(),
+                        before_stats,
+                        "rejected liquidation changed stats"
+                    );
                     assert_eq!(st.pool().position(user), before_user_pos);
                     assert_eq!(st.bal(&st.usdc, &st.liquidator), before_liq_usdc);
                     assert_eq!(st.bal(coll_asset, &st.liquidator), before_liq_coll);
@@ -1211,13 +1258,19 @@ fn seeded_randomized_scenarios_preserve_invariants() {
     // not earning interest in this pool, and repay/liquidate are direct/guarded
     // paths as tracked above.)
     let stats = fw.stats();
-    assert_eq!(stats.accepted, tallies.borrow_accepted + tallies.withdraw_accepted + tallies.liquidate_accepted);
+    assert_eq!(
+        stats.accepted,
+        tallies.borrow_accepted + tallies.withdraw_accepted + tallies.liquidate_accepted
+    );
     assert_eq!(stats.rejected, tallies.borrow_rejected);
     assert_eq!(stats.price_syncs, tallies.sync_ok);
     assert!(tallies.borrow_accepted > 0);
     assert!(tallies.borrow_rejected > 0);
     assert!(tallies.withdraw_accepted > 0);
-    assert!(tallies.liquidate_accepted > 0, "random walk never produced a liquidatable position");
+    assert!(
+        tallies.liquidate_accepted > 0,
+        "random walk never produced a liquidatable position"
+    );
     assert!(tallies.sync_ok > 0 && tallies.sync_err > 0);
     assert!(tallies.pauses > 0);
 

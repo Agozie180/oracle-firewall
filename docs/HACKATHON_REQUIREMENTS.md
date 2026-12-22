@@ -53,7 +53,7 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | What judges likely check | Where to confirm it |
 |---|---|
-| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks 228 README claims (ids, hashes, numbers, links) against the evidence files. |
+| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks 229 README claims (ids, hashes, numbers, links) against the evidence files. |
 | Does it exist on Stellar testnet? | 4 deployed contracts, 3 test SACs, 112 landed transactions; `node tools/verify-evidence.js` re-reads them live (recorded run: **141/141 checks**). |
 | Does the core intervention work on-chain? | Protected borrow at the inflated USTRY price rejected with `code 12` (circuit breaker) and `code 15` (LTV) in real testnet transactions; the same borrow drains the baseline pool by 150,000 USDC; attacker USDC from the protected pool = **0**. |
 | Can the claim be confirmed independently? | `node tools/verify-evidence.js` re-hashes WASM against chain, re-reads every recorded tx on RPC/Horizon, decodes key return values/events, re-reads SAC balances, firewall stats, pool liquidity, TTLs and mainnet historical transactions. |
@@ -76,7 +76,7 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 | Is the problem real? | 2026-02-22 YieldBlox/Blend V2 incident, ~$10M+ public loss estimates; SLP-0006 Final; SDF guidance explicitly recommends deviation guards, circuit breakers and multi-source consensus. |
 | Who would use it? | Stellar lending pools and pool creators (Blend pools choose an immutable oracle at creation; the docs already permit oracle adapters); oracle integrators who want a reusable consumer-side guard. See `docs/COMPETITIVE_ANALYSIS.md`, `docs/INTEGRATION.md`. |
 | Is it deployable / integrable? | Reference pool with guard pattern; SEP-40 adapter design guidance; testnet contracts already deployed. Not yet a drop-in Blend deployment - stated honestly. |
-| Cost | Local host benchmark: +1.76x-3.42x CPU instructions, +1,153 to +8,173 stroops SDK fee estimate on non-strict paths; measured testnet fees 6.291829 XLM for 102 Soroban txs across the whole E2E including deployments. |
+| Cost | Local host benchmark: +1.76x-3.42x CPU instructions, +1,153 to +8,173 stroops SDK fee estimate on non-strict paths; the recorded E2E charged 28,229.052088 XLM across 102 Soroban fee records, including deployments. |
 
 ### Code quality (20 points)
 
@@ -106,4 +106,4 @@ Before submitting on DoraHacks (all times UTC):
 | OD-1 | Repository visibility | (a) Make public before deadline to satisfy rules; (b) keep private and accept ineligibility | **Keep private** - the earlier instruction stands; do not change without approval |
 | OD-2 | Hosted demo link | (a) Host the zero-dependency Node server publicly (must be rate-limited/reverse-proxied; `HOST=0.0.0.0` exposes `/api/live`); (b) local run only | Local run only; README gives the one-line command |
 | OD-3 | Demo video | (a) Record optional video from `DEMO.md`; (b) skip | Skip |
-| OD-4 | Evidence TTL renewal | Re-run `node tools/extend-evidence-ttl.js` if the verifier reports fewer than 30 days of TTL remaining (the 60-day extension from 2026-12-21 reaches the 30-day threshold around 2027-01-20) | Renew only if the verifier reports TTL below 30 days |
+| OD-4 | Evidence TTL renewal | Re-run `node tools/extend-evidence-ttl.js` if the verifier reports fewer than 30 days of TTL remaining (the latest extension was confirmed on 2026-12-22; check the live verifier for the current threshold) | Renew only if the verifier reports TTL below 30 days |

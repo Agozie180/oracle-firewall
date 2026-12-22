@@ -130,10 +130,13 @@ fn liquidity_floor_and_quorum_diagnostics() {
     // insufficient sources, not enough evidence to say liquidity was the cause.
     let st2 = Setup::new();
     st2.publish_all_e7(&st2.usdc, USDC_PRICE_E7, T0);
-    st2.fw().deposit(&st2.user, &st2.pool, &st2.xlm, &e7(10_000));
+    st2.fw()
+        .deposit(&st2.user, &st2.pool, &st2.xlm, &e7(10_000));
     st2.publish(1, &st2.xlm, XLM_PRICE_E7, 7, T0, DEPTH);
     st2.publish(2, &st2.xlm, XLM_PRICE_E7, 7, T0, MIN_DEPTH - 1);
-    let d = st2.fw().borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
+    let d = st2
+        .fw()
+        .borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
     assert_eq!(d.code, 7, "InsufficientSources");
 
     // Depth exactly at the floor counts.
@@ -170,10 +173,13 @@ fn quorum_diagnostics_fresh_stale_missing() {
     // Only two sources ever published, both fresh -> insufficient sources.
     let st2 = Setup::new();
     st2.publish_all_e7(&st2.usdc, USDC_PRICE_E7, T0);
-    st2.fw().deposit(&st2.user, &st2.pool, &st2.xlm, &e7(10_000));
+    st2.fw()
+        .deposit(&st2.user, &st2.pool, &st2.xlm, &e7(10_000));
     st2.publish(1, &st2.xlm, XLM_PRICE_E7, 7, T0, DEPTH);
     st2.publish(2, &st2.xlm, XLM_PRICE_E7, 7, T0, DEPTH);
-    let d = st2.fw().borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
+    let d = st2
+        .fw()
+        .borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
     assert_eq!(d.code, 7, "InsufficientSources");
     assert_eq!(d.collateral_value_e7, 0);
 }
@@ -209,7 +215,10 @@ fn conflicting_sources_spread_and_deviation_rules() {
 
     // Both endpoints 500 bps from the median, so spread is 1000 bps > 500.
     st.publish_quotes(&st.xlm, [1_520_000, 1_600_000, 1_680_000], T0, DEPTH);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::ConflictingSources))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::ConflictingSources))
+    ));
 
     // Widen the spread cap to 1000 bps: the same snapshot is accepted because
     // deviation is exactly 500 bps. State moves 1,609,348 -> 1,600,000
@@ -225,7 +234,10 @@ fn conflicting_sources_spread_and_deviation_rules() {
 
     // Now push one source 625 bps below the median while spread stays <= 1000.
     st.publish_quotes(&st.xlm, [1_500_000, 1_600_000, 1_600_000], T0, DEPTH);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::ConflictingSources))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::ConflictingSources))
+    ));
     // At exactly 500 bps deviation it passes.
     st.publish_quotes(&st.xlm, [1_520_000, 1_600_000, 1_600_000], T0, DEPTH);
     let v = fw.sync_price(&st.xlm);
@@ -273,7 +285,9 @@ fn decimals_normalization_mixed_scales_and_wrong_scale_source() {
     // s3: 8 decimals -> 16,093,480 raw (1,609,348 * 10)
     st.publish(3, &st.xlm, 16_093_480, 8, T0, DEPTH);
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
     assert!(d.accepted);
     assert_eq!(d.collateral_price_e7, 1_609_348);
     assert_eq!(d.sources_used, 3);
@@ -304,7 +318,10 @@ fn decimals_normalization_mixed_scales_and_wrong_scale_source() {
     // A tiny price that truncates to zero is rejected, not rounded up.
     let st = Setup::new();
     st.publish_all_raw(&st.xlm, 1, 14, T0, DEPTH);
-    assert!(matches!(st.fw().try_sync_price(&st.xlm), Err(Ok(Error::PriceTooSmall))));
+    assert!(matches!(
+        st.fw().try_sync_price(&st.xlm),
+        Err(Ok(Error::PriceTooSmall))
+    ));
 
     // A source that reports a 14-decimal-scaled number but claims 7 decimals
     // is wildly out of line with the honest sources and is rejected.
@@ -314,7 +331,9 @@ fn decimals_normalization_mixed_scales_and_wrong_scale_source() {
     st.publish(2, &st.xlm, XLM_PRICE_E7, 7, T0, DEPTH);
     st.publish(3, &st.xlm, XLM_PRICE_E7, 7, T0, DEPTH);
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
     assert_eq!(d.code, 11, "ConflictingSources");
 }
 
@@ -361,8 +380,14 @@ fn registry_validates_publish_inputs() {
         reg.try_register_source(&1, p1),
         Err(Ok(RegistryError::SourceAlreadyRegistered))
     ));
+    // One publisher cannot be registered as multiple independent sources.
+    assert!(matches!(
+        reg.try_register_source(&4, p1),
+        Err(Ok(RegistryError::PublisherAlreadyRegistered))
+    ));
     // Nothing was stored by the failed publishes.
     assert_eq!(reg.last_observation(&st.xlm, &1), None);
+    assert_eq!(reg.source_ids().len(), 3);
     // Unknown asset has no observations.
     let unknown = st
         .env
@@ -588,7 +613,11 @@ fn invalid_policy_configuration_is_rejected() {
             matches!(res, Err(Ok(Error::InvalidPolicy))),
             "case {i} should be rejected as InvalidPolicy, got {res:?}"
         );
-        assert_eq!(fw.policy(&asset), Some(good.clone()), "case {i} mutated policy");
+        assert_eq!(
+            fw.policy(&asset),
+            Some(good.clone()),
+            "case {i} mutated policy"
+        );
     }
 
     // Edge-valid policy is accepted and stored verbatim.
@@ -674,7 +703,9 @@ fn unsupported_assets_and_zero_amounts() {
     // Zero collateral and zero borrow when no position exists.
     let st2 = Setup::new();
     st2.publish_honest_majors();
-    let d = st2.fw().borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
+    let d = st2
+        .fw()
+        .borrow_checked(&st2.user, &st2.pool, &st2.xlm, &st2.usdc, &0, &e7(100));
     assert!(!d.accepted);
     assert_eq!(d.code, 1);
     assert_eq!(st2.fw().stats().rejected, 1);
@@ -687,7 +718,9 @@ fn overflow_and_absurd_values_fail_closed() {
     st.publish_all_e7(&st.usdc, USDC_PRICE_E7, T0);
     st.publish_all_raw(&st.xlm, i128::MAX, 0, T0, DEPTH);
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
     assert!(!d.accepted);
     assert_eq!(d.code, 13, "Overflow");
     assert_eq!(st.pool().position(&st.user).debt, 0);
@@ -697,19 +730,25 @@ fn overflow_and_absurd_values_fail_closed() {
     st.publish_all_e7(&st.usdc, USDC_PRICE_E7, T0);
     st.publish_all_e7(&st.xlm, 10i128.pow(32), T0);
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
     assert_eq!(d.code, 13, "Overflow");
 
     // Huge borrow amount overflows debt valuation.
     let st = Setup::new();
     st.publish_honest_majors();
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &i128::MAX);
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &i128::MAX);
     assert_eq!(d.code, 13, "Overflow");
     assert_eq!(st.pool().total_debt(&st.usdc), 0);
 
     // Huge inline collateral amount overflows the position total.
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &i128::MAX, &e7(100));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &i128::MAX, &e7(100));
     assert_eq!(d.code, 13, "Overflow");
     assert_eq!(st.pool().position(&st.user).collateral, e7(10_000));
 
@@ -719,11 +758,15 @@ fn overflow_and_absurd_values_fail_closed() {
     st.publish_all_e7(&st.usdc, USDC_PRICE_E7, T0);
     st.publish_all_e7(&st.xlm, 5, T0); // $0.0000005
     st.fw().deposit(&st.user, &st.pool, &st.xlm, &e7(10_000));
-    let d = st.fw().borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
+    let d = st
+        .fw()
+        .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
     assert!(!d.accepted);
     assert_eq!(d.code, 15, "InsufficientCollateral");
     // Collateral value of 10,000 XLM at $0.0000005 = $0.005 = 50,000 e7.
-    let q = st.fw().quote_borrow(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &1);
+    let q = st
+        .fw()
+        .quote_borrow(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &1);
     assert_eq!(q.collateral_value_e7, 50_000);
 }
 

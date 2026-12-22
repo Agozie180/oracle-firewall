@@ -27,9 +27,7 @@
 
 mod clients;
 
-use clients::{
-    LendingPoolClient, OracleRegistryClient, PoolClientError, RegistryClientError,
-};
+use clients::{LendingPoolClient, OracleRegistryClient, PoolClientError, RegistryClientError};
 use guard_core::{
     self as guard, AggregatedPrice, PricePolicy as CorePolicy, PriceState as CorePriceState,
     RawObservation, RiskError,
@@ -268,8 +266,10 @@ impl OracleFirewall {
             },
         );
         Self::bump_instance(&env);
-        env.events()
-            .publish((symbol_short!("fw"), symbol_short!("init")), (admin, oracle));
+        env.events().publish(
+            (symbol_short!("fw"), symbol_short!("init")),
+            (admin, oracle),
+        );
         Ok(())
     }
 
@@ -282,10 +282,10 @@ impl OracleFirewall {
         admin.require_auth();
         let core_policy = policy.core_policy();
         guard::validate_policy(&core_policy).map_err(Error::from)?;
-        if policy.collateral_enabled {
-            if policy.max_ltv_bps == 0 || policy.liquidation_threshold_bps < policy.max_ltv_bps {
-                return Err(Error::InvalidPolicy);
-            }
+        if policy.collateral_enabled
+            && (policy.max_ltv_bps == 0 || policy.liquidation_threshold_bps < policy.max_ltv_bps)
+        {
+            return Err(Error::InvalidPolicy);
         }
         if !policy.collateral_enabled && !policy.borrow_enabled {
             return Err(Error::InvalidPolicy);
@@ -297,8 +297,10 @@ impl OracleFirewall {
             .instance()
             .set(&DataKey::Policy(asset.clone()), &policy);
         Self::bump_instance(&env);
-        env.events()
-            .publish((symbol_short!("fw"), symbol_short!("policy")), (asset, policy.max_ltv_bps));
+        env.events().publish(
+            (symbol_short!("fw"), symbol_short!("policy")),
+            (asset, policy.max_ltv_bps),
+        );
         Ok(())
     }
 
@@ -346,7 +348,12 @@ impl OracleFirewall {
         Self::bump_instance(&env);
         env.events().publish(
             (symbol_short!("fw"), symbol_short!("pricesync")),
-            (asset.clone(), agg.median_e7, agg.sources_used, agg.observed_at),
+            (
+                asset.clone(),
+                agg.median_e7,
+                agg.sources_used,
+                agg.observed_at,
+            ),
         );
         Ok(PriceView {
             asset,
@@ -448,12 +455,8 @@ impl OracleFirewall {
             let coll_after_value = if remaining == 0 {
                 0
             } else {
-                guard::value_e7_floor(
-                    remaining,
-                    coll_price.median_e7,
-                    coll_policy.asset_decimals,
-                )
-                .map_err(Error::from)?
+                guard::value_e7_floor(remaining, coll_price.median_e7, coll_policy.asset_decimals)
+                    .map_err(Error::from)?
             };
             let debt_value = guard::value_e7_ceil(
                 pos.debt,
@@ -554,7 +557,13 @@ impl OracleFirewall {
                 let stats = Self::record_rejected(&env, e);
                 env.events().publish(
                     (symbol_short!("fw"), symbol_short!("rejected")),
-                    (user, collateral_asset, borrow_asset, e as u32, stats.rejected),
+                    (
+                        user,
+                        collateral_asset,
+                        borrow_asset,
+                        e as u32,
+                        stats.rejected,
+                    ),
                 );
                 return Ok(Decision::rejected(e as u32));
             }
@@ -672,11 +681,9 @@ impl OracleFirewall {
         if repay_value <= 0 {
             return Err(Error::ZeroAmount);
         }
-        let seize_value = guard::liquidation_seize_value_e7(
-            repay_value,
-            coll_policy.liquidation_bonus_bps,
-        )
-        .map_err(Error::from)?;
+        let seize_value =
+            guard::liquidation_seize_value_e7(repay_value, coll_policy.liquidation_bonus_bps)
+                .map_err(Error::from)?;
         let seize_amount = guard::seize_collateral_amount(
             seize_value,
             coll_price.median_e7,
@@ -817,12 +824,15 @@ impl OracleFirewall {
     }
 
     pub fn stats(env: Env) -> DecisionStats {
-        env.storage().instance().get(&DataKey::Stats).unwrap_or(DecisionStats {
-            accepted: 0,
-            rejected: 0,
-            last_reject_code: 0,
-            price_syncs: 0,
-        })
+        env.storage()
+            .instance()
+            .get(&DataKey::Stats)
+            .unwrap_or(DecisionStats {
+                accepted: 0,
+                rejected: 0,
+                last_reject_code: 0,
+                price_syncs: 0,
+            })
     }
 
     // ------------------------------------------------------------------
@@ -993,15 +1003,25 @@ impl OracleFirewall {
             .checked_add(borrow_amount)
             .ok_or(Error::Overflow)?;
 
-        let collateral_value =
-            guard::value_e7_floor(total_collateral_after, coll_price.median_e7, coll_policy.asset_decimals)?;
+        let collateral_value = guard::value_e7_floor(
+            total_collateral_after,
+            coll_price.median_e7,
+            coll_policy.asset_decimals,
+        )?;
         let existing_debt_value = if existing_debt > 0 {
-            guard::value_e7_ceil(existing_debt, borrow_price.median_e7, borrow_policy.asset_decimals)?
+            guard::value_e7_ceil(
+                existing_debt,
+                borrow_price.median_e7,
+                borrow_policy.asset_decimals,
+            )?
         } else {
             0
         };
-        let new_debt_value =
-            guard::value_e7_ceil(borrow_amount, borrow_price.median_e7, borrow_policy.asset_decimals)?;
+        let new_debt_value = guard::value_e7_ceil(
+            borrow_amount,
+            borrow_price.median_e7,
+            borrow_policy.asset_decimals,
+        )?;
         if new_debt_value <= 0 {
             return Err(Error::ZeroAmount);
         }

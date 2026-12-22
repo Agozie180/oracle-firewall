@@ -217,15 +217,25 @@ async function main() {
   }
   console.log(`simulation ok: minResourceFee=${sim.minResourceFee} stroops, footprint keys=${ledgerKeys.length}, extendTo=${EXTEND_TO}`);
 
-  const assembled = rpc.assembleTransaction(rawTx, sim).build();
-  console.log(`assembled tx fee=${assembled.fee} stroops, hash=${Buffer.from(assembled.hash()).toString('hex')}`);
+  const envelope = rawTx.toEnvelope();
+  envelope.value.tx.ext = xdr.TransactionExt.sorobanData(sim.transactionData.build());
+  const inner = TransactionBuilder.fromXdr(envelope.toXDR('base64'), PASSPHRASE);
+  const declaredFee = BigInt(sim.minResourceFee) + 2n * 10_000_000n;
+  inner.sign(admin);
+  const innerEnvelope = inner.toEnvelope();
+  const innerSignature = innerEnvelope.value.signatures[0];
+  if (!admin.verify(inner.hash(), innerSignature.signature)) {
+    throw new Error('inner transaction signature does not match admin and network hash');
+  }
+  const feeBump = TransactionBuilder.buildFeeBumpTransaction(admin.publicKey(), '10000000', inner, PASSPHRASE);
+  console.log(`assembled fee-bump max=${declaredFee} stroops, inner hash=${Buffer.from(inner.hash()).toString('hex')}, inner signature verified`);
   if (DRY_RUN) {
-    console.log('dry run: not signing or submitting');
+    console.log('dry run: not submitting');
     return;
   }
 
-  assembled.sign(admin);
-  const sent = await server.sendTransaction(assembled);
+  feeBump.sign(admin);
+  const sent = await server.sendTransaction(feeBump);
   const hash = sent.hash;
   console.log(`submitted ${hash} (${sent.status})`);
   if (sent.status === 'ERROR') {
@@ -275,6 +285,7 @@ async function main() {
     horizon_fee_charged_stroops: htx ? String(htx.fee_charged) : null,
     horizon_max_fee_stroops: htx ? String(htx.max_fee) : null,
     simulation_min_resource_fee_stroops: String(sim.minResourceFee),
+    fee_bump_declared_max_stroops: declaredFee.toString(),
     latest_ledger_after: after.latest_ledger,
     minimum_ttl_before_ledgers: minBefore,
     minimum_ttl_after_ledgers: minAfter,

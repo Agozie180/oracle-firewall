@@ -404,7 +404,11 @@ fn amount_times_price(
 }
 
 /// USD value (e7) of `amount` base units, rounded down.
-pub fn value_e7_floor(amount: i128, price_e7: i128, asset_decimals: u32) -> Result<i128, RiskError> {
+pub fn value_e7_floor(
+    amount: i128,
+    price_e7: i128,
+    asset_decimals: u32,
+) -> Result<i128, RiskError> {
     let (product, denom) = amount_times_price(amount, price_e7, asset_decimals)?;
     Ok(product / denom)
 }

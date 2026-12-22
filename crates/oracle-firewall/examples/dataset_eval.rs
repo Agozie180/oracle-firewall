@@ -175,22 +175,86 @@ struct UnsafeScenario {
 }
 
 const UNSAFE: [UnsafeScenario; 16] = [
-    UnsafeScenario { name: "single_source_pump_2x", expected_code: 11, kind: "oracle" },
-    UnsafeScenario { name: "single_source_pump_10x", expected_code: 11, kind: "oracle" },
-    UnsafeScenario { name: "single_source_pump_100x", expected_code: 11, kind: "oracle" },
-    UnsafeScenario { name: "single_source_dump_1000x", expected_code: 11, kind: "oracle" },
-    UnsafeScenario { name: "mis_scaled_source_decimals_0", expected_code: 11, kind: "oracle" },
-    UnsafeScenario { name: "all_source_pump_2x", expected_code: 12, kind: "oracle" },
-    UnsafeScenario { name: "all_source_pump_10x", expected_code: 12, kind: "oracle" },
-    UnsafeScenario { name: "all_source_dump_half", expected_code: 12, kind: "oracle" },
-    UnsafeScenario { name: "stale_61s", expected_code: 8, kind: "oracle" },
-    UnsafeScenario { name: "thin_liquidity_below_floor", expected_code: 10, kind: "oracle" },
-    UnsafeScenario { name: "one_thin_source", expected_code: 10, kind: "oracle" },
-    UnsafeScenario { name: "quorum_two_sources", expected_code: 7, kind: "oracle" },
-    UnsafeScenario { name: "future_timestamp_5s", expected_code: 9, kind: "oracle" },
-    UnsafeScenario { name: "zero_price_source", expected_code: 2, kind: "oracle" },
-    UnsafeScenario { name: "empty_observation_set", expected_code: 5, kind: "oracle" },
-    UnsafeScenario { name: "over_ltv_borrow_71pct", expected_code: 15, kind: "policy" },
+    UnsafeScenario {
+        name: "single_source_pump_2x",
+        expected_code: 11,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "single_source_pump_10x",
+        expected_code: 11,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "single_source_pump_100x",
+        expected_code: 11,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "single_source_dump_1000x",
+        expected_code: 11,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "mis_scaled_source_decimals_0",
+        expected_code: 11,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "all_source_pump_2x",
+        expected_code: 12,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "all_source_pump_10x",
+        expected_code: 12,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "all_source_dump_half",
+        expected_code: 12,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "stale_61s",
+        expected_code: 8,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "thin_liquidity_below_floor",
+        expected_code: 10,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "one_thin_source",
+        expected_code: 10,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "quorum_two_sources",
+        expected_code: 7,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "future_timestamp_5s",
+        expected_code: 9,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "zero_price_source",
+        expected_code: 2,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "empty_observation_set",
+        expected_code: 5,
+        kind: "oracle",
+    },
+    UnsafeScenario {
+        name: "over_ltv_borrow_71pct",
+        expected_code: 15,
+        kind: "policy",
+    },
 ];
 
 /// Evaluates one synthetic unsafe scenario built on top of the day's real
@@ -221,7 +285,11 @@ fn eval_unsafe(day: &Day, name: &str, policy: &PricePolicy) -> Result<(), RiskEr
             aggregate_price(&obs, policy, &state, now).map(|_| ())
         }
         "single_source_dump_1000x" => {
-            let obs = [o(1, (p[0] / 1000).max(1), 7, now, d[0]), honest(1), honest(2)];
+            let obs = [
+                o(1, (p[0] / 1000).max(1), 7, now, d[0]),
+                honest(1),
+                honest(2),
+            ];
             aggregate_price(&obs, policy, &state, now).map(|_| ())
         }
         "mis_scaled_source_decimals_0" => {
@@ -404,18 +472,36 @@ fn main() {
         let capacity = coll_value * policy.max_ltv_bps as i128 / 10_000;
         let borrow_60 = capacity * 6_000 / 10_000;
         let r = check_borrow(
-            coll_value, 0, borrow_60, borrow_60, policy.max_total_debt_e7, policy.max_ltv_bps,
+            coll_value,
+            0,
+            borrow_60,
+            borrow_60,
+            policy.max_total_debt_e7,
+            policy.max_ltv_bps,
         );
         legit_accept_cases += 1;
-        if r.is_ok() { bump(&mut legit, "borrow_at_60pct_ltv_accepted"); } else { legit_accept_rejected += 1; }
+        if r.is_ok() {
+            bump(&mut legit, "borrow_at_60pct_ltv_accepted");
+        } else {
+            legit_accept_rejected += 1;
+        }
         bump_code(&mut legit, &r);
 
         // Legit op 2: borrow at exactly the 70% LTV capacity boundary.
         let r = check_borrow(
-            coll_value, 0, capacity, capacity, policy.max_total_debt_e7, policy.max_ltv_bps,
+            coll_value,
+            0,
+            capacity,
+            capacity,
+            policy.max_total_debt_e7,
+            policy.max_ltv_bps,
         );
         legit_accept_cases += 1;
-        if r.is_ok() { bump(&mut legit, "borrow_at_exact_ltv_capacity_accepted"); } else { legit_accept_rejected += 1; }
+        if r.is_ok() {
+            bump(&mut legit, "borrow_at_exact_ltv_capacity_accepted");
+        } else {
+            legit_accept_rejected += 1;
+        }
         bump_code(&mut legit, &r);
 
         // Legit op 3: withdraw with debt, leaving collateral exactly at the
@@ -424,12 +510,20 @@ fn main() {
         let min_coll_after = (debt_value * 10_000 + 7_999) / 8_000;
         let r = check_withdraw(min_coll_after, debt_value, policy.liquidation_threshold_bps);
         legit_accept_cases += 1;
-        if r.is_ok() { bump(&mut legit, "withdraw_to_exact_threshold_accepted"); } else { legit_accept_rejected += 1; }
+        if r.is_ok() {
+            bump(&mut legit, "withdraw_to_exact_threshold_accepted");
+        } else {
+            legit_accept_rejected += 1;
+        }
         bump_code(&mut legit, &r);
 
         // Policy boundary (not a false positive): the same withdrawal one e7
         // unit too far must be rejected with InsufficientCollateral (15).
-        let r = check_withdraw(min_coll_after - 1, debt_value, policy.liquidation_threshold_bps);
+        let r = check_withdraw(
+            min_coll_after - 1,
+            debt_value,
+            policy.liquidation_threshold_bps,
+        );
         boundary_cases += 1;
         if matches!(r, Err(RiskError::InsufficientCollateral)) {
             boundary_matched += 1;
@@ -443,7 +537,11 @@ fn main() {
     spreads.sort();
     moves.sort();
     let pct = |v: &Vec<i128>, p: f64| -> i128 {
-        if v.is_empty() { 0 } else { v[((v.len() as f64 * p) as usize).min(v.len() - 1)] }
+        if v.is_empty() {
+            0
+        } else {
+            v[((v.len() as f64 * p) as usize).min(v.len() - 1)]
+        }
     };
 
     // ------------------------------------------------------------------

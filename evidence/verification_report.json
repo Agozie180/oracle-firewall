@@ -1,11 +1,11 @@
 {
   "generated_by": "tools/verify-evidence.js",
   "command": "node tools/verify-evidence.js",
-  "verified_at_utc": "2026-12-22T10:00:54.117Z",
+  "verified_at_utc": "2026-12-22T18:46:39.563Z",
   "rpc_url": "https://soroban-testnet.stellar.org",
   "horizon_testnet_url": "https://horizon-testnet.stellar.org",
   "horizon_mainnet_url": "https://horizon.stellar.org",
-  "manifest_generated_at_utc": "2026-12-21T07:33:49.001Z",
+  "manifest_generated_at_utc": "2026-12-22T17:41:56.167Z",
   "summary": {
     "checks_total": 141,
     "checks_passed": 141,
@@ -18,10 +18,10 @@
       "description": "local artifacts/wasm/oracle_registry.wasm hashes to the manifest sha256, matches the recorded upload hash and size",
       "passed": true,
       "details": {
-        "local_sha256": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8",
-        "manifest_sha256": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8",
-        "size": 11370,
-        "e2e_returned_hash": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8"
+        "local_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "manifest_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "size": 11649,
+        "e2e_returned_hash": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
       }
     },
     {
@@ -29,10 +29,10 @@
       "description": "local artifacts/wasm/lending_pool.wasm hashes to the manifest sha256, matches the recorded upload hash and size",
       "passed": true,
       "details": {
-        "local_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
-        "manifest_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
-        "size": 16220,
-        "e2e_returned_hash": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+        "local_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "manifest_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "size": 16409,
+        "e2e_returned_hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
       }
     },
     {
@@ -52,15 +52,15 @@
       "passed": true,
       "details": {
         "manifest": {
-          "address": "CC5KQZDA5ZQ5RS7AD7ERSJBQ4UFJ45TFE6NNCHA2OGV5QVIT3MX45BPD",
-          "wasm_sha256": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8",
+          "address": "CCR3MEUMKLGY7JQQ3WNKVIBBNV7KPJRPM6G3MLGKIEQCMEWGX35BHYAE",
+          "wasm_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
           "artifact": "oracle_registry",
-          "deploy_tx_hash": "4cdbe194ecaa1867bfedf9f5d47bdb414867cad575b60a86beddb10d4fe255af"
+          "deploy_tx_hash": "b3fd940dc96beadb5c8e99c775e6c844af78922705450982dfedb3d17edb9a9f"
         },
         "e2e": {
-          "contract_id": "CC5KQZDA5ZQ5RS7AD7ERSJBQ4UFJ45TFE6NNCHA2OGV5QVIT3MX45BPD",
-          "deploy_tx_hash": "4cdbe194ecaa1867bfedf9f5d47bdb414867cad575b60a86beddb10d4fe255af",
-          "wasm_sha256": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8"
+          "contract_id": "CCR3MEUMKLGY7JQQ3WNKVIBBNV7KPJRPM6G3MLGKIEQCMEWGX35BHYAE",
+          "deploy_tx_hash": "b3fd940dc96beadb5c8e99c775e6c844af78922705450982dfedb3d17edb9a9f",
+          "wasm_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
         }
       }
     },
@@ -70,14 +70,14 @@
       "passed": true,
       "details": {
         "manifest": {
-          "address": "CDPZPFQHF5KEOXXV26XGXVHOS26ZQXZLQHYHZNPHEQVXETK5AEMICABN",
+          "address": "CCA2SSJJLHO4GPQUD2KUYW6WGYB7DK6EINZQOT4AA7Y32KPHUNKHTU2X",
           "wasm_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e",
           "artifact": "oracle_firewall",
-          "deploy_tx_hash": "985232d20e0fea6dfe750d8b0db83d91cee8559994a7c9a118e64ff7ffc2fa24"
+          "deploy_tx_hash": "1f8cadf46983e8e00078e9c94046644e7787bde2b00e513ff5276f88e3eac5bd"
         },
         "e2e": {
-          "contract_id": "CDPZPFQHF5KEOXXV26XGXVHOS26ZQXZLQHYHZNPHEQVXETK5AEMICABN",
-          "deploy_tx_hash": "985232d20e0fea6dfe750d8b0db83d91cee8559994a7c9a118e64ff7ffc2fa24",
+          "contract_id": "CCA2SSJJLHO4GPQUD2KUYW6WGYB7DK6EINZQOT4AA7Y32KPHUNKHTU2X",
+          "deploy_tx_hash": "1f8cadf46983e8e00078e9c94046644e7787bde2b00e513ff5276f88e3eac5bd",
           "wasm_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e"
         }
       }
@@ -88,15 +88,15 @@
       "passed": true,
       "details": {
         "manifest": {
-          "address": "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
-          "wasm_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
+          "address": "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
           "artifact": "lending_pool",
-          "deploy_tx_hash": "0946239979e4aad07eefc0078044df621259bb7a02435618018aecd2d132eda8"
+          "deploy_tx_hash": "f7c24f5d4e72b29d3ace47d857ef4711e032d49e7c6f331882ef670463e48091"
         },
         "e2e": {
-          "contract_id": "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
-          "deploy_tx_hash": "0946239979e4aad07eefc0078044df621259bb7a02435618018aecd2d132eda8",
-          "wasm_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+          "contract_id": "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+          "deploy_tx_hash": "f7c24f5d4e72b29d3ace47d857ef4711e032d49e7c6f331882ef670463e48091",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
         }
       }
     },
@@ -106,84 +106,84 @@
       "passed": true,
       "details": {
         "manifest": {
-          "address": "CCZGBUUJ4AMUFJXU3ZS37AMRHZMLGBRJCQ2IH6H3IMTSBS2MO2WALCQL",
-          "wasm_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
+          "address": "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
           "artifact": "lending_pool",
-          "deploy_tx_hash": "33818b70587a897678b566d6a6966e584171ee27971b412148265ea436ae91de"
+          "deploy_tx_hash": "b25e926763624e79478d37f6f9c720727e223c7bec65515936b02bb3933464c5"
         },
         "e2e": {
-          "contract_id": "CCZGBUUJ4AMUFJXU3ZS37AMRHZMLGBRJCQ2IH6H3IMTSBS2MO2WALCQL",
-          "deploy_tx_hash": "33818b70587a897678b566d6a6966e584171ee27971b412148265ea436ae91de",
-          "wasm_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+          "contract_id": "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
+          "deploy_tx_hash": "b25e926763624e79478d37f6f9c720727e223c7bec65515936b02bb3933464c5",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
         }
       }
     },
     {
       "id": "manifest.asset.xlm",
-      "description": "test asset xlm (XBGB0XLM) SAC/issuer matches the e2e deployment record",
+      "description": "test asset xlm (XSQH4XLM) SAC/issuer matches the e2e deployment record",
       "passed": true,
       "details": {
         "manifest": {
-          "asset_code": "XBGB0XLM",
+          "asset_code": "XSQH4XLM",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac_address": "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+          "canonical_asset": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
           "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "deploy_tx_hash": "91855d73b989bdf802f5a9d83763f18027cdfb97b6853cd711b2cd3a35938099",
+          "deploy_tx_hash": "5a8740b6de4ba9cf063bbc4fcd8f5020c1b9728a80753f7aa18c2d730cf07c6b",
           "role": "test XLM-collateral asset issued by our admin key (NOT real XLM)"
         },
         "e2e": {
-          "asset_code": "XBGB0XLM",
+          "asset_code": "XSQH4XLM",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac": "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-          "deploy_tx_hash": "91855d73b989bdf802f5a9d83763f18027cdfb97b6853cd711b2cd3a35938099"
+          "canonical_asset": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+          "deploy_tx_hash": "5a8740b6de4ba9cf063bbc4fcd8f5020c1b9728a80753f7aa18c2d730cf07c6b"
         }
       }
     },
     {
       "id": "manifest.asset.usdc",
-      "description": "test asset usdc (UBGB0USDC) SAC/issuer matches the e2e deployment record",
+      "description": "test asset usdc (USQH4USDC) SAC/issuer matches the e2e deployment record",
       "passed": true,
       "details": {
         "manifest": {
-          "asset_code": "UBGB0USDC",
+          "asset_code": "USQH4USDC",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac_address": "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+          "canonical_asset": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
           "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "deploy_tx_hash": "90dab22b548dfdc97afae3a30f8c3b34750e52edac7a131c9463e1df1124065c",
+          "deploy_tx_hash": "ff1a07fff60392b632b18f9131d3bf3c79ac6a5cfe6d4ab084234f3058834980",
           "role": "test borrow asset priced at $1.00 (NOT real USDC)"
         },
         "e2e": {
-          "asset_code": "UBGB0USDC",
+          "asset_code": "USQH4USDC",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac": "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
-          "deploy_tx_hash": "90dab22b548dfdc97afae3a30f8c3b34750e52edac7a131c9463e1df1124065c"
+          "canonical_asset": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+          "deploy_tx_hash": "ff1a07fff60392b632b18f9131d3bf3c79ac6a5cfe6d4ab084234f3058834980"
         }
       }
     },
     {
       "id": "manifest.asset.ustry",
-      "description": "test asset ustry (SBGB0USTRY) SAC/issuer matches the e2e deployment record",
+      "description": "test asset ustry (SSQH4USTRY) SAC/issuer matches the e2e deployment record",
       "passed": true,
       "details": {
         "manifest": {
-          "asset_code": "SBGB0USTRY",
+          "asset_code": "SSQH4USTRY",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "SBGB0USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac_address": "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
+          "canonical_asset": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
           "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "deploy_tx_hash": "73c2e6d083db77f515cbb18daad91760a7a1d41407108de9533d8e8fdad033f4",
+          "deploy_tx_hash": "e2743e0e59a5983f54cd219e047daf21eb21287de8e9ebf93aec545ab995772e",
           "role": "test thin-market collateral asset priced from the public incident trace (NOT real USTRY)"
         },
         "e2e": {
-          "asset_code": "SBGB0USTRY",
+          "asset_code": "SSQH4USTRY",
           "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "canonical_asset": "SBGB0USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-          "sac": "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-          "deploy_tx_hash": "73c2e6d083db77f515cbb18daad91760a7a1d41407108de9533d8e8fdad033f4"
+          "canonical_asset": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+          "deploy_tx_hash": "e2743e0e59a5983f54cd219e047daf21eb21287de8e9ebf93aec545ab995772e"
         }
       }
     },
@@ -195,7 +195,7 @@
         "all_assertions_passed": true,
         "failures": [],
         "expected_vs_actual": 32,
-        "assertions": 125
+        "assertions": 126
       }
     },
     {
@@ -241,8 +241,8 @@
       "description": "evidence\\testnet_e2e.json hashes to the sha256 recorded in the manifest",
       "passed": true,
       "details": {
-        "actual": "ffbe437e41f7257c11540e4cfc158f6c6a14075bb350a31ca45002e1d473c7bc",
-        "expected": "ffbe437e41f7257c11540e4cfc158f6c6a14075bb350a31ca45002e1d473c7bc"
+        "actual": "574ec45cf8aa4d2bfddead9adb3bc484b92a86d1f22a5db0075b636d0d1fe8e7",
+        "expected": "574ec45cf8aa4d2bfddead9adb3bc484b92a86d1f22a5db0075b636d0d1fe8e7"
       }
     },
     {
@@ -295,8 +295,8 @@
       "description": "evidence\\rpc_archive.json hashes to the sha256 recorded in the manifest",
       "passed": true,
       "details": {
-        "actual": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356",
-        "expected": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356"
+        "actual": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75",
+        "expected": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75"
       }
     },
     {
@@ -304,8 +304,8 @@
       "description": "evidence\\ttl_extension.json hashes to the sha256 recorded in the manifest",
       "passed": true,
       "details": {
-        "actual": "78730d97bef571106e69b4b92f020bd33a2df271b8ff327085a633f9ff6745cb",
-        "expected": "78730d97bef571106e69b4b92f020bd33a2df271b8ff327085a633f9ff6745cb"
+        "actual": "f8d6dbc81de05c634a058603e4d670504fd694290f34ab13d36b8adfe83074e9",
+        "expected": "f8d6dbc81de05c634a058603e4d670504fd694290f34ab13d36b8adfe83074e9"
       }
     },
     {
@@ -323,10 +323,10 @@
       "passed": true,
       "details": {
         "status": "healthy",
-        "latestLedger": 6381975,
-        "latestLedgerCloseTime": "1797933532",
-        "oldestLedger": 6261016,
-        "oldestLedgerCloseTime": "1797328733",
+        "latestLedger": 6388287,
+        "latestLedgerCloseTime": "1797965092",
+        "oldestLedger": 6267328,
+        "oldestLedgerCloseTime": "1797360293",
         "ledgerRetentionWindow": 120960
       }
     },
@@ -344,8 +344,8 @@
       "description": "testnet RPC returns a latest ledger",
       "passed": true,
       "details": {
-        "sequence": 6381975,
-        "close_time_unix": "1797933532"
+        "sequence": 6388287,
+        "close_time_unix": "1797965092"
       }
     },
     {
@@ -355,9 +355,9 @@
       "details": {
         "observed": {
           "kind": "wasm",
-          "hash": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8"
+          "hash": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
         },
-        "expected": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8"
+        "expected": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
       }
     },
     {
@@ -365,9 +365,9 @@
       "description": "registry on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
       "passed": true,
       "details": {
-        "onchain_bytes": 11370,
-        "onchain_sha256": "a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8",
-        "local_bytes": 11370
+        "onchain_bytes": 11649,
+        "onchain_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "local_bytes": 11649
       }
     },
     {
@@ -399,9 +399,9 @@
       "details": {
         "observed": {
           "kind": "wasm",
-          "hash": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+          "hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
         },
-        "expected": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+        "expected": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
       }
     },
     {
@@ -409,9 +409,9 @@
       "description": "pool_protected on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
       "passed": true,
       "details": {
-        "onchain_bytes": 16220,
-        "onchain_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
-        "local_bytes": 16220
+        "onchain_bytes": 16409,
+        "onchain_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "local_bytes": 16409
       }
     },
     {
@@ -421,9 +421,9 @@
       "details": {
         "observed": {
           "kind": "wasm",
-          "hash": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+          "hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
         },
-        "expected": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6"
+        "expected": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
       }
     },
     {
@@ -431,14 +431,14 @@
       "description": "pool_baseline on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
       "passed": true,
       "details": {
-        "onchain_bytes": 16220,
-        "onchain_sha256": "c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6",
-        "local_bytes": 16220
+        "onchain_bytes": 16409,
+        "onchain_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "local_bytes": 16409
       }
     },
     {
       "id": "chain.asset.xlm.kind",
-      "description": "xlm contract CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR is a Stellar Asset Contract (not a custom wasm contract)",
+      "description": "xlm contract CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K is a Stellar Asset Contract (not a custom wasm contract)",
       "passed": true,
       "details": {
         "kind": "stellar_asset"
@@ -449,16 +449,16 @@
       "description": "xlm SAC name/decimals/admin match the manifest test asset",
       "passed": true,
       "details": {
-        "name": "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "name": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "decimals": 7,
         "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-        "expected_name": "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
       }
     },
     {
       "id": "chain.asset.usdc.kind",
-      "description": "usdc contract CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY is a Stellar Asset Contract (not a custom wasm contract)",
+      "description": "usdc contract CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI is a Stellar Asset Contract (not a custom wasm contract)",
       "passed": true,
       "details": {
         "kind": "stellar_asset"
@@ -469,16 +469,16 @@
       "description": "usdc SAC name/decimals/admin match the manifest test asset",
       "passed": true,
       "details": {
-        "name": "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "name": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "decimals": 7,
         "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-        "expected_name": "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
       }
     },
     {
       "id": "chain.asset.ustry.kind",
-      "description": "ustry contract CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF is a Stellar Asset Contract (not a custom wasm contract)",
+      "description": "ustry contract CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ is a Stellar Asset Contract (not a custom wasm contract)",
       "passed": true,
       "details": {
         "kind": "stellar_asset"
@@ -489,10 +489,10 @@
       "description": "ustry SAC name/decimals/admin match the manifest test asset",
       "passed": true,
       "details": {
-        "name": "SBGB0USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "name": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "decimals": 7,
         "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
-        "expected_name": "SBGB0USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
         "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
       }
     },
@@ -537,9 +537,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347465,
-        "recorded_ledger": 6347465,
-        "captured_at_utc": "2026-12-21T07:33:46.206Z",
+        "archive_ledger": 6387266,
+        "recorded_ledger": 6387266,
+        "captured_at_utc": "2026-12-22T17:32:24.332Z",
         "error": null
       }
     },
@@ -549,8 +549,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347465,
-        "archive_ledger": 6347465,
+        "horizon_ledger": 6387266,
+        "archive_ledger": 6387266,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -571,7 +571,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": true,
         "live_status": "SUCCESS",
-        "live_ledger": 6347465,
+        "live_ledger": 6387266,
         "return_value_error": null
       }
     },
@@ -581,7 +581,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347465
+        "ledger": 6387266
       }
     },
     {
@@ -620,9 +620,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "600000000"
           },
@@ -634,8 +634,8 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "600000000"
             ]
           },
@@ -647,8 +647,8 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1609348000",
               "600000000",
               "1609348"
@@ -669,9 +669,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "600000000"
           },
@@ -683,8 +683,8 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "600000000"
             ]
           },
@@ -696,8 +696,8 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1609348000",
               "600000000",
               "1609348"
@@ -714,9 +714,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347468,
-        "recorded_ledger": 6347468,
-        "captured_at_utc": "2026-12-21T07:33:46.518Z",
+        "archive_ledger": 6387269,
+        "recorded_ledger": 6387269,
+        "captured_at_utc": "2026-12-22T17:32:24.613Z",
         "error": null
       }
     },
@@ -726,8 +726,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347468,
-        "archive_ledger": 6347468,
+        "horizon_ledger": 6387269,
+        "archive_ledger": 6387269,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -748,7 +748,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347468,
+        "live_ledger": 6387269,
         "return_value_error": null
       }
     },
@@ -758,7 +758,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347468
+        "ledger": 6387269
       }
     },
     {
@@ -796,9 +796,9 @@
             "emitter": "asset:xlm",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "1000000000"
           },
@@ -810,7 +810,7 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1000000000"
             ]
           },
@@ -822,7 +822,7 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1000000000"
             ]
           }
@@ -841,9 +841,9 @@
             "emitter": "asset:xlm",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "1000000000"
           },
@@ -855,7 +855,7 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1000000000"
             ]
           },
@@ -867,7 +867,7 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1000000000"
             ]
           }
@@ -882,9 +882,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347474,
-        "recorded_ledger": 6347474,
-        "captured_at_utc": "2026-12-21T07:33:46.822Z",
+        "archive_ledger": 6387275,
+        "recorded_ledger": 6387275,
+        "captured_at_utc": "2026-12-22T17:32:24.907Z",
         "error": null
       }
     },
@@ -894,8 +894,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347474,
-        "archive_ledger": 6347474,
+        "horizon_ledger": 6387275,
+        "archive_ledger": 6387275,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -916,7 +916,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347474,
+        "live_ledger": 6387275,
         "return_value_error": null
       }
     },
@@ -926,7 +926,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347474
+        "ledger": 6387275
       }
     },
     {
@@ -966,8 +966,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               15,
               1
             ]
@@ -994,9 +994,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347481,
-        "recorded_ledger": 6347481,
-        "captured_at_utc": "2026-12-21T07:33:47.126Z",
+        "archive_ledger": 6387282,
+        "recorded_ledger": 6387282,
+        "captured_at_utc": "2026-12-22T17:32:25.202Z",
         "error": null
       }
     },
@@ -1006,8 +1006,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347481,
-        "archive_ledger": 6347481,
+        "horizon_ledger": 6387282,
+        "archive_ledger": 6387282,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1028,7 +1028,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347481,
+        "live_ledger": 6387282,
         "return_value_error": null
       }
     },
@@ -1038,7 +1038,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347481
+        "ledger": 6387282
       }
     },
     {
@@ -1078,8 +1078,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               12,
               2
             ]
@@ -1106,9 +1106,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347490,
-        "recorded_ledger": 6347490,
-        "captured_at_utc": "2026-12-21T07:33:47.404Z",
+        "archive_ledger": 6387291,
+        "recorded_ledger": 6387291,
+        "captured_at_utc": "2026-12-22T17:32:25.497Z",
         "error": null
       }
     },
@@ -1118,8 +1118,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347490,
-        "archive_ledger": 6347490,
+        "horizon_ledger": 6387291,
+        "archive_ledger": 6387291,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1140,7 +1140,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347490,
+        "live_ledger": 6387291,
         "return_value_error": null
       }
     },
@@ -1150,7 +1150,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347490
+        "ledger": 6387291
       }
     },
     {
@@ -1189,9 +1189,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "500000000000"
           },
@@ -1203,8 +1203,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "500000000000"
             ]
           },
@@ -1216,8 +1216,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1057426400000",
               "500000000000",
               "10574264"
@@ -1238,9 +1238,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "500000000000"
           },
@@ -1252,8 +1252,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "500000000000"
             ]
           },
@@ -1265,8 +1265,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1057426400000",
               "500000000000",
               "10574264"
@@ -1283,9 +1283,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347493,
-        "recorded_ledger": 6347493,
-        "captured_at_utc": "2026-12-21T07:33:47.678Z",
+        "archive_ledger": 6387294,
+        "recorded_ledger": 6387294,
+        "captured_at_utc": "2026-12-22T17:32:25.779Z",
         "error": null
       }
     },
@@ -1295,8 +1295,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347493,
-        "archive_ledger": 6347493,
+        "horizon_ledger": 6387294,
+        "archive_ledger": 6387294,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1317,7 +1317,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347493,
+        "live_ledger": 6387294,
         "return_value_error": null
       }
     },
@@ -1327,7 +1327,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347493
+        "ledger": 6387294
       }
     },
     {
@@ -1342,9 +1342,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CCZGBUUJ4AMUFJXU3ZS37AMRHZMLGBRJCQ2IH6H3IMTSBS2MO2WALCQL",
+              "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "1500000000000"
           },
@@ -1356,8 +1356,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1500000000000"
             ]
           }
@@ -1394,9 +1394,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347505,
-        "recorded_ledger": 6347505,
-        "captured_at_utc": "2026-12-21T07:33:47.958Z",
+        "archive_ledger": 6387306,
+        "recorded_ledger": 6387306,
+        "captured_at_utc": "2026-12-22T17:32:26.054Z",
         "error": null
       }
     },
@@ -1406,8 +1406,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347505,
-        "archive_ledger": 6347505,
+        "horizon_ledger": 6387306,
+        "archive_ledger": 6387306,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1428,7 +1428,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347505,
+        "live_ledger": 6387306,
         "return_value_error": null
       }
     },
@@ -1438,7 +1438,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347505
+        "ledger": 6387306
       }
     },
     {
@@ -1478,8 +1478,8 @@
             "topics": [
               "transfer",
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "200000000"
           },
@@ -1487,9 +1487,9 @@
             "emitter": "asset:xlm",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
-              "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "1716943122"
           },
@@ -1502,9 +1502,9 @@
             "data": [
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "200000000",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1716943122"
             ]
           },
@@ -1537,8 +1537,8 @@
             "topics": [
               "transfer",
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "200000000"
           },
@@ -1546,9 +1546,9 @@
             "emitter": "asset:xlm",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
-              "XBGB0XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "1716943122"
           },
@@ -1561,9 +1561,9 @@
             "data": [
               "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "200000000",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
               "1716943122"
             ]
           },
@@ -1591,9 +1591,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347509,
-        "recorded_ledger": 6347509,
-        "captured_at_utc": "2026-12-21T07:33:48.222Z",
+        "archive_ledger": 6387310,
+        "recorded_ledger": 6387310,
+        "captured_at_utc": "2026-12-22T17:32:26.346Z",
         "error": null
       }
     },
@@ -1603,8 +1603,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347509,
-        "archive_ledger": 6347509,
+        "horizon_ledger": 6387310,
+        "archive_ledger": 6387310,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1623,9 +1623,9 @@
         "return_value_equal": true,
         "status_equal": true,
         "ledger_equal": true,
-        "result_meta_bytes_equal_informational": false,
+        "result_meta_bytes_equal_informational": true,
         "live_status": "SUCCESS",
-        "live_ledger": 6347509,
+        "live_ledger": 6387310,
         "return_value_error": null
       }
     },
@@ -1635,7 +1635,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347509
+        "ledger": 6387310
       }
     },
     {
@@ -1675,8 +1675,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               103,
               3
             ]
@@ -1703,9 +1703,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347521,
-        "recorded_ledger": 6347521,
-        "captured_at_utc": "2026-12-21T07:33:48.501Z",
+        "archive_ledger": 6387321,
+        "recorded_ledger": 6387321,
+        "captured_at_utc": "2026-12-22T17:32:26.626Z",
         "error": null
       }
     },
@@ -1715,8 +1715,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347521,
-        "archive_ledger": 6347521,
+        "horizon_ledger": 6387321,
+        "archive_ledger": 6387321,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1737,7 +1737,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347521,
+        "live_ledger": 6387321,
         "return_value_error": null
       }
     },
@@ -1747,7 +1747,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347521
+        "ledger": 6387321
       }
     },
     {
@@ -1785,9 +1785,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "10000000"
           },
@@ -1799,8 +1799,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "10000000"
             ]
           },
@@ -1812,8 +1812,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1057426400000",
               "10000000",
               "10574264"
@@ -1834,9 +1834,9 @@
             "emitter": "asset:usdc",
             "topics": [
               "transfer",
-              "CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "UBGB0USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
             ],
             "data": "10000000"
           },
@@ -1848,8 +1848,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "10000000"
             ]
           },
@@ -1861,8 +1861,8 @@
             ],
             "data": [
               "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
-              "CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               "1057426400000",
               "10000000",
               "10574264"
@@ -1879,9 +1879,9 @@
         "hash_ok": true,
         "result_roundtrip": true,
         "meta_roundtrip": true,
-        "archive_ledger": 6347526,
-        "recorded_ledger": 6347526,
-        "captured_at_utc": "2026-12-21T07:33:48.779Z",
+        "archive_ledger": 6387326,
+        "recorded_ledger": 6387326,
+        "captured_at_utc": "2026-12-22T17:32:26.927Z",
         "error": null
       }
     },
@@ -1891,8 +1891,8 @@
       "passed": true,
       "details": {
         "http_status": 200,
-        "horizon_ledger": 6347526,
-        "archive_ledger": 6347526,
+        "horizon_ledger": 6387326,
+        "archive_ledger": 6387326,
         "envelope_equal": true,
         "result_equal": true,
         "successful": true,
@@ -1913,7 +1913,7 @@
         "ledger_equal": true,
         "result_meta_bytes_equal_informational": false,
         "live_status": "SUCCESS",
-        "live_ledger": 6347526,
+        "live_ledger": 6387326,
         "return_value_error": null
       }
     },
@@ -1923,7 +1923,7 @@
       "passed": true,
       "details": {
         "status": "SUCCESS",
-        "ledger": 6347526
+        "ledger": 6387326
       }
     },
     {
@@ -1963,8 +1963,8 @@
             ],
             "data": [
               "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
-              "CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR",
-              "CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
               8,
               4
             ]
@@ -2200,8 +2200,8 @@
       "description": "ttl_extension.json matches the manifest (tx hash, ledger, admin key, entries) and records a minimum TTL after extension of at least 30 days of ledgers",
       "passed": true,
       "details": {
-        "tx_hash": "50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e",
-        "ledger": 6362883,
+        "tx_hash": "b13a5765ac615ea07eebdbb4c8b7c9937832a35758504ed093c30db34b0e7172",
+        "ledger": 6387528,
         "entries": 20,
         "min_ttl_after_ledgers": 1036800,
         "required_ledgers": 518400
@@ -2209,21 +2209,21 @@
     },
     {
       "id": "lifetime.ttl_extension.horizon",
-      "description": "TTL extension tx 50b2bf82e332… is SUCCESS on Horizon testnet at the recorded ledger, paid by the recorded admin account, with the recorded fee",
+      "description": "TTL extension tx b13a5765ac61… is SUCCESS on Horizon testnet at the recorded ledger, paid by the recorded admin account, with the recorded fee",
       "passed": true,
       "details": {
         "http_status": 200,
         "observed": {
           "successful": true,
-          "ledger": 6362883,
-          "fee_charged": "53289684",
-          "max_fee": "71284236",
+          "ledger": 6387528,
+          "fee_charged": "25012362111",
+          "max_fee": "28782779581",
           "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
         },
         "expected": {
-          "ledger": 6362883,
-          "fee_charged_stroops": "53289684",
-          "max_fee_stroops": "71284236",
+          "ledger": 6387528,
+          "fee_charged_stroops": "25012362111",
+          "max_fee_stroops": "28782779581",
           "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
         },
         "error": null
@@ -2237,182 +2237,182 @@
         "source": "live_rpc",
         "ok": true,
         "status": "SUCCESS",
-        "ledger": 6362883
+        "ledger": 6387528
       }
     },
     {
       "id": "lifetime.storage_ttl",
-      "description": "all 20 ledger entries extended by 50b2bf82e332… still exist on-chain with TTL at least the recorded extended value and at least 30 days of ledgers remaining",
+      "description": "all 20 ledger entries extended by b13a5765ac61… still exist on-chain with TTL at least the recorded extended value and at least 30 days of ledgers remaining",
       "passed": true,
       "details": {
         "checked": 20,
         "present": 20,
         "live_until_at_least_recorded_after": 20,
         "at_least_30_days_remaining": 20,
-        "min_remaining_ledgers": 1017684,
-        "min_remaining_days_at_5s": 58.89,
-        "latest_ledger": 6381998,
+        "min_remaining_ledgers": 1036020,
+        "min_remaining_days_at_5s": 59.95,
+        "latest_ledger": 6388307,
         "ledger_seconds_assumption": 5,
         "entries": [
           {
             "label": "contract_instance:registry",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_instance:firewall",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_instance:pool_protected",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_instance:pool_baseline",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_code:registry",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_code:firewall",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "contract_code:pool_protected",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "pool_liquidity:pool_protected:xlm",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036021,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "pool_liquidity:pool_protected:usdc",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "pool_liquidity:pool_baseline:xlm",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "pool_liquidity:pool_baseline:usdc",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_instance:xlm",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_instance:usdc",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_instance:ustry",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:xlm:pool_protected",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:usdc:pool_protected",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017685,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:ustry:pool_protected",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017684,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:xlm:pool_baseline",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017684,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:usdc:pool_baseline",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017684,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           },
           {
             "label": "sac_balance:ustry:pool_baseline",
             "found": true,
-            "live_until_ledger": 7399683,
-            "recorded_live_until_after": 7399683,
-            "remaining_ledgers": 1017684,
-            "remaining_days_at_5s": 58.89
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 1036020,
+            "remaining_days_at_5s": 59.95
           }
         ]
       }
@@ -2487,9 +2487,9 @@
     }
   ],
   "evidence_lifetime": {
-    "rpc_archive_sha256": "1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356",
+    "rpc_archive_sha256": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75",
     "rpc_archive_entries": 10,
-    "ttl_extension_tx_hash": "50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e",
+    "ttl_extension_tx_hash": "b13a5765ac615ea07eebdbb4c8b7c9937832a35758504ed093c30db34b0e7172",
     "ttl_extension_min_ttl_after_ledgers": 1036800,
     "at_least_30_days_remaining_required_ledgers": 518400
   },

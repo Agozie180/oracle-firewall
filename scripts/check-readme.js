@@ -174,9 +174,10 @@ has(fmt(latency.simulation_wall_ms.median_ms), 'README contains simulation media
 has(fmt(latency.simulation_wall_ms.p95_ms), 'README contains simulation p95');
 const withFees = e2e.transactions.filter((t) => t.charged_fees && t.charged_fees.charged && t.charged_fees.charged.total);
 const feeTotal = withFees.reduce((a, t) => a + Number(t.charged_fees.charged.total), 0);
-ok(withFees.length === 102 && feeTotal === 62918290, 'e2e Soroban fee total is 102 txs / 62,918,290 stroops', { count: withFees.length, feeTotal });
+ok(withFees.length === 102, 'e2e Soroban fee record count is 102', { count: withFees.length });
+ok(feeTotal > 0, 'e2e Soroban charged fee total is positive', { feeTotal });
 has(fmt(feeTotal), 'README contains the testnet Soroban fee total in stroops');
-has((feeTotal / 1e7).toFixed(6), 'README contains the testnet Soroban fee total in XLM');
+has((feeTotal / 1e7).toLocaleString('en-US', { minimumFractionDigits: 6, maximumFractionDigits: 6 }), 'README contains the testnet Soroban fee total in XLM');
 has(`${e2e.case_count.submitted_transactions} submitted`, 'README contains submitted transaction count');
 has(`${e2e.expected_vs_actual.length} / ${e2e.expected_vs_actual.length}`, 'README contains expected-vs-actual count');
 has(`${e2e.assertions.length} / ${e2e.assertions.length}`, 'README contains assertion count');

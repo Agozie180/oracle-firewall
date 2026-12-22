@@ -10,6 +10,8 @@ use oracle_firewall::{Decision, Error};
 use soroban_sdk::testutils::Address as _;
 use soroban_sdk::{symbol_short, Address, Vec};
 
+type OracleCase = (&'static str, u32, Address, i128, u32, u64, i128, u32, u32);
+
 /// Configures the mock oracle and runs a checked borrow of 100 USDC against the
 /// user's 10,000 XLM collateral. Returns the decision and the rejection codes
 /// attested by the firewall's events in the same invocation.
@@ -25,9 +27,8 @@ fn borrow_with_mock(
     depth: i128,
     count: u32,
 ) -> (Decision, Vec<u32>) {
-    MockOracleClient::new(&st.env, mock_id).configure(
-        &mode, other, &price, &decimals, &ts, &depth, &count,
-    );
+    MockOracleClient::new(&st.env, mock_id)
+        .configure(&mode, other, &price, &decimals, &ts, &depth, &count);
     let d = st
         .fw()
         .borrow_checked(&st.user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
@@ -53,23 +54,133 @@ fn every_oracle_error_mode_maps_to_a_policy_rejection() {
     let usdc = st.usdc.clone();
 
     // Each entry: (label, mode, other, price, decimals, ts, depth, count, expected code)
-    let cases: std::vec::Vec<(&str, u32, Address, i128, u32, u64, i128, u32, u32)> = std::vec![
+    let cases: std::vec::Vec<OracleCase> = std::vec![
         ("registry NoObservations", 0, usdc.clone(), 0, 0, 0, 0, 0, 5),
         ("registry Maintenance", 1, usdc.clone(), 0, 0, 0, 0, 0, 103),
-        ("unknown contract error 99", 2, usdc.clone(), 0, 0, 0, 0, 0, 103),
-        ("snapshot for another asset", 4, usdc.clone(), XLM_PRICE_E7, 7, T0, DEPTH, 3, 4),
-        ("17 observations", 5, xlm.clone(), XLM_PRICE_E7, 7, T0, DEPTH, 17, 6),
-        ("15 decimals", 5, xlm.clone(), XLM_PRICE_E7, 15, T0, DEPTH, 3, 3),
+        (
+            "unknown contract error 99",
+            2,
+            usdc.clone(),
+            0,
+            0,
+            0,
+            0,
+            0,
+            103
+        ),
+        (
+            "snapshot for another asset",
+            4,
+            usdc.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0,
+            DEPTH,
+            3,
+            4
+        ),
+        (
+            "17 observations",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0,
+            DEPTH,
+            17,
+            6
+        ),
+        (
+            "15 decimals",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            15,
+            T0,
+            DEPTH,
+            3,
+            3
+        ),
         ("zero price", 5, xlm.clone(), 0, 7, T0, DEPTH, 3, 2),
         ("negative price", 5, xlm.clone(), -1, 7, T0, DEPTH, 3, 2),
-        ("price truncates to zero at 14 decimals", 5, xlm.clone(), 1, 14, T0, DEPTH, 3, 22),
-        ("price overflows normalization", 5, xlm.clone(), i128::MAX, 0, T0, DEPTH, 3, 13),
+        (
+            "price truncates to zero at 14 decimals",
+            5,
+            xlm.clone(),
+            1,
+            14,
+            T0,
+            DEPTH,
+            3,
+            22
+        ),
+        (
+            "price overflows normalization",
+            5,
+            xlm.clone(),
+            i128::MAX,
+            0,
+            T0,
+            DEPTH,
+            3,
+            13
+        ),
         ("empty observations list", 8, xlm.clone(), 0, 0, 0, 0, 0, 5),
-        ("single source (quorum)", 5, xlm.clone(), XLM_PRICE_E7, 7, T0, DEPTH, 1, 7),
-        ("stale snapshot", 5, xlm.clone(), XLM_PRICE_E7, 7, T0 - 61, DEPTH, 3, 8),
-        ("future timestamp", 5, xlm.clone(), XLM_PRICE_E7, 7, T0 + 1, DEPTH, 3, 9),
-        ("thin liquidity", 5, xlm.clone(), XLM_PRICE_E7, 7, T0, MIN_DEPTH - 1, 3, 10),
-        ("zero timestamp", 5, xlm.clone(), XLM_PRICE_E7, 7, 0, DEPTH, 3, 25),
+        (
+            "single source (quorum)",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0,
+            DEPTH,
+            1,
+            7
+        ),
+        (
+            "stale snapshot",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0 - 61,
+            DEPTH,
+            3,
+            8
+        ),
+        (
+            "future timestamp",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0 + 1,
+            DEPTH,
+            3,
+            9
+        ),
+        (
+            "thin liquidity",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            T0,
+            MIN_DEPTH - 1,
+            3,
+            10
+        ),
+        (
+            "zero timestamp",
+            5,
+            xlm.clone(),
+            XLM_PRICE_E7,
+            7,
+            0,
+            DEPTH,
+            3,
+            25
+        ),
     ];
 
     let mut rejected_expected: u32 = 0;
@@ -80,15 +191,25 @@ fn every_oracle_error_mode_maps_to_a_policy_rejection() {
         rejected_expected += 1;
         assert!(!d.accepted, "case '{label}' must be rejected");
         assert_eq!(d.code, *expected, "case '{label}': wrong diagnostic code");
-        assert_eq!(codes, soroban_sdk::vec![&st.env, *expected], "case '{label}': event code");
+        assert_eq!(
+            codes,
+            soroban_sdk::vec![&st.env, *expected],
+            "case '{label}': event code"
+        );
         assert_eq!(d.collateral_value_e7, 0);
         assert_eq!(d.debt_value_e7, 0);
         assert_eq!(d.sources_used, 0);
         assert_eq!(d.collateral_price_e7, 0);
         assert_eq!(d.seize_amount, 0);
         let stats = fw.stats();
-        assert_eq!(stats.rejected, rejected_expected, "case '{label}': rejected counter");
-        assert_eq!(stats.last_reject_code, *expected, "case '{label}': last_reject_code");
+        assert_eq!(
+            stats.rejected, rejected_expected,
+            "case '{label}': rejected counter"
+        );
+        assert_eq!(
+            stats.last_reject_code, *expected,
+            "case '{label}': last_reject_code"
+        );
         // Strict entry point fails with the same code but reverts (no counter).
         let strict = fw.try_borrow(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
         match strict {
@@ -112,12 +233,22 @@ fn every_oracle_error_mode_maps_to_a_policy_rejection() {
     // 100 * 0.1609348 = 16.09348 USD = 160,934,800 e7 (well inside the
     // 70% LTV capacity of 11,265,436,000 e7).
     MockOracleClient::new(&st.env, &mock_id).configure(
-        &5, &xlm, &XLM_PRICE_E7, &7, &T0, &DEPTH, &3,
+        &5,
+        &xlm,
+        &XLM_PRICE_E7,
+        &7,
+        &T0,
+        &DEPTH,
+        &3,
     );
     let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(100));
     let codes = rejected_codes(&st.env, &st.firewall);
-    let accepted_events =
-        count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted"));
+    let accepted_events = count_topic(
+        &st.env,
+        &st.firewall,
+        symbol_short!("fw"),
+        symbol_short!("accepted"),
+    );
     assert!(d.accepted);
     assert_eq!(d.code, 0);
     assert_eq!(codes.len(), 0);

@@ -86,8 +86,10 @@ impl LendingPool {
         env.storage().instance().set(&DataKey::Admin, &admin);
         env.storage().instance().set(&DataKey::Guard, &guard);
         Self::bump_instance(&env);
-        env.events()
-            .publish((symbol_short!("pool"), symbol_short!("init")), (admin, guard));
+        env.events().publish(
+            (symbol_short!("pool"), symbol_short!("init")),
+            (admin, guard),
+        );
         Ok(())
     }
 
@@ -117,7 +119,11 @@ impl LendingPool {
         if amount <= 0 {
             return Err(PoolError::InvalidAmount);
         }
-        token::Client::new(&env, &asset).transfer(&provider, &env.current_contract_address(), &amount);
+        token::Client::new(&env, &asset).transfer(
+            &provider,
+            env.current_contract_address(),
+            &amount,
+        );
         let liq_key = DataKey::Liquidity(asset.clone());
         let new_liq = Self::liquidity(env.clone(), asset.clone())
             .checked_add(amount)
@@ -157,12 +163,18 @@ impl LendingPool {
             return Err(PoolError::InsufficientLiquidity);
         }
         let dep_key = DataKey::ProviderDeposit(provider.clone(), asset.clone());
-        env.storage().persistent().set(&dep_key, &(deposit - amount));
+        env.storage()
+            .persistent()
+            .set(&dep_key, &(deposit - amount));
         Self::bump_persistent(&env, &dep_key);
         let liq_key = DataKey::Liquidity(asset.clone());
         env.storage().persistent().set(&liq_key, &(liq - amount));
         Self::bump_persistent(&env, &liq_key);
-        token::Client::new(&env, &asset).transfer(&env.current_contract_address(), &provider, &amount);
+        token::Client::new(&env, &asset).transfer(
+            &env.current_contract_address(),
+            &provider,
+            &amount,
+        );
         Self::bump_instance(&env);
         env.events().publish(
             (symbol_short!("pool"), symbol_short!("rem_liq")),
@@ -198,7 +210,7 @@ impl LendingPool {
             .collateral
             .checked_add(amount)
             .ok_or(PoolError::Overflow)?;
-        token::Client::new(&env, &asset).transfer(&user, &env.current_contract_address(), &amount);
+        token::Client::new(&env, &asset).transfer(&user, env.current_contract_address(), &amount);
         env.storage().persistent().set(&key, &pos);
         Self::bump_persistent(&env, &key);
         Self::bump_instance(&env);
@@ -339,7 +351,11 @@ impl LendingPool {
         let new_liq = Self::liquidity(env.clone(), borrow_asset.clone())
             .checked_add(paid)
             .ok_or(PoolError::Overflow)?;
-        token::Client::new(&env, &borrow_asset).transfer(&user, &env.current_contract_address(), &paid);
+        token::Client::new(&env, &borrow_asset).transfer(
+            &user,
+            env.current_contract_address(),
+            &paid,
+        );
         env.storage().persistent().set(&debt_key, &new_total_debt);
         Self::bump_persistent(&env, &debt_key);
         env.storage().persistent().set(&liq_key, &new_liq);
@@ -411,7 +427,7 @@ impl LendingPool {
 
         token::Client::new(&env, &repay_asset).transfer(
             &liquidator,
-            &env.current_contract_address(),
+            env.current_contract_address(),
             &repay_amount,
         );
         token::Client::new(&env, &collateral_asset).transfer(
@@ -429,7 +445,14 @@ impl LendingPool {
         Self::bump_instance(&env);
         env.events().publish(
             (symbol_short!("pool"), symbol_short!("liquidate")),
-            (liquidator, user, repay_asset, repay_amount, collateral_asset, seize_amount),
+            (
+                liquidator,
+                user,
+                repay_asset,
+                repay_amount,
+                collateral_asset,
+                seize_amount,
+            ),
         );
         Ok(())
     }

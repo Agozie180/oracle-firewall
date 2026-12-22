@@ -44,8 +44,8 @@ pub const USTRY_INFLATED_E7: i128 = 1_067_372_830;
 /// USTRY price observations quoted verbatim by the public incident postmortem
 /// (Reflector raw values, 14 decimals), in chronological order.
 pub const TRACE_USTRY_RAW_14: [i128; 4] = [
-    105_742_642_288_368,  // 10574264.2288368 -> $1.0574264 (e7, truncated)
-    105_742_379_403_813,  // 10574237.9403813 -> $1.0574237
+    105_742_642_288_368,    // 10574264.2288368 -> $1.0574264 (e7, truncated)
+    105_742_379_403_813,    // 10574237.9403813 -> $1.0574237
     10_673_728_301_028_137, // 106737283.01028137 -> $106.7372830
     10_673_728_301_028_137,
 ];
@@ -166,9 +166,15 @@ impl Setup {
         LendingPoolClient::new(&env, &baseline).initialize(&admin, &operator);
 
         // Test assets: three SACs with the standard 7 decimals.
-        let xlm = env.register_stellar_asset_contract_v2(admin.clone()).address();
-        let usdc = env.register_stellar_asset_contract_v2(admin.clone()).address();
-        let ustry = env.register_stellar_asset_contract_v2(admin.clone()).address();
+        let xlm = env
+            .register_stellar_asset_contract_v2(admin.clone())
+            .address();
+        let usdc = env
+            .register_stellar_asset_contract_v2(admin.clone())
+            .address();
+        let ustry = env
+            .register_stellar_asset_contract_v2(admin.clone())
+            .address();
 
         let st = Setup {
             env,
@@ -284,7 +290,14 @@ impl Setup {
 
     /// Publishes a e7 price using a specific decimal scale for the raw price.
     /// `price_e7` must be exactly representable at `decimals` (>= 7).
-    pub fn publish_scaled(&self, source_id: u32, asset: &Address, price_e7: i128, decimals: u32, ts: u64) {
+    pub fn publish_scaled(
+        &self,
+        source_id: u32,
+        asset: &Address,
+        price_e7: i128,
+        decimals: u32,
+        ts: u64,
+    ) {
         assert!(decimals >= 7, "test helper only scales up from e7");
         let raw = price_e7 * 10i128.pow(decimals - 7);
         self.publish(source_id, asset, raw, decimals, ts, DEPTH);
@@ -451,7 +464,9 @@ impl MockOracle {
         env.storage().instance().set(&MockKey::Other, &other);
         env.storage().instance().set(&MockKey::Price, &price);
         env.storage().instance().set(&MockKey::Decimals, &decimals);
-        env.storage().instance().set(&MockKey::Timestamp, &timestamp);
+        env.storage()
+            .instance()
+            .set(&MockKey::Timestamp, &timestamp);
         env.storage().instance().set(&MockKey::Depth, &depth);
         env.storage().instance().set(&MockKey::Count, &count);
     }
@@ -464,8 +479,16 @@ impl MockOracle {
             .get(&MockKey::Other)
             .unwrap_or_else(|| asset.clone());
         let price: i128 = env.storage().instance().get(&MockKey::Price).unwrap_or(0);
-        let decimals: u32 = env.storage().instance().get(&MockKey::Decimals).unwrap_or(0);
-        let timestamp: u64 = env.storage().instance().get(&MockKey::Timestamp).unwrap_or(0);
+        let decimals: u32 = env
+            .storage()
+            .instance()
+            .get(&MockKey::Decimals)
+            .unwrap_or(0);
+        let timestamp: u64 = env
+            .storage()
+            .instance()
+            .get(&MockKey::Timestamp)
+            .unwrap_or(0);
         let depth: i128 = env.storage().instance().get(&MockKey::Depth).unwrap_or(0);
         let count: u32 = env.storage().instance().get(&MockKey::Count).unwrap_or(0);
         match mode {
@@ -477,7 +500,7 @@ impl MockOracle {
                 asset: other,
                 observations: obs_vec(&env, count, price, decimals, timestamp, depth),
             }),
-            5 | 6 | 7 => Ok(Snapshot {
+            5..=7 => Ok(Snapshot {
                 asset,
                 observations: obs_vec(&env, count, price, decimals, timestamp, depth),
             }),

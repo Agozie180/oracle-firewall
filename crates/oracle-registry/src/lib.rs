@@ -65,6 +65,7 @@ pub enum RegistryError {
     Maintenance = 12,
     NoObservations = 13,
     InvalidSourceCount = 14,
+    PublisherAlreadyRegistered = 15,
 }
 
 #[contracttype]
@@ -72,6 +73,7 @@ enum DataKey {
     Admin,
     SourceIds,
     Publisher(u32),
+    PublisherAddress(Address),
     Maintenance,
     Observation(Address, u32),
 }
@@ -109,6 +111,13 @@ impl OracleRegistry {
         if env.storage().instance().has(&DataKey::Publisher(source_id)) {
             return Err(RegistryError::SourceAlreadyRegistered);
         }
+        if env
+            .storage()
+            .instance()
+            .has(&DataKey::PublisherAddress(publisher.clone()))
+        {
+            return Err(RegistryError::PublisherAlreadyRegistered);
+        }
         let mut ids: Vec<u32> = env
             .storage()
             .instance()
@@ -122,15 +131,21 @@ impl OracleRegistry {
         env.storage()
             .instance()
             .set(&DataKey::Publisher(source_id), &publisher);
+        env.storage()
+            .instance()
+            .set(&DataKey::PublisherAddress(publisher.clone()), &source_id);
         Self::bump_instance(&env);
-        env.events()
-            .publish((symbol_short!("registry"), symbol_short!("source")), (source_id, publisher));
+        env.events().publish(
+            (symbol_short!("registry"), symbol_short!("source")),
+            (source_id, publisher),
+        );
         Ok(())
     }
 
     /// Publishes an observation. `publisher` must authorize and must be the
     /// address registered for `source_id`; a publisher cannot write under
     /// another source's id.
+    #[allow(clippy::too_many_arguments)]
     pub fn publish(
         env: Env,
         publisher: Address,
@@ -177,7 +192,14 @@ impl OracleRegistry {
         Self::bump_instance(&env);
         env.events().publish(
             (symbol_short!("registry"), symbol_short!("publish")),
-            (source_id, asset, price, decimals, timestamp, liquidity_depth_e7),
+            (
+                source_id,
+                asset,
+                price,
+                decimals,
+                timestamp,
+                liquidity_depth_e7,
+            ),
         );
         Ok(())
     }
@@ -207,14 +229,19 @@ impl OracleRegistry {
         if observations.is_empty() {
             return Err(RegistryError::NoObservations);
         }
-        Ok(Snapshot { asset, observations })
+        Ok(Snapshot {
+            asset,
+            observations,
+        })
     }
 
     /// Simulates a temporary oracle outage. Admin only.
     pub fn set_maintenance(env: Env, enabled: bool) -> Result<(), RegistryError> {
         let admin: Address = Self::admin(env.clone());
         admin.require_auth();
-        env.storage().instance().set(&DataKey::Maintenance, &enabled);
+        env.storage()
+            .instance()
+            .set(&DataKey::Maintenance, &enabled);
         Self::bump_instance(&env);
         env.events()
             .publish((symbol_short!("registry"), symbol_short!("maint")), enabled);

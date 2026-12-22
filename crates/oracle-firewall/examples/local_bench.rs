@@ -113,9 +113,8 @@ fn max_i64(values: &[i64]) -> i64 {
 
 fn summarize(samples: &[Sample]) -> Value {
     let pick_i64 = |f: fn(&Sample) -> i64| -> Vec<i64> { samples.iter().map(f).collect() };
-    let pick_u32 = |f: fn(&Sample) -> u32| -> Vec<i64> {
-        samples.iter().map(|s| f(s) as i64).collect()
-    };
+    let pick_u32 =
+        |f: fn(&Sample) -> u32| -> Vec<i64> { samples.iter().map(|s| f(s) as i64).collect() };
     let series = |vals: Vec<i64>| -> Value {
         json!({
             "min": min_i64(&vals),
@@ -177,7 +176,13 @@ struct Bucket {
     samples: Vec<Sample>,
 }
 
-fn record(buckets: &mut BTreeMap<String, Bucket>, name: &str, category: &'static str, description: &'static str, st: &Setup) {
+fn record(
+    buckets: &mut BTreeMap<String, Bucket>,
+    name: &str,
+    category: &'static str,
+    description: &'static str,
+    st: &Setup,
+) {
     let s = capture(st);
     buckets
         .entry(name.to_string())
@@ -313,7 +318,12 @@ fn run_micro_scenarios() -> Value {
     st.set_time(t0 + 61);
     {
         let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
-        probe("stale_61s", Error::StaleObservation as u32, d.accepted, d.code);
+        probe(
+            "stale_61s",
+            Error::StaleObservation as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 8: thin liquidity depth below the $10,000 floor.
@@ -324,7 +334,12 @@ fn run_micro_scenarios() -> Value {
             st.publish(s, &st.xlm, XLM_PRICE_E7, 7, t0, thin);
         }
         let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
-        probe("thin_liquidity_below_floor", Error::InsufficientLiquidity as u32, d.accepted, d.code);
+        probe(
+            "thin_liquidity_below_floor",
+            Error::InsufficientLiquidity as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 9: three sources exist, two are fresh and one is stale at the 60 s
@@ -352,7 +367,12 @@ fn run_micro_scenarios() -> Value {
     {
         st.publish_quotes(&st.xlm, [XLM_PRICE_E7; 3], t0 + 5, DEPTH);
         let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
-        probe("future_timestamp_5s", Error::FutureTimestamp as u32, d.accepted, d.code);
+        probe(
+            "future_timestamp_5s",
+            Error::FutureTimestamp as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 11: honest oracle, borrow above the 70% LTV cap.
@@ -360,7 +380,12 @@ fn run_micro_scenarios() -> Value {
     {
         let over = (coll_value * 8_500 / 10_000) / ONE * ONE;
         let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &over);
-        probe("borrow_above_ltv_cap", Error::InsufficientCollateral as u32, d.accepted, d.code);
+        probe(
+            "borrow_above_ltv_cap",
+            Error::InsufficientCollateral as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 12: paused firewall.
@@ -376,14 +401,24 @@ fn run_micro_scenarios() -> Value {
     reset_honest(&st);
     {
         let d = fw.borrow_checked(&user, &st.pool, &st.usdc, &st.usdc, &e7(100), &e7(1));
-        probe("collateral_disabled", Error::CollateralDisabled as u32, d.accepted, d.code);
+        probe(
+            "collateral_disabled",
+            Error::CollateralDisabled as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 14: asset not enabled as a borrow asset.
     reset_honest(&st);
     {
         let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.xlm, &0, &e7(1));
-        probe("borrow_disabled", Error::BorrowDisabled as u32, d.accepted, d.code);
+        probe(
+            "borrow_disabled",
+            Error::BorrowDisabled as u32,
+            d.accepted,
+            d.code,
+        );
     }
 
     // 15: withdraw the wrong collateral asset.
@@ -391,8 +426,18 @@ fn run_micro_scenarios() -> Value {
     {
         let r = fw.try_withdraw(&user, &st.pool, &st.ustry, &e7(1));
         match r {
-            Ok(Ok(_)) => probe("withdraw_wrong_asset", Error::PositionAssetMismatch as u32, true, 0),
-            Err(Ok(e)) => probe("withdraw_wrong_asset", Error::PositionAssetMismatch as u32, false, e as u32),
+            Ok(Ok(_)) => probe(
+                "withdraw_wrong_asset",
+                Error::PositionAssetMismatch as u32,
+                true,
+                0,
+            ),
+            Err(Ok(e)) => probe(
+                "withdraw_wrong_asset",
+                Error::PositionAssetMismatch as u32,
+                false,
+                e as u32,
+            ),
             other => panic!("unexpected withdraw result: {other:?}"),
         }
     }
@@ -414,7 +459,10 @@ fn run_micro_scenarios() -> Value {
     // 15 of the 16 unsafe cases above go through borrow_checked, which records
     // a rejection; the wrong-asset withdrawal is rejected before any counter
     // update and changes no stats.
-    assert_eq!(stats.rejected, 15, "unsafe borrow_checked rejections recorded");
+    assert_eq!(
+        stats.rejected, 15,
+        "unsafe borrow_checked rejections recorded"
+    );
     assert_eq!(stats.price_syncs, 0);
 
     // 17: quorum failure proper — with a three-source policy, only two
@@ -519,7 +567,8 @@ fn main() {
     // --- deposits --------------------------------------------------------
     for i in 0..SAMPLES {
         let u = fresh_user(&st, 200);
-        st.base().deposit_collateral(&u, &st.xlm, &e7(50 + i as i128));
+        st.base()
+            .deposit_collateral(&u, &st.xlm, &e7(50 + i as i128));
         record(
             &mut buckets,
             "deposit_collateral_baseline",
@@ -559,7 +608,11 @@ fn main() {
         let amount = e7(1 + (i as i128) / 2);
         fw.deposit(&u, &st.pool, &st.xlm, &e7(100));
         let d = fw.borrow_checked(&u, &st.pool, &st.xlm, &st.usdc, &0, &amount);
-        assert!(d.accepted, "benchmark borrow must be accepted: code {}", d.code);
+        assert!(
+            d.accepted,
+            "benchmark borrow must be accepted: code {}",
+            d.code
+        );
         record(
             &mut buckets,
             "borrow_protected_checked",
@@ -586,7 +639,8 @@ fn main() {
         let u = fresh_user(&st, 100);
         st.base().deposit_collateral(&u, &st.xlm, &e7(100));
         st.base().borrow(&u, &st.xlm, &st.usdc, &e7(5));
-        st.base().withdraw_collateral(&u, &st.xlm, &e7(10 + i as i128));
+        st.base()
+            .withdraw_collateral(&u, &st.xlm, &e7(10 + i as i128));
         record(
             &mut buckets,
             "withdraw_baseline_with_debt",
@@ -614,7 +668,11 @@ fn main() {
         let d = fw.borrow_checked(&u, &st.pool, &st.xlm, &st.usdc, &0, &e7(5));
         assert!(d.accepted);
         let wd = fw.withdraw(&u, &st.pool, &st.xlm, &e7(10 + i as i128));
-        assert!(wd.accepted, "withdraw with debt must stay above threshold: code {}", wd.code);
+        assert!(
+            wd.accepted,
+            "withdraw with debt must stay above threshold: code {}",
+            wd.code
+        );
         record(
             &mut buckets,
             "withdraw_protected_with_debt",
@@ -772,12 +830,18 @@ fn main() {
     let out_dir = workspace_root().join("evidence").join("benchmarks");
     fs::create_dir_all(&out_dir).expect("create evidence/benchmarks");
     let out_path = out_dir.join("local_bench.json");
-    fs::write(&out_path, serde_json::to_string_pretty(&doc).expect("serialize")).expect("write local_bench.json");
+    fs::write(
+        &out_path,
+        serde_json::to_string_pretty(&doc).expect("serialize"),
+    )
+    .expect("write local_bench.json");
     println!("wrote {}", out_path.display());
     println!(
         "micro scenarios: legit {}/{} accepted, unsafe {}/{} rejected (codes matched {})",
-        micro["legit"]["accepted"], micro["legit"]["cases"],
-        micro["unsafe"]["rejected"], micro["unsafe"]["cases"],
+        micro["legit"]["accepted"],
+        micro["legit"]["cases"],
+        micro["unsafe"]["rejected"],
+        micro["unsafe"]["cases"],
         micro["unsafe"]["code_matches_expected"]
     );
     for c in &comparisons {

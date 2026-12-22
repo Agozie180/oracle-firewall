@@ -25,7 +25,7 @@ node tools/verify-evidence.js
 1. **Headline**: "The oracle was right. The pool still wasn't safe."
 2. **Four hero stats** (computed from the recorded run):
    - **141 / 141** independent verifier checks passed against live Stellar endpoints.
-   - **125 / 125** assertions passed in the recorded testnet run (32/32 expected-vs-actual checks).
+   - **126 / 126** assertions passed in the recorded testnet run (32/32 expected-vs-actual checks).
    - **112** testnet transactions landed (110 SUCCESS + 2 expected FAILED bypasses), plus one rejection that reverted at simulation.
    - **0 vs 150,000** USDC paid to the attacker: protected pool vs baseline pool.
 3. **Honesty legend** ("Read this before the numbers"): point out that every fact is tagged Recorded, Historical fixture, Live read or Not claimed. "Not claimed" includes: no live oracle, no production readiness, no prevention of the original exploit, no affiliation with or endorsement by YieldBlox, Blend, Reflector or any oracle provider.
@@ -75,8 +75,8 @@ If those four things land, the rest of the demo is confirmation.
 
 - If the live panel shows an error, say so: the dashboard is designed to show the error rather than substitute recorded values. The recorded evidence, the lab, the incident section and the verifier's last report still render.
 - Run `LIVE_CHECKS=0 node apps/web/server.js` to demonstrate offline mode: `/api/live` reports `disabled: true` and the live panel says so.
-- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 228 README checks).
-- If the verifier fails because the evidence TTL is close to 30 days, run `node tools/extend-evidence-ttl.js` first (spends a small testnet fee) and then re-run the verifier. If the testnet RPC is down, report that honestly; do not edit evidence by hand.
+- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 229 README checks).
+- If the verifier fails because the evidence TTL is close to 30 days, run `node tools/extend-evidence-ttl.js` first (the recorded extension charged 25,012,362,111 stroops) and then re-run the verifier. If the testnet RPC is down, report that honestly; do not edit evidence by hand.
 
 ## Optional 2-4 minute recording outline
 

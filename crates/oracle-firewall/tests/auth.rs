@@ -25,24 +25,45 @@ fn admin_only_functions_require_the_admin_signature() {
 
     // Firewall admin functions.
     let res = fw.try_set_policy(&st.xlm, &borrow_policy(DEBT_CAP_E7));
-    assert!(matches!(res, Err(Err(_))), "set_policy without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "set_policy without admin: {res:?}"
+    );
     let rogue = Address::generate(&st.env);
     let res = fw.try_set_oracle(&rogue);
-    assert!(matches!(res, Err(Err(_))), "set_oracle without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "set_oracle without admin: {res:?}"
+    );
     let res = fw.try_set_paused(&true);
-    assert!(matches!(res, Err(Err(_))), "set_paused without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "set_paused without admin: {res:?}"
+    );
 
     // Registry admin functions.
     let res = st.reg().try_register_source(&4, &st.attacker);
-    assert!(matches!(res, Err(Err(_))), "register_source without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "register_source without admin: {res:?}"
+    );
     let res = st.reg().try_set_maintenance(&true);
-    assert!(matches!(res, Err(Err(_))), "set_maintenance without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "set_maintenance without admin: {res:?}"
+    );
 
     // Pool admin functions (both pools).
     let res = st.pool().try_set_guard(&st.attacker);
-    assert!(matches!(res, Err(Err(_))), "protected set_guard without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "protected set_guard without admin: {res:?}"
+    );
     let res = st.base().try_set_guard(&st.attacker);
-    assert!(matches!(res, Err(Err(_))), "baseline set_guard without admin: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "baseline set_guard without admin: {res:?}"
+    );
 
     // Nothing changed.
     assert_eq!(fw.policy(&st.xlm), Some(collateral_policy()));
@@ -93,19 +114,37 @@ fn user_funds_and_positions_require_owner_authorization() {
     st.env.set_auths(&[]);
 
     let res = fw.try_deposit(&user, &st.pool, &st.xlm, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "deposit without user auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "deposit without user auth: {res:?}"
+    );
     let res = fw.try_withdraw(&user, &st.pool, &st.xlm, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "withdraw without user auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "withdraw without user auth: {res:?}"
+    );
     let res = fw.try_borrow(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "borrow without user auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "borrow without user auth: {res:?}"
+    );
     // borrow_checked also requires user auth; this is a structural failure
     // (host auth error), not a policy rejection, so counters stay untouched.
     let res = fw.try_borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "borrow_checked without user auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "borrow_checked without user auth: {res:?}"
+    );
     let res = st.pool().try_repay(&user, &st.usdc, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "repay without user auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "repay without user auth: {res:?}"
+    );
     let res = fw.try_liquidate(&st.liquidator, &st.pool, &user, &st.xlm, &st.usdc, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "liquidate without liquidator auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "liquidate without liquidator auth: {res:?}"
+    );
 
     // A third party cannot borrow against the victim's collateral either.
     let res = fw.try_borrow(&attacker, &st.pool, &st.xlm, &st.usdc, &e7(1_000), &e7(10));
@@ -124,7 +163,10 @@ fn user_funds_and_positions_require_owner_authorization() {
     assert_eq!(st.pool().position(&attacker).collateral, 0);
     assert_eq!(st.pool().total_debt(&st.usdc), e7(100));
     let stats = fw.stats();
-    assert_eq!((stats.accepted, stats.rejected, stats.price_syncs), (1, 0, 0));
+    assert_eq!(
+        (stats.accepted, stats.rejected, stats.price_syncs),
+        (1, 0, 0)
+    );
 
     // Read-only views need no authorization.
     let h = fw.health(&user, &st.pool);
@@ -161,12 +203,21 @@ fn publishers_can_only_write_their_own_source_and_need_auth() {
     // With authorizations mocked, publisher 1 still cannot write source 2
     // because the registry checks the stored publisher of the source id.
     let res = reg.try_publish(&p1, &2, &st.xlm, &XLM_PRICE_E7, &7, &T0, &DEPTH);
-    assert!(matches!(res, Err(Ok(RegistryError::NotPublisher))), "{res:?}");
+    assert!(
+        matches!(res, Err(Ok(RegistryError::NotPublisher))),
+        "{res:?}"
+    );
     // Unregistered source ids are refused.
     let res = reg.try_publish(&p1, &0, &st.xlm, &XLM_PRICE_E7, &7, &T0, &DEPTH);
-    assert!(matches!(res, Err(Ok(RegistryError::SourceNotRegistered))), "{res:?}");
+    assert!(
+        matches!(res, Err(Ok(RegistryError::SourceNotRegistered))),
+        "{res:?}"
+    );
     let res = reg.try_publish(&p1, &9, &st.xlm, &XLM_PRICE_E7, &7, &T0, &DEPTH);
-    assert!(matches!(res, Err(Ok(RegistryError::SourceNotRegistered))), "{res:?}");
+    assert!(
+        matches!(res, Err(Ok(RegistryError::SourceNotRegistered))),
+        "{res:?}"
+    );
     assert_eq!(reg.last_observation(&st.xlm, &2), None);
     assert_eq!(reg.last_observation(&st.xlm, &1), None);
 
@@ -216,23 +267,40 @@ fn direct_pool_guard_functions_cannot_be_called_without_guard_authorization() {
     let res = st.pool().try_borrow(&user, &st.xlm, &st.usdc, &e7(1_000));
     assert!(matches!(res, Err(Err(_))), "direct pool.borrow: {res:?}");
     let res = st.pool().try_withdraw_collateral(&user, &st.xlm, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "direct pool.withdraw_collateral: {res:?}");
-    let res = st.pool().try_liquidate(&st.liquidator, &user, &st.usdc, &e7(1), &st.xlm, &1);
+    assert!(
+        matches!(res, Err(Err(_))),
+        "direct pool.withdraw_collateral: {res:?}"
+    );
+    let res = st
+        .pool()
+        .try_liquidate(&st.liquidator, &user, &st.usdc, &e7(1), &st.xlm, &1);
     assert!(matches!(res, Err(Err(_))), "direct pool.liquidate: {res:?}");
     // The baseline pool's guard is an EOA (`operator`); direct calls still
     // need that address's authorization.
     let res = st.base().try_borrow(&user, &st.xlm, &st.usdc, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "direct baseline borrow: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "direct baseline borrow: {res:?}"
+    );
 
     // Non-guard pool entry points still require their own user's signature.
     let res = st.pool().try_deposit_collateral(&attacker, &st.xlm, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "deposit_collateral without auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "deposit_collateral without auth: {res:?}"
+    );
     let res = st.pool().try_repay(&user, &st.usdc, &e7(1));
     assert!(matches!(res, Err(Err(_))), "repay without auth: {res:?}");
     let res = st.pool().try_add_liquidity(&st.lp, &st.usdc, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "add_liquidity without auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "add_liquidity without auth: {res:?}"
+    );
     let res = st.pool().try_remove_liquidity(&st.lp, &st.usdc, &e7(1));
-    assert!(matches!(res, Err(Err(_))), "remove_liquidity without auth: {res:?}");
+    assert!(
+        matches!(res, Err(Err(_))),
+        "remove_liquidity without auth: {res:?}"
+    );
 
     // Accounting unchanged everywhere.
     let pos = st.pool().position(&user);

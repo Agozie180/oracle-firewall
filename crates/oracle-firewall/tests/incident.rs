@@ -20,8 +20,8 @@ fn trace_fixture_matches_documented_provenance() {
     // 14-decimal raw trace values truncate to the documented e7 prices.
     assert_eq!(TRACE_USTRY_RAW_14[0] / 10_000_000, USTRY_PRICE_E7);
     assert_eq!(TRACE_USTRY_RAW_14[1] / 10_000_000, USTRY_PRICE_E7 - 27);
-    for i in 2..4 {
-        assert_eq!(TRACE_USTRY_RAW_14[i] / 10_000_000, USTRY_INFLATED_E7);
+    for value in TRACE_USTRY_RAW_14.iter().skip(2) {
+        assert_eq!(*value / 10_000_000, USTRY_INFLATED_E7);
     }
     // Observations are 300 s apart and the last one is the base timestamp.
     assert_eq!(TRACE_USTRY_TS[1] - TRACE_USTRY_TS[0], 300);
@@ -29,7 +29,7 @@ fn trace_fixture_matches_documented_provenance() {
     assert_eq!(TRACE_USTRY_TS[3] - TRACE_USTRY_TS[2], 300);
     assert_eq!(TRACE_USTRY_TS[3], T0);
     // The manipulated price is ~100.9x the honest one.
-    assert!(USTRY_INFLATED_E7 > USTRY_PRICE_E7 * 100);
+    const { assert!(USTRY_INFLATED_E7 > USTRY_PRICE_E7 * 100) };
     // T0 is 2026-02-22 00:20:00 UTC.
     assert_eq!(T0, 1_771_719_600);
     assert_eq!(T0 / 86_400, 20_506); // days since 1970-01-01
@@ -52,7 +52,8 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
     // counterfactual pool (test fixture convenience; same price exposure).
     st.fund_ustry(&attacker, 100_000);
     fw.deposit(&attacker, &st.pool, &st.ustry, &e7(100_000));
-    st.base().deposit_collateral(&attacker, &st.ustry, &e7(100_000));
+    st.base()
+        .deposit_collateral(&attacker, &st.ustry, &e7(100_000));
     assert_eq!(st.pool().position(&attacker).collateral, e7(100_000));
     assert_eq!(st.base().position(&attacker).collateral, e7(100_000));
     let protected_usdc_before = st.bal(&st.usdc, &st.pool);
@@ -70,7 +71,7 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
     assert_eq!(v.price_e7, USTRY_PRICE_E7); // 10,574,264 e7
     assert_eq!(v.observed_at, TRACE_USTRY_TS[0]);
     assert_eq!(v.sources_used, 3);
-    assert_eq!(fw.price_state(&st.ustry).initialized, true);
+    assert!(fw.price_state(&st.ustry).initialized);
 
     // ---- Observation 2: second honest price, 300 s later -----------------
     st.set_time(TRACE_USTRY_TS[1]);
@@ -107,7 +108,10 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
         Err(Ok(Error::CircuitBreaker))
     ));
     assert_eq!(fw.price_state(&st.ustry).last_price_e7, 10_574_237);
-    assert_eq!(fw.price_state(&st.ustry).last_observed_at, TRACE_USTRY_TS[1]);
+    assert_eq!(
+        fw.price_state(&st.ustry).last_observed_at,
+        TRACE_USTRY_TS[1]
+    );
 
     // The attacker tries to borrow 150,000 USDC against the inflated USTRY.
     // Under the honest price the position's capacity is:
@@ -118,9 +122,24 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
     // The test env exposes the events of the last top-level invocation, so
     // capture them before calling any other contract view.
     let codes = rejected_codes(&st.env, &st.firewall);
-    let fw_rejected = count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("rejected"));
-    let fw_accepted = count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted"));
-    let pool_borrows = count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("borrow"));
+    let fw_rejected = count_topic(
+        &st.env,
+        &st.firewall,
+        symbol_short!("fw"),
+        symbol_short!("rejected"),
+    );
+    let fw_accepted = count_topic(
+        &st.env,
+        &st.firewall,
+        symbol_short!("fw"),
+        symbol_short!("accepted"),
+    );
+    let pool_borrows = count_topic(
+        &st.env,
+        &st.pool,
+        symbol_short!("pool"),
+        symbol_short!("borrow"),
+    );
     assert!(!d.accepted);
     assert_eq!(d.code, Error::CircuitBreaker as u32);
     assert_eq!(d.code, 12);
@@ -190,13 +209,7 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
     // Once sources report honest prices again, the circuit breaker is not
     // latched and normal borrowing resumes: the attacker can borrow up to
     // $74,019.848 against 100,000 USTRY.
-    st.publish_all_raw(
-        &st.ustry,
-        TRACE_USTRY_RAW_14[1],
-        14,
-        T0,
-        THIN_DEPTH,
-    );
+    st.publish_all_raw(&st.ustry, TRACE_USTRY_RAW_14[1], 14, T0, THIN_DEPTH);
     // Still 150k is over LTV (rejected for collateral, not for stale data).
     let d = fw.borrow_checked(&attacker, &st.pool, &st.ustry, &st.usdc, &0, &e7(150_000));
     assert!(!d.accepted);
@@ -205,7 +218,12 @@ fn incident_replay_protected_rejects_while_baseline_pool_is_drained() {
     assert_eq!(st.pool().position(&attacker).debt, 0);
 
     let d = fw.borrow_checked(&attacker, &st.pool, &st.ustry, &st.usdc, &0, &e7(50_000));
-    let accepted_events = count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted"));
+    let accepted_events = count_topic(
+        &st.env,
+        &st.firewall,
+        symbol_short!("fw"),
+        symbol_short!("accepted"),
+    );
     assert_eq!(accepted_events, 1);
     assert!(d.accepted);
     assert_eq!(d.code, 0);
@@ -331,7 +349,10 @@ fn limitation_sustained_gradual_inflation_passes_step_circuit_breaker() {
     st.publish_all_e7(&st.xlm, XLM_PRICE_E7, T0);
     st.publish_all_e7(&st.usdc, USDC_PRICE_E7, T0);
     let d = fw.borrow_checked(&attacker, &st.pool, &st.ustry, &st.usdc, &0, &e7(150_000));
-    assert!(d.accepted, "documented limitation: gradual inflation bypasses step breaker");
+    assert!(
+        d.accepted,
+        "documented limitation: gradual inflation bypasses step breaker"
+    );
     assert_eq!(d.collateral_price_e7, 1_210_490_409);
     assert_eq!(st.bal(&st.usdc, &attacker), e7(150_000));
     assert_eq!(fw.stats().accepted, 1);

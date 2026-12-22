@@ -22,9 +22,9 @@
 
 ## Screenshots
 
-Real captures of the local dashboard (`node apps/web/server.js`) on 2026-12-22 UTC, with the committed testnet evidence loaded and the read-only live panel fetched from public Stellar endpoints at capture time. They are not mockups; live values change between runs. Screenshots are 1440 x 1000. The GIF is downscaled to 1080 x 750 and cycles through the Incident lab Attack path.
+Real captures of the local dashboard (`node apps/web/server.js`) with the committed testnet evidence loaded. The read-only live panel is fetched from public Stellar endpoints at capture time, so its values change between runs. Screenshots are 1440 x 1000. The capture command and requirements are documented in `docs/DEMO.md`.
 
-![Dashboard hero: "The oracle was right. The pool still wasn't safe." beside four recorded testnet stats (141 of 141 verifier checks, 125 of 125 assertions, 112 landed testnet transactions, 0 vs 150,000 USDC paid to the attacker)](docs/assets/screenshots/01-dashboard-hero.png)
+![Dashboard hero: "The oracle was right. The pool still wasn't safe." beside recorded testnet stats (141 of 141 verifier checks, 126 of 126 assertions, 112 submitted transactions, 0 vs 150,000 USDC paid to the attacker)](docs/assets/screenshots/01-dashboard-hero.png)
 
 *Hero and honesty legend: each fact is labelled Recorded, Historical fixture, Live read or Not claimed.*
 
@@ -36,7 +36,7 @@ Real captures of the local dashboard (`node apps/web/server.js`) on 2026-12-22 U
 
 *Evidence: verification checks by group beside the live read-only chain panel. The live value shown is the capture-time reading, not a fixed claim.*
 
-![Measured results: 100 Rust test functions, 25,410 layered cases, 721 real XLM days, and dataset evaluation counts with the 9 of 721 stateful breaker rejections disclosed](docs/assets/screenshots/04-measured-results.png)
+![Measured results: 100 Rust test functions, 25,410 layered cases, 721 real XLM days, and dataset evaluation counts with 9 stateful breaker rejections out of 721 disclosed](docs/assets/screenshots/04-measured-results.png)
 
 *Measured: tests, case accounting and the real-market dataset evaluation, including the 9 genuine daily moves rejected by the 25% breaker (1.248% false-positive cost at daily cadence).*
 
@@ -44,7 +44,7 @@ Real captures of the local dashboard (`node apps/web/server.js`) on 2026-12-22 U
 
 ![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the unprotected baseline pool pays out 150,000 USDC, and the final balances show 300,000 USDC in the protected pool vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
 
-*Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances (protected pool 300,000 USDC, baseline pool 50,000 USDC). The GIF shows the recorded 2026-12-20 testnet run; read the limitations below before drawing conclusions.*
+*Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances. These are synthetic project contracts and test assets, not a reconstruction of the victim pool.*
 
 ---
 
@@ -57,7 +57,7 @@ Real captures of the local dashboard (`node apps/web/server.js`) on 2026-12-22 U
 | **Verify the on-chain claims myself** | `node tools/verify-evidence.js` - recorded run: **141 / 141 checks passed** against live Stellar testnet RPC/Horizon and mainnet Horizon (`evidence/verification_report.json`) |
 | **Check the dashboard offline** | `node scripts/check-web.js` - **71 checks passed** (static id cross-check, HTTP smoke, manifest/verifier parity and fake-fetch live-coalescing checks, no network) |
 | **Check this README against the evidence** | `node scripts/check-readme.js` - every id, hash and headline number below is checked against `evidence/` |
-| **See the testnet contracts** | [Contracts and WASM](#contracts-and-wasm) - 4 contracts, 3 test SACs, 112 landed transactions |
+| **See the testnet contracts** | [Contracts and WASM](#contracts-and-wasm) - 4 contracts, 3 test SACs, 112 submitted transactions |
 | **Watch a 3-minute walkthrough script** | [`docs/DEMO.md`](docs/DEMO.md) |
 | **Understand the incident** | [`docs/INCIDENT_ANALYSIS.md`](docs/INCIDENT_ANALYSIS.md) and [`docs/RESEARCH.md`](docs/RESEARCH.md) |
 | **Integrate it** | [`docs/INTEGRATION.md`](docs/INTEGRATION.md) |
@@ -188,7 +188,7 @@ The victim pool's ledger state is **not recoverable**: the incident ledger 61,34
 | `limitation_first_observation_has_no_circuit_breaker` | If the first-ever observation is already inflated, the breaker has no baseline |
 | `limitation_sustained_gradual_inflation_passes_step_circuit_breaker` | 26 steps of +20% pass the 25% breaker and reach the inflated price |
 
-### 5.4 Live testnet replay (2026-12-20, 680 s, our own testnet contracts)
+### 5.4 Live testnet replay (2026-12-22, 682.6 s, our own testnet contracts)
 
 1. Attacker deposits 100,000 USTRY in the protected pool and tries to borrow 150,000 USDC at the **honest** price -> rejected **code 15** (`InsufficientCollateral`, 70% LTV cap).
 2. All three sources publish **$106.7372830** -> the protected borrow is rejected **code 12** (`CircuitBreaker`); the baseline pool pays out 150,000 USDC.
@@ -281,21 +281,21 @@ Caveats (from the file): native-host counters omit Wasm VM instantiation, byteco
 
 ### 7.4 Testnet E2E run
 
-`evidence/testnet_e2e.json`: 2026-12-20T09:57:57Z to 10:09:17Z (680 s), against testnet RPC/Horizon.
+`evidence/testnet_e2e.json`: 2026-12-22T17:14:32.760Z to 17:25:55Z (682.6 s), against testnet RPC/Horizon.
 
 | Measure | Result |
 |---|---|
 | Expected-vs-actual checks | **32 / 32** |
-| Assertions | **125 / 125** |
-| Transactions | 113 entries: 112 submitted (110 SUCCESS + 2 expected FAILED bypasses) + 1 expected rejection verified by simulation (no hash invented) |
-| Soroban fees charged | 102 transactions, **62,918,290 stroops = 6.291829 XLM** (includes uploads, deploys, setup and all scenario calls) |
+| Assertions | **126 / 126** |
+| Transactions | 113 records: 112 submitted transactions plus 1 expected rejection observed at simulation (not submitted); the submitted set includes 2 expected FAILED direct-bypass calls |
+| Soroban fees charged | 102 fee records total **282,290,520,876 stroops = 28,229.052088 XLM**, aggregated from recorded Horizon fee fields. This is a large testnet cost, not a typical per-run estimate; see the recorded fee-bump handling in `tools/e2e-testnet.js` |
 | Classic transactions | 10 change-trust (trustline) transactions |
-| Submit-to-confirmation wall time | 112 samples: min 1,236 ms, median **3,497 ms**, p95 **6,017 ms**, max 6,475 ms. Measured by the SDK polling loop on the machine that ran it; includes polling granularity, not validator execution time |
-| Simulation wall time | 102 samples: min 536 ms, median 583 ms, p95 883 ms, max 1,123 ms |
+| Submit-to-confirmation wall time | 112 samples: min 1,524 ms, median **3,345 ms**, p95 **5,890 ms**, max 9,519 ms. Measured by the SDK polling loop on the machine that ran it; includes polling granularity, not validator execution time |
+| Simulation wall time | 102 samples; median 545 ms, p95 576 ms |
 
 ### 7.5 Live verifier
 
-`node tools/verify-evidence.js`, verified 2026-12-22T10:00:54.117Z: **141 / 141 checks passed** in 9 groups: `wasm` 3, `manifest` 7, `evidence` 14, `rpc` 3, `chain` 17, `outcome` 70, `state` 19, `lifetime` 4, `historical` 4. It re-hashes local WASM against the chain, re-reads every recorded transaction on RPC or Horizon, checks decoded return values and events against a hash-pinned RPC archive, re-reads final SAC balances, firewall stats, pool liquidity, storage TTLs and the two mainnet incident transactions.
+`node tools/verify-evidence.js`, verified 2026-12-22T18:46:39.563Z: **141 / 141 checks passed** in 9 groups: `wasm` 3, `manifest` 7, `evidence` 14, `rpc` 3, `chain` 17, `outcome` 70, `state` 19, `lifetime` 4, `historical` 4. It re-hashes local WASM against the chain, re-reads recorded transactions on RPC or Horizon, checks decoded return values and events against a hash-pinned RPC archive, and re-reads balances, firewall stats, pool liquidity, storage TTLs and the two mainnet incident transactions.
 
 ## 8. Verifiable evidence
 
@@ -311,12 +311,12 @@ Exit code 0 means every check passed. It overwrites `evidence/verification_repor
 
 | Contract | Address | WASM SHA-256 | Deploy tx |
 |---|---|---|---|
-| Oracle registry | `CC5KQZDA5ZQ5RS7AD7ERSJBQ4UFJ45TFE6NNCHA2OGV5QVIT3MX45BPD` | `a68c7a5623786287cb1a543312f0cefe5dc9d6fe4f3d42327f13591b5321e5a8` (11,370 bytes) | `4cdbe194ecaa1867bfedf9f5d47bdb414867cad575b60a86beddb10d4fe255af` |
-| Oracle firewall | `CDPZPFQHF5KEOXXV26XGXVHOS26ZQXZLQHYHZNPHEQVXETK5AEMICABN` | `b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e` (37,993 bytes) | `985232d20e0fea6dfe750d8b0db83d91cee8559994a7c9a118e64ff7ffc2fa24` |
-| Lending pool (protected) | `CC5MUHMA64675MWUSY2SPY6B64YRB5PUT6NT67EIJBU6VF2RPBCYJRE3` | `c13db70be6b2dbf017ea171290045f606dbef3344e9b3867b7eb7a69ead3fac6` (16,220 bytes) | `0946239979e4aad07eefc0078044df621259bb7a02435618018aecd2d132eda8` |
-| Lending pool (baseline) | `CCZGBUUJ4AMUFJXU3ZS37AMRHZMLGBRJCQ2IH6H3IMTSBS2MO2WALCQL` | same `lending_pool.wasm` | `33818b70587a897678b566d6a6966e584171ee27971b412148265ea436ae91de` |
+| Oracle registry | `CCR3MEUMKLGY7JQQ3WNKVIBBNV7KPJRPM6G3MLGKIEQCMEWGX35BHYAE` | `111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f` (11,649 bytes) | `b3fd940dc96beadb5c8e99c775e6c844af78922705450982dfedb3d17edb9a9f` |
+| Oracle firewall | `CCA2SSJJLHO4GPQUD2KUYW6WGYB7DK6EINZQOT4AA7Y32KPHUNKHTU2X` | `b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e` (37,993 bytes) | `1f8cadf46983e8e00078e9c94046644e7787bde2b00e513ff5276f88e3eac5bd` |
+| Lending pool (protected) | `CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J` | `4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9` (16,409 bytes) | `f7c24f5d4e72b29d3ace47d857ef4711e032d49e7c6f331882ef670463e48091` |
+| Lending pool (baseline) | `CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT` | same `lending_pool.wasm` | `b25e926763624e79478d37f6f9c720727e223c7bec65515936b02bb3933464c5` |
 
-WASM upload transactions: registry `3a3b77d834b1513833a9475ff373030d2a1034eac10623ddaef8c9cbc4819788`, pool `b4331f838208d9c27577532af587d1257037d8a44195972be81d618e78ee83a3`, firewall `156268ad68e15eaa00917eaf9458637f050c4524b138370b843327d6a55e6f35`.
+WASM upload transactions: registry `7ed78351eb5043b84a1ff98f7907e79f903b39540d3835a9649f4595c76933e8`, pool `3cdd5b3038f4a476219ce0e98f266d0cd096f03e7d659f7a43c3e7f186ac3467`, firewall `a5b60964c03369799a699f723c3ff5378c86cc0b5786e15c95330d397df27178`.
 
 ### Test assets (our own test SACs - not real XLM, USDC or USTRY)
 
@@ -324,9 +324,9 @@ Issuer/admin account: `GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH`
 
 | Asset | Code | SAC address | Deploy tx |
 |---|---|---|---|
-| Test XLM | `XBGB0XLM` | `CA54HJTZCYWELWTJCD4V25JBEWI33JFEHR3ZJTDSQDABX7LLHXA2MOIR` | `91855d73b989bdf802f5a9d83763f18027cdfb97b6853cd711b2cd3a35938099` |
-| Test USDC | `UBGB0USDC` | `CBJBUY2N6UMH2O7VDRYFCVKHFQMU6KTPTXIGOLRVHATTBBTSUZKV3QTY` | `90dab22b548dfdc97afae3a30f8c3b34750e52edac7a131c9463e1df1124065c` |
-| Test USTRY | `SBGB0USTRY` | `CDENUOHNBPSZZS6EZIL5UY5KTIMV45L7BMF6W2OCLRHWJXN2H7SIVOPF` | `73c2e6d083db77f515cbb18daad91760a7a1d41407108de9533d8e8fdad033f4` |
+| Test XLM | `XSQH4XLM` | `CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K` | `5a8740b6de4ba9cf063bbc4fcd8f5020c1b9728a80753f7aa18c2d730cf07c6b` |
+| Test USDC | `USQH4USDC` | `CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI` | `ff1a07fff60392b632b18f9131d3bf3c79ac6a5cfe6d4ab084234f3058834980` |
+| Test USTRY | `SSQH4USTRY` | `CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ` | `e2743e0e59a5983f54cd219e047daf21eb21287de8e9ebf93aec545ab995772e` |
 
 ### Key testnet transactions
 
@@ -334,18 +334,18 @@ Explorer links use `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 | What it proves | Tx hash | Ledger | Outcome |
 |---|---|---|---:|---|
-| Legitimate 60 USDC borrow against 1,000 XLM through the firewall | `0f14826c7512a6c9b52a73a7cc0e9cade1da6f58c62eafa3e9150fc776002c6a` | 6,347,465 | Accepted, code 0, 3 sources |
-| Legitimate 100 XLM withdrawal with 60 USDC debt open | `9c48adfd540e71b2cb724908c34f40639cc6d86ae1337e14c07dfcfa88d1284a` | 6,347,468 | Accepted, code 0 |
-| Protected 150,000 USDC borrow attempt at honest USTRY ($1.0574264) | `8f364498ee10e09d0d963429f6f22b0bdeb4778701b452b0e68b31e6f02ccf47` | 6,347,474 | Rejected **code 15** (`InsufficientCollateral`) |
-| Protected 150,000 USDC borrow after all sources print $106.7372830 | `a80b288fcddc87de3d6b261cd8159ad211a5083b75cd6a8192fba57bbe8faee6` | 6,347,481 | Rejected **code 12** (`CircuitBreaker`) |
-| Protected 50,000 USDC borrow after honest prices restored | `673d9bb494196580c5d459ce822b927024456db7beb01a29a5fd629e605f7103` | 6,347,490 | Accepted, code 0 (repaid in the next tx) |
-| Baseline pool pays 150,000 USDC against 100,000 USTRY (no guard checks) | `ba013cdf81e10fcafff173fd9761eea64f58940cadb612a736cb2aed33a5ad89` | 6,347,493 | Accepted on baseline pool |
-| Liquidation of 20 USDC after a 24% XLM drop; seizes 171.6943122 XLM | `4b0fb655a458f09dd667a3e265c075951fbdb90274130a575d78283783ca2ecf` | 6,347,505 | Accepted, code 0 |
-| Protected borrow during registry maintenance | `404095e2f6d16855670204d671eb1747f7ff35eedf873f8dc90ffbc0587b2017` | 6,347,509 | Rejected **code 103** (`OracleUnavailable`) |
-| Protected borrow after oracle recovery | `c23d2103be9b7219c4f82179ae9eaf75136e505f17281d498c99850370799d03` | 6,347,521 | Accepted, code 0 |
-| Protected borrow with XLM observations 301 s old (policy 300 s) | `264147f877d85b75eb736943cbc05bf8433abfac7fa61ac5873d331601d82550` | 6,347,526 | Rejected **code 8** (`StaleObservation`) |
-| Direct pool borrow without the firewall (bypass attempt) | `8f6e243de3beb586fffbb36800477774ed78c1c70fae71f095279956593a8934` | 6,347,530 | **FAILED** (auth), no state change |
-| Direct pool withdraw without the firewall (bypass attempt) | `1cbd579369303d13eb65afca17b0df2682477c75d99a23ea50eea2b23805a6ae` | 6,347,531 | **FAILED** (auth), no state change |
+| Legitimate 60 USDC borrow against 1,000 XLM through the firewall | `322815b410bb1a0b2a87e951e5c378497e9a0f9e03c23c99823bdfa63fb0427b` | 6,387,266 | Accepted, code 0, 3 sources |
+| Legitimate 100 XLM withdrawal with 60 USDC debt open | `4556cdd04c2acdd0612e713fa6a9f53fa2dfd7fbce417064362e7b2b0e079786` | 6,387,269 | Accepted, code 0 |
+| Protected 150,000 USDC borrow attempt at honest USTRY ($1.0574264) | `8a44e998b8d1a629aec679a032aa2f4188a398eb70a8e7c08b0fdd4c9e7f0e9c` | 6,387,275 | Rejected by contract, code 15 (`InsufficientCollateral`) |
+| Protected 150,000 USDC borrow after all sources print $106.7372830 | `9aaec4c23f593a12bddfdd183266edf4310ea9077c9c7b4d92c140c2def6a2c8` | 6,387,282 | Rejected by contract, code 12 (`CircuitBreaker`) |
+| Protected 50,000 USDC borrow after honest prices restored | `bad62f8d8c2b3c5536368a9f1378d043b95cd5d156ad2a4a967fc3a962a5864e` | 6,387,291 | Accepted, code 0 (repaid in the next tx) |
+| Baseline pool pays 150,000 USDC against 100,000 USTRY (no guard checks) | `0fa063ef9a6756c2c94310fbc0b93b7ae92f998245db7efaf90b0978b9dc4ede` | 6,387,294 | Accepted on baseline pool |
+| Liquidation of 20 USDC after a 24% XLM drop; seizes 171.6943122 XLM | `fcd4b759d45b07b07bc969a498cc4b3db6cc9b38187b2649137fd251ff6d7474` | 6,387,306 | Accepted, code 0 |
+| Protected borrow during registry maintenance | `15d04bd8755ed371885326a36d38e50e04134bc608a0ca878ec1a0d5e6739337` | 6,387,310 | Rejected, code 103 (`OracleUnavailable`) |
+| Protected borrow after oracle recovery | `0d32559e1898da19d430a3137998f13b1ef09f9031bea98cb1c95c1844e00e48` | 6,387,321 | Accepted, code 0 |
+| Protected borrow with XLM observations 301 s old (policy 300 s) | `035ad611007670842e5befbf17552168e6896d127728958d8935818420bc3e29` | 6,387,326 | Rejected, code 8 (`StaleObservation`) |
+| Direct pool borrow without the firewall (bypass attempt) | `1b038d24c81ca22a831bc3a6af1c9a381f33518a336dcfdb937fbe04e23bff59` | 6,387,330 | `FAILED` (auth), no state change |
+| Direct pool withdraw without the firewall (bypass attempt) | `24e6f52a8d64810481e29a08e94daf97681655b77467a57d14fc20fd2a50b048` | 6,387,331 | `FAILED` (auth), no state change |
 
 ### Mainnet incident transactions (read-only verification)
 
@@ -358,11 +358,11 @@ Explorer links use `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 ### Evidence lifetime
 
-Testnet RPC retains a rolling window (~120,960 ledgers), so transaction history will be pruned around **2026-12-27**. To keep the evidence verifiable for a month:
+Testnet RPC retains a rolling window (~120,960 ledgers). Old Soroban return values/events rely on the archived raw RPC response after that endpoint prunes them; Horizon remains the live source for transaction status and result XDR.
 
-- **Raw outcomes archived**: `evidence/rpc_archive.json` holds the RPC responses and decoded outcomes for the 10 key transactions, SHA-256 `1d4a8066ef53c1ec9dc52ffc71860023172185e8794ee7ddfba81397b8b5d356`, pinned in the manifest. The verifier checks its envelope/result XDR byte-for-byte against live Horizon testnet and, while retained, against live RPC.
-- **Storage TTL extended to 60 days**: transaction `50b2bf82e3322a733b2025b398fda7f36cd03e23fad128188b4c317dd1fda86e` (ledger 6,362,883, fee 53,289,684 stroops, `ExtendFootprintTTLOp`) extended 20 ledger entries from a minimum of 105,492 ledgers (~6.1 days) to `latest + 1,036,800` ledgers (60 days). Details in `evidence/ttl_extension.json`.
-- **Verifier enforces lifetime**: all 20 entries must exist with at least 30 days of ledgers remaining. If less remains, the verifier fails honestly; run `node tools/extend-evidence-ttl.js` (it spends a small testnet fee from the admin key in `testnet-keys/keys.json`), then re-run the verifier.
+- **Raw outcomes archived**: `evidence/rpc_archive.json` holds 10 key Soroban RPC responses; SHA-256 `aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75`, pinned in the manifest. The verifier anchors envelope/result XDR to live Horizon and compares the raw RPC response while retained.
+- **Storage TTL extended to 60 days**: transaction `b13a5765ac615ea07eebdbb4c8b7c9937832a35758504ed093c30db34b0e7172` (ledger 6,387,528) extended 20 ledger entries to 1,036,800 ledgers. Horizon reports a charged fee of **25,012,362,111 stroops (2,501.2362111 XLM)**; this is a substantial testnet cost. See `evidence/ttl_extension.json`.
+- **Verifier enforces lifetime**: all 20 entries must exist with at least 30 days of ledgers remaining. If less remains, the verifier fails; run `node tools/extend-evidence-ttl.js` only after reviewing its simulated fee and funding the testnet admin account, then re-run the verifier.
 
 ## 9. Run the dashboard
 
@@ -385,7 +385,7 @@ Routes: `/` (dashboard), `/styles.css`, `/app.js`, `/assets/logo.svg`, `/api/hea
 
 What the page shows, top to bottom:
 
-- **Hero** - the headline "The oracle was right. The pool still wasn't safe.", the failure and failed assumption in the lead copy, and four stats from the recorded run (141/141 verifier checks, 125/125 assertions, 112 landed testnet transactions, 0 vs 150,000 USDC paid to the attacker by the protected vs baseline pool).
+ - **Hero** - the headline "The oracle was right. The pool still wasn't safe.", the failure and failed assumption in the lead copy, and four stats from the recorded run (141/141 verifier checks, 126/126 assertions, 112 submitted testnet transactions, 0 vs 150,000 USDC paid to the attacker by the protected vs baseline pool).
 - **Honesty legend** - every fact is tagged *Recorded*, *Historical fixture*, *Live read* or *Not claimed*.
 - **Signal cards + diff strip** - three cards (the failure: the ~100.9x USTRY move; the failed assumption: quorum, median and spread all passed and the borrow was still catastrophic; the intervention: the firewall controls) and a diff strip with the protected pool's USDC left, the baseline pool's USDC left, and the attacker's final USDC.
 - **Incident lab** - three tabs: **Attack path** (with a *With firewall* / *Without firewall* toggle), **Forced liquidation**, and **Outage, staleness & bypass**. Each step shows the actual call, the outcome code, the reason, recorded balance snapshots and a link to the transaction when one exists. The historical trace values are labelled as a historical fixture.
@@ -446,10 +446,10 @@ Official weights (read 2026-12-21): Working product 30, Innovation 25, Market fi
 
 | Criterion | Where to confirm it |
 |---|---|
-| **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 contracts live on testnet; `node tools/verify-evidence.js` -> 141/141; 112 landed testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
+| **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 contracts live on testnet; `node tools/verify-evidence.js` -> 141/141; 112 submitted testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
 | **Innovation (25)** | In-path economic firewall with combined quorum/freshness/spread/breaker/depth/LTV/exposure/liquidation policy; strict vs attestable borrow with on-chain rejection receipts; hash-pinned live evidence pipeline with 60-day TTL; incident-lab replay separated from synthetic faults |
-| **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends exactly these controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; costs measured (+1.76x to +3.42x instructions, +1,153 to +8,173 stroops on non-strict paths; 6.291829 XLM testnet fees for the whole 102-tx Soroban run) |
-| **Code quality (20)** | 100 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check (228 checks), CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
+| **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends related controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; local benchmarks measured separately from the E2E run, which recorded 28,229.052088 XLM in fees across 102 Soroban transactions |
+| **Code quality (20)** | 100 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check (229 checks), CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
 
 ## 13. Repository map
 
@@ -520,7 +520,7 @@ cargo run -p oracle-firewall --example local_bench
 
 Rebuilding the full testnet evidence is a fresh network run that spends testnet fees and creates new contracts: `node tools/e2e-testnet.js` then `node tools/build-manifest.js` (requires the admin key in `testnet-keys/keys.json` and a funded testnet admin account; see `docs/METHODOLOGY.md` section 7). Do not hand-edit `evidence/manifest.json`: it is generated, and the verifier pins the evidence files it lists.
 
-CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, the dashboard checks and the README check; `.github/workflows/verify-evidence.yml` runs the live verifier on demand or weekly and uploads the report as an artifact. Observed green on GitHub: `ci` run 51030733883 on commit `9f15c2b` (2026-12-22T10:11:04Z to 10:12:53Z; all three jobs: Rust workspace tests, Demo dashboard offline checks, Evidence tooling syntax), earlier `ci` runs 50817212235 and 50818956743 (2026-12-21), and `verify-evidence` run 50817361156 (2026-12-21), which printed `VERIFIED: 141/141 checks passed` against live endpoints from GitHub's runner and uploaded the report artifact. The only annotations were non-failing Node.js 20 deprecation warnings. Locally, the 2026-12-22 re-audit re-ran the independent verifier (141/141 at 2026-12-22T10:00:54.117Z), the offline checks below (71/71 dashboard, 228/228 README) and the full Rust suite (100 passed, 0 failed, 0 ignored); the three WASM builds previously exited 0 and reproduced the pinned SHA-256 hashes with `STELLAR_CLI_VERSION=30.1.0`, as the SDK requires. Each later push triggers its own `ci` run, so confirm the current HEAD on GitHub Actions before submitting.
+CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, dashboard checks and README check; `.github/workflows/verify-evidence.yml` runs live verification on demand or weekly. Earlier GitHub Actions runs are historical checks on earlier commits and do not verify this current worktree. The current local evidence report records `node tools/verify-evidence.js` at 2026-12-22T18:46:39.563Z (141/141). The deployed WASM artifacts match the committed manifest and live testnet according to that report. Run CI against the exact commit before treating it as CI-verified.
 
 ## 15. Safety, scope and owner decisions
 
@@ -536,7 +536,7 @@ CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS sy
 | OD-1 | **Repository visibility.** DoraHacks rules require a public repository; this repository is currently private by the owner's instruction. | **Blocking eligibility.** No visibility change is made without explicit owner approval. Command to make it public is in `docs/HACKATHON_REQUIREMENTS.md` section 4. |
 | OD-2 | Hosted demo link vs local run command. | Local run command only; rules accept either. |
 | OD-3 | Optional 2-4 minute demo video. | Not recorded; script in `docs/DEMO.md`. |
-| OD-4 | Evidence TTL renewal if verification happens after about 2027-01-20. | Re-run `node tools/extend-evidence-ttl.js` then the verifier if TTL falls below 30 days. |
+| OD-4 | Evidence TTL renewal. | Re-run `node tools/extend-evidence-ttl.js` only after checking the simulated network fee; the latest recorded extension cost 25,012,362,111 stroops. Re-run the verifier if TTL falls below 30 days. |
 | OD-5 | Mainnet deployment / production use. | Not planned; requires audit and hardening first (`docs/IMPLEMENTATION_PLAN.md` section 4). |
 
 ## Sources

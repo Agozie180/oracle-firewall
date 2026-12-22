@@ -7,9 +7,9 @@ use common::*;
 use lending_pool::PoolError;
 use oracle_firewall::{DecisionStats, Error, PriceState, PriceView};
 use oracle_registry::RegistryError;
+use soroban_sdk::symbol_short;
 use soroban_sdk::testutils::storage::{Instance as _, Persistent as _};
 use soroban_sdk::testutils::Ledger as _;
-use soroban_sdk::symbol_short;
 
 #[test]
 fn deployment_views_and_double_initialize() {
@@ -49,7 +49,10 @@ fn deployment_views_and_double_initialize() {
     assert!(!st.reg().is_maintenance());
     assert_eq!(st.reg().source_ids().len(), 3);
     for i in 0..3 {
-        assert_eq!(st.reg().publisher(&((i + 1) as u32)), Some(st.publisher[i].clone()));
+        assert_eq!(
+            st.reg().publisher(&((i + 1) as u32)),
+            Some(st.publisher[i].clone())
+        );
     }
 
     // No contract can be initialized twice.
@@ -109,9 +112,33 @@ fn valid_deposit_borrow_repay_withdraw_flow() {
 
     // Events of this invocation only (the test env exposes the events of the
     // last top-level invocation; nested pool events are included).
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted")), 1);
-    assert_eq!(count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("borrow")), 1);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("rejected")), 0);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("accepted")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.pool,
+            symbol_short!("pool"),
+            symbol_short!("borrow")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("rejected")
+        ),
+        0
+    );
 
     assert_eq!(st.bal(&st.usdc, &user), usdc_before + e7(1_000));
     assert_eq!(st.bal(&st.usdc, &st.pool), pool_usdc_before - e7(1_000));
@@ -186,10 +213,42 @@ fn borrow_with_inline_collateral_deposit_moves_both_assets() {
     assert!(d.accepted);
     // Events are exposed per top-level invocation; inspect before calling
     // anything else.
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted")), 1);
-    assert_eq!(count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("borrow")), 1);
-    assert_eq!(count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("dep_coll")), 1);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("rejected")), 0);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("accepted")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.pool,
+            symbol_short!("pool"),
+            symbol_short!("borrow")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.pool,
+            symbol_short!("pool"),
+            symbol_short!("dep_coll")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("rejected")
+        ),
+        0
+    );
     assert_eq!(d.collateral_value_e7, 8_046_740_000); // 5,000 XLM * 0.1609348
     assert_eq!(d.debt_value_e7, 5_000_000_000); // 500 USDC
 
@@ -218,9 +277,33 @@ fn borrow_checked_records_rejection_without_moving_funds_and_then_accepts() {
     let rc = rejected_codes(&st.env, &st.firewall);
     assert_eq!(rc.len(), 1);
     assert_eq!(rc.get(0), Some(15));
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("rejected")), 1);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted")), 0);
-    assert_eq!(count_topic(&st.env, &st.pool, symbol_short!("pool"), symbol_short!("borrow")), 0);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("rejected")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("accepted")
+        ),
+        0
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.pool,
+            symbol_short!("pool"),
+            symbol_short!("borrow")
+        ),
+        0
+    );
     assert!(!d.accepted);
     assert_eq!(d.code, Error::InsufficientCollateral as u32);
     assert_eq!(d.code, 15);
@@ -260,8 +343,24 @@ fn borrow_checked_records_rejection_without_moving_funds_and_then_accepts() {
 
     // A request within capacity is accepted and only now updates price state.
     let d = fw.borrow_checked(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1_000));
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted")), 1);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("rejected")), 0);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("accepted")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("rejected")
+        ),
+        0
+    );
     assert!(d.accepted);
     assert_eq!(d.code, 0);
     assert_eq!(d.collateral_value_e7, 16_093_480_000);
@@ -282,7 +381,10 @@ fn borrow_checked_records_rejection_without_moving_funds_and_then_accepts() {
     assert_eq!(d.code, Error::InsufficientCollateral as u32);
     assert_eq!(fw.stats().rejected, 2);
     assert_eq!(fw.stats().last_reject_code, 15);
-    assert_eq!((st.bal(&st.usdc, &user), st.bal(&st.usdc, &st.pool)), balances);
+    assert_eq!(
+        (st.bal(&st.usdc, &user), st.bal(&st.usdc, &st.pool)),
+        balances
+    );
     assert_eq!(st.pool().position(&user).debt, e7(1_000));
 }
 
@@ -321,10 +423,7 @@ fn pause_blocks_risk_operations_and_is_attested_by_borrow_checked() {
         fw.try_liquidate(&st.liquidator, &st.pool, &user, &st.xlm, &st.usdc, &e7(1)),
         Err(Ok(Error::Paused))
     ));
-    assert!(matches!(
-        fw.try_sync_price(&st.xlm),
-        Err(Ok(Error::Paused))
-    ));
+    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::Paused))));
     // quote is read-only and reports the pause too.
     assert!(matches!(
         fw.try_quote_borrow(&user, &st.pool, &st.xlm, &st.usdc, &0, &e7(1_000)),
@@ -346,13 +445,19 @@ fn sync_price_rules_boundaries_and_stats() {
     let fw = st.fw();
 
     // Configured asset without any published observation.
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::NoObservations))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::NoObservations))
+    ));
     // Asset with no policy at all.
     let unknown = st
         .env
         .register_stellar_asset_contract_v2(st.admin.clone())
         .address();
-    assert!(matches!(fw.try_sync_price(&unknown), Err(Ok(Error::UnsupportedAsset))));
+    assert!(matches!(
+        fw.try_sync_price(&unknown),
+        Err(Ok(Error::UnsupportedAsset))
+    ));
 
     // First accepted price has no circuit breaker.
     st.publish_all_e7(&st.xlm, 1_600_000, T0);
@@ -386,7 +491,10 @@ fn sync_price_rules_boundaries_and_stats() {
 
     // One unit beyond the 25% band is rejected and leaves state untouched.
     st.publish_all_e7(&st.xlm, 2_500_001, T0);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::CircuitBreaker))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::CircuitBreaker))
+    ));
     assert_eq!(fw.price_state(&st.xlm).last_price_e7, 2_000_000);
     assert_eq!(fw.stats().price_syncs, 2);
 
@@ -394,25 +502,50 @@ fn sync_price_rules_boundaries_and_stats() {
     st.publish_all_e7(&st.xlm, 1_500_000, T0);
     let v = fw.sync_price(&st.xlm);
     // Events of this invocation: one price-sync event.
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("pricesync")), 1);
-    assert_eq!(count_topic(&st.env, &st.firewall, symbol_short!("fw"), symbol_short!("accepted")), 0);
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("pricesync")
+        ),
+        1
+    );
+    assert_eq!(
+        count_topic(
+            &st.env,
+            &st.firewall,
+            symbol_short!("fw"),
+            symbol_short!("accepted")
+        ),
+        0
+    );
     assert_eq!(v.price_e7, 1_500_000);
     assert_eq!(fw.stats().price_syncs, 3);
 
     // One unit beyond the downside band is rejected.
     st.publish_all_e7(&st.xlm, 1_124_999, T0);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::CircuitBreaker))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::CircuitBreaker))
+    ));
     assert_eq!(fw.price_state(&st.xlm).last_price_e7, 1_500_000);
 
     // Stale snapshot.
     let old = [1_500_000i128; 3];
     st.publish_quotes(&st.xlm, old, T0 - 61, DEPTH);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::StaleObservation))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::StaleObservation))
+    ));
     assert_eq!(fw.price_state(&st.xlm).last_price_e7, 1_500_000);
 
     // Conflicting snapshot.
     st.publish_quotes(&st.xlm, [1_500_000, 1_500_000, 1_600_000], T0, DEPTH);
-    assert!(matches!(fw.try_sync_price(&st.xlm), Err(Ok(Error::ConflictingSources))));
+    assert!(matches!(
+        fw.try_sync_price(&st.xlm),
+        Err(Ok(Error::ConflictingSources))
+    ));
     assert_eq!(fw.price_state(&st.xlm).last_price_e7, 1_500_000);
     assert_eq!(fw.stats().price_syncs, 3);
 
@@ -434,9 +567,13 @@ fn storage_ttl_is_extended_by_operations() {
     let extend_to: u32 = 17_280 * 60;
     let below = extend_to - 10_000;
 
-    let fw_ttl = st.env.as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
+    let fw_ttl = st
+        .env
+        .as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
     assert_eq!(fw_ttl, extend_to);
-    let reg_ttl = st.env.as_contract(&st.registry, || st.env.storage().instance().get_ttl());
+    let reg_ttl = st
+        .env
+        .as_contract(&st.registry, || st.env.storage().instance().get_ttl());
     assert_eq!(reg_ttl, extend_to);
 
     // Persistent entries written at setup have the bumped TTL too.
@@ -458,15 +595,21 @@ fn storage_ttl_is_extended_by_operations() {
         l.sequence_number = seq + 1_000_000;
         l.timestamp = T0 + 1_000_000 * 5;
     });
-    let remaining = st.env.as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
+    let remaining = st
+        .env
+        .as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
     assert_eq!(remaining, extend_to - 1_000_000);
     assert!(remaining < below);
 
     // Any guarded deposit touches the firewall + pool entries and renews them.
     st.fw().deposit(&user, &st.pool, &st.xlm, &e7(1_000));
-    let renewed = st.env.as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
+    let renewed = st
+        .env
+        .as_contract(&st.firewall, || st.env.storage().instance().get_ttl());
     assert_eq!(renewed, extend_to);
-    let renewed_pool = st.env.as_contract(&st.pool, || st.env.storage().instance().get_ttl());
+    let renewed_pool = st
+        .env
+        .as_contract(&st.pool, || st.env.storage().instance().get_ttl());
     assert_eq!(renewed_pool, extend_to);
     let position_ttl = st.env.as_contract(&st.pool, || {
         let all = st.env.storage().persistent().all();
@@ -483,7 +626,9 @@ fn storage_ttl_is_extended_by_operations() {
 
     // Untouched entries (e.g. registry) were not magically extended by the
     // pool call; they remain valid until their own next interaction.
-    let reg_remaining = st.env.as_contract(&st.registry, || st.env.storage().instance().get_ttl());
+    let reg_remaining = st
+        .env
+        .as_contract(&st.registry, || st.env.storage().instance().get_ttl());
     assert_eq!(reg_remaining, remaining);
     // The registry remains usable at this ledger.
     assert!(st.reg().source_ids().len() == 3);

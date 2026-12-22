@@ -7,9 +7,7 @@
 //! The integration tests assert the mirrors stay in sync with the real
 //! contracts by calling both through these clients.
 
-use soroban_sdk::{
-    contractclient, contracterror, contracttype, Address, Env, Vec,
-};
+use soroban_sdk::{contractclient, contracterror, contracttype, Address, Env, Vec};
 
 // ---------------------------------------------------------------------------
 // Oracle registry ABI
