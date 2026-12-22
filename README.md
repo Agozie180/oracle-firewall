@@ -20,11 +20,40 @@
 
 ---
 
+## Screenshots
+
+Real captures of the local dashboard (`node apps/web/server.js`) on 2026-12-22 UTC, with the committed testnet evidence loaded and the read-only live panel fetched from public Stellar endpoints at capture time. They are not mockups; live values change between runs. Screenshots are 1440 x 1000. The GIF is downscaled to 1080 x 750 and cycles through the Incident lab Attack path.
+
+![Dashboard hero: "The oracle was right. The pool still wasn't safe." beside four recorded testnet stats (141 of 141 verifier checks, 125 of 125 assertions, 112 landed testnet transactions, 0 vs 150,000 USDC paid to the attacker)](docs/assets/screenshots/01-dashboard-hero.png)
+
+*Hero and honesty legend: each fact is labelled Recorded, Historical fixture, Live read or Not claimed.*
+
+![Incident lab, With firewall selected: the circuit breaker rejects the inflated-price borrow with code 12 on a recorded testnet transaction](docs/assets/screenshots/02-incident-lab-protected.png)
+
+*Incident lab, With firewall: all three sources print $106.7372830 and the protected borrow is rejected with `CircuitBreaker` (code 12), leaving a real testnet transaction hash.*
+
+![Evidence panel: 141 of 141 verification checks beside the live chain read panel showing testnet RPC health, latest ledger and extended storage entries](docs/assets/screenshots/03-evidence-live-read.png)
+
+*Evidence: verification checks by group beside the live read-only chain panel. The live value shown is the capture-time reading, not a fixed claim.*
+
+![Measured results: 100 Rust test functions, 25,410 layered cases, 721 real XLM days, and dataset evaluation counts with the 9 of 721 stateful breaker rejections disclosed](docs/assets/screenshots/04-measured-results.png)
+
+*Measured: tests, case accounting and the real-market dataset evaluation, including the 9 genuine daily moves rejected by the 25% breaker (1.248% false-positive cost at daily cadence).*
+
+### Incident lab GIF
+
+![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the unprotected baseline pool pays out 150,000 USDC, and the final balances show 300,000 USDC in the protected pool vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
+
+*Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances (protected pool 300,000 USDC, baseline pool 50,000 USDC). The GIF shows the recorded 2026-12-20 testnet run; read the limitations below before drawing conclusions.*
+
+---
+
 ## Start here
 
 | I want to... | Do this |
 |---|---|
 | **See the product** | `node apps/web/server.js` then open <http://127.0.0.1:4173> (zero npm dependencies, Node >= 20) |
+| **See the product without running it** | [Screenshots](#screenshots) and the [incident lab GIF](#incident-lab-gif) - real captures of the local dashboard |
 | **Verify the on-chain claims myself** | `node tools/verify-evidence.js` - recorded run: **141 / 141 checks passed** against live Stellar testnet RPC/Horizon and mainnet Horizon (`evidence/verification_report.json`) |
 | **Check the dashboard offline** | `node scripts/check-web.js` - **71 checks passed** (static id cross-check, HTTP smoke, manifest/verifier parity and fake-fetch live-coalescing checks, no network) |
 | **Check this README against the evidence** | `node scripts/check-readme.js` - every id, hash and headline number below is checked against `evidence/` |
@@ -448,6 +477,8 @@ docs/RE_AUDIT.md             re-audit, end-to-end retest, breakage analysis, sel
 docs/INTEGRATION.md          developer integration guide
 docs/DEMO.md                 3-minute demo script
 docs/assets/logo.svg         logo used by README and dashboard
+docs/assets/screenshots/     real 1440 x 1000 PNG captures of the local dashboard
+docs/assets/incident-lab.gif real dashboard capture: incident lab, protected vs baseline
 evidence/manifest.json       authoritative generated manifest of contracts, txs, assertions, datasets, tests, benchmarks
 evidence/testnet_e2e.json    full E2E record (113 tx entries, balances, phases, latency)
 evidence/dataset_eval.json   dataset evaluation results
@@ -489,7 +520,7 @@ cargo run -p oracle-firewall --example local_bench
 
 Rebuilding the full testnet evidence is a fresh network run that spends testnet fees and creates new contracts: `node tools/e2e-testnet.js` then `node tools/build-manifest.js` (requires the admin key in `testnet-keys/keys.json` and a funded testnet admin account; see `docs/METHODOLOGY.md` section 7). Do not hand-edit `evidence/manifest.json`: it is generated, and the verifier pins the evidence files it lists.
 
-CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, the dashboard checks and the README check; `.github/workflows/verify-evidence.yml` runs the live verifier on demand or weekly and uploads the report as an artifact. Both workflows ran green on GitHub on 2026-12-21: `ci` run 50817212235 passed all three jobs (Rust workspace tests + examples + WASM builds, dashboard checks, tooling syntax; 7 min 50 s) and `verify-evidence` run 50817361156 printed `VERIFIED: 141/141 checks passed` against live endpoints from GitHub's runner and uploaded the report artifact. The same commands were also re-run locally: 100 Rust tests passed (replay 272 s), the examples built, all three WASM builds exited 0 and reproduced the pinned SHA-256 hashes (with `STELLAR_CLI_VERSION=30.1.0`, as the SDK requires), and the JS, dashboard and README checks passed.
+CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, the dashboard checks and the README check; `.github/workflows/verify-evidence.yml` runs the live verifier on demand or weekly and uploads the report as an artifact. Observed green on GitHub: `ci` run 51030733883 on commit `9f15c2b` (2026-12-22T10:11:04Z to 10:12:53Z; all three jobs: Rust workspace tests, Demo dashboard offline checks, Evidence tooling syntax), earlier `ci` runs 50817212235 and 50818956743 (2026-12-21), and `verify-evidence` run 50817361156 (2026-12-21), which printed `VERIFIED: 141/141 checks passed` against live endpoints from GitHub's runner and uploaded the report artifact. The only annotations were non-failing Node.js 20 deprecation warnings. Locally, the 2026-12-22 re-audit re-ran the independent verifier (141/141 at 2026-12-22T10:00:54.117Z), the offline checks below (71/71 dashboard, 228/228 README) and the full Rust suite (100 passed, 0 failed, 0 ignored); the three WASM builds previously exited 0 and reproduced the pinned SHA-256 hashes with `STELLAR_CLI_VERSION=30.1.0`, as the SDK requires. Each later push triggers its own `ci` run, so confirm the current HEAD on GitHub Actions before submitting.
 
 ## 15. Safety, scope and owner decisions
 

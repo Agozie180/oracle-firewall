@@ -2,6 +2,8 @@
 
 Audit date: **2026-12-21**. Scope: the whole repository at the commit that adds this document - Rust contracts, pure risk core, tests, evidence pipeline, verifier, dashboard, scripts, CI workflows and documentation - attacked with the question *"what would make a judge, an integrator or an attacker distrust or break this?"*. This is an internal adversarial review, **not** an external security audit. Earlier findings A-1..A-16 in [`AUDIT.md`](AUDIT.md) still stand; this document does not contradict them.
 
+> **Historical snapshot.** Numbers and CI runs below are those observed on 2026-12-21 for this audit. The 2026-12-22 re-audit in [`RE_AUDIT.md`](RE_AUDIT.md) supersedes current counts: dashboard offline checks are now 71 (was 42), README checks 228 (was 227), and the latest observed `ci` run is 51030733883 on `9f15c2b` (green, 2026-12-22).
+
 ## Classification key
 
 | Class | Meaning |
@@ -23,7 +25,7 @@ Confirmed defects that were safe to fix in this change set **were fixed**, each 
 - **Evidence:** In the browser the evidence rows rendered 0 of 10 and the lifetime rows 0 of 5, and `console` showed a null-reference error; the render chain stopped before the verification, lifetime and evidence-file sections. After the fix, all 10 evidence rows and 5 lifetime rows render and the browser console is clean.
 - **Impact:** A judge opening the dashboard would not see the evidence-file hashes or the 30-day TTL panel; the page looked partially broken.
 - **Correction:** Fixed the selector in `app.js`. Added `scripts/check-web.js`, which statically cross-checks every `$('#id')` / `getElementById('id')` / `data-copy-target` in `app.js` against `index.html` ids (60 html ids, 38 js-queried ids, 1 copy target, 0 missing).
-- **Regression check:** `node scripts/check-web.js` -> `web check OK: 42 checks passed` (static id check + HTTP smoke test with `LIVE_CHECKS=0`). CI runs it in the `web` job.
+- **Regression check:** `node scripts/check-web.js` -> `web check OK: 42 checks passed` at audit time (static id check + HTTP smoke test with `LIVE_CHECKS=0`; 71 checks after the 2026-12-22 re-audit). CI runs it in the `web` job.
 
 ### F-02 - Malformed percent-encoding in a URL returned 500 instead of 400 (FIXED)
 
@@ -187,8 +189,8 @@ These are confirmed properties of the prototype and are intentionally **not** fi
 | Check | Command | Result |
 |---|---|---|
 | JS syntax | `node --check` on `apps/web/server.js`, `apps/web/lib/report.js`, `apps/web/lib/live.js`, `apps/web/public/app.js`, `scripts/check-web.js`, `scripts/check-readme.js`, `tools/*.js` | Passed on 2026-12-21 (all exit 0) |
-| Dashboard offline checks | `node scripts/check-web.js` | 42/42 checks passed |
-| README consistency | `node scripts/check-readme.js` | 227/227 checks passed |
+| Dashboard offline checks | `node scripts/check-web.js` | 42/42 checks passed at audit time (71/71 after the 2026-12-22 re-audit) |
+| README consistency | `node scripts/check-readme.js` | 227/227 checks passed at audit time (228/228 after the 2026-12-22 re-audit) |
 | Rust workspace tests | `cargo test --workspace -- --test-threads=1` | Re-run 2026-12-21: **100 passed, 0 failed, 0 ignored** (replay suite 272 s); examples build exit 0. Same result as `evidence/test_report.json` from the recorded run |
 | WASM build reproduction | `STELLAR_CLI_VERSION=30.1.0 cargo rustc -p <crate> --target wasm32v1-none --release --crate-type cdylib` | Exit 0 for all three crates; SHA-256 matches `artifacts/wasm/` and the manifest (`a68c7a56...`, `c13db70b...`, `b29c495a...`) |
 | Live chain verification (local) | `node tools/verify-evidence.js` | 141/141 passed on 2026-12-21 (see `evidence/verification_report.json`) |

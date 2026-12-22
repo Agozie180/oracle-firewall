@@ -2,6 +2,8 @@
 
 A 3-minute live walkthrough for judges, plus a 30-second "hero" check and a fallback if the network is unavailable. The dashboard is honest by construction: every panel is labelled **Recorded**, **Historical fixture**, **Live read** or **Not claimed**. Do not describe it as production-ready or say the original exploit would have been prevented.
 
+Static captures of this exact local dashboard (four 1440 x 1000 screenshots and a five-frame incident-lab GIF, taken 2026-12-22 UTC) are committed under `docs/assets/` and shown at the top of the README. They are reference captures, not a substitute for running the live panel yourself.
+
 ## Before you start (2 minutes)
 
 ```bash
