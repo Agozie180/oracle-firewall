@@ -408,7 +408,7 @@ What the page shows, top to bottom:
 - **Invariants** - six control cards (quorum and freshness, outlier and spread rejection, circuit breaker, borrow capacity and exposure, withdraw and liquidation math, fail closed and unbypassable) and the 15 state assertions verified in the report.
 - **Real incident** - timeline, the two mainnet transactions with live Horizon read lines, and the attribution caveat.
 - **Evidence** - the verifier summary by group, the live chain read panel, the lifetime panel (60-day TTL extension, archive pin, 20 extended ledger entries) and the evidence-file SHA-256 table. A failed live read is displayed as an error, never replaced with recorded values.
-- **Metrics, integrate and limitations** - tests and case accounting, dataset evaluation (including the 11,536 synthetic unsafe cases), local host benchmarks with caveats, the testnet run, the developer integration steps and the honest limits.
+- **Metrics and integration** - tests and case accounting, dataset evaluation (including the 11,536 synthetic unsafe cases), local host benchmarks with caveats, the testnet run and the developer integration steps.
 
 `node scripts/check-web.js` starts the real server on an ephemeral port with `LIVE_CHECKS=0` and checks static element ids, routes, headers (GET and HEAD), canonical static paths, traversal probes, malformed URLs, method handling, JSON shapes, parity between `/api/report` and the manifest/verifier, and (against a fake `fetch`, no network) single-flight and forced-refresh cooldown in `/api/live`. It currently passes 71 checks.
 
@@ -434,6 +434,10 @@ Operational notes: `set_policy` is immediate (no timelock); `set_paused(true)` b
 **Blend integration (design, not built).** Blend pools call a single immutable SEP-40 oracle fixed at pool creation. A production integration would wrap the firewall logic in a Blend-compatible oracle adapter or route the pool's risk operations through the firewall. This repository does not ship that adapter and did not call or modify any Blend pool. Steps, Rust and JavaScript examples, event topics and the production checklist are in [`docs/INTEGRATION.md`](docs/INTEGRATION.md); the verified reference implementation of every call is `tools/e2e-testnet.js`.
 
 ## 11. Limitations
+
+**Boring on purpose**
+
+### Limitations and things this does not claim
 
 Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones that matter most:
 
@@ -534,7 +538,7 @@ cargo run -p oracle-firewall --example dataset_eval
 cargo run -p oracle-firewall --example local_bench
 ```
 
-Rebuilding the full testnet evidence is a fresh network run that spends testnet fees and creates new contracts: `node tools/e2e-testnet.js` then `node tools/build-manifest.js` (requires the admin key in `testnet-keys/keys.json` and a funded testnet admin account; see `docs/METHODOLOGY.md` section 7). Do not hand-edit `evidence/manifest.json`: it is generated, and the verifier pins the evidence files it lists.
+Rebuilding the full testnet evidence creates new contracts and spends testnet fees. It requires a funded testnet admin account and its key in `testnet-keys/keys.json`. See `docs/METHODOLOGY.md` section 7. Run `node tools/e2e-testnet.js`, then archive the receipts with `node tools/archive-rpc-evidence.js`. Review the simulated fee with `node tools/extend-evidence-ttl.js --dry-run` before running `node tools/extend-evidence-ttl.js`. Finish with `node tools/build-manifest.js` and `node tools/verify-evidence.js`. Do not hand-edit the generated manifest.
 
 CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, dashboard checks and README check; `.github/workflows/verify-evidence.yml` runs live verification on demand or weekly. Earlier GitHub Actions runs are historical checks on earlier commits and do not verify this current worktree. The current local evidence report records `node tools/verify-evidence.js` at 2026-12-22T18:46:39.563Z (141/141). The deployed WASM artifacts match the committed manifest and live testnet according to that report. Run CI against the exact commit before treating it as CI-verified.
 

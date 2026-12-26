@@ -313,7 +313,6 @@
     renderLabPath();
     renderLabBody();
     renderLabGlance();
-    renderLabLimitations();
     renderLabMoney();
   }
 
@@ -595,11 +594,6 @@
       ['Source commit', String(R().source.commit).slice(0, 7)],
     ];
     $('#lab-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('');
-  }
-
-  function renderLabLimitations() {
-    const items = R().lab.run.limitations || [];
-    $('#lab-limitations').innerHTML = items.map((l) => `<li>${esc(l)}</li>`).join('');
   }
 
   function renderLabMoney() {
@@ -1178,32 +1172,6 @@
     ).join('');
   }
 
-  // ================================================================== limits
-  const LIMITS = [
-    ['Not production ready', 'Unaudited, not formally verified, one collateral and one borrow asset per position, no interest accrual, no receipt/bToken accounting, no flash-loan path. Contracts are immutable in this version.'],
-    ['Circuit breaker is a speed limit, not a truth machine', 'It compares the median with the last accepted price and caps one step at \u00b125%. A gradual ramp of +20% per permissionless sync passes (26 tested steps reach the incident-level price and a 150k borrow is accepted). The admin debt cap max_total_debt_e7 and pause are manual backstops, not automatic drift controls. TWAP and cumulative-drift limits are not implemented.'],
-    ['First observation has no baseline', 'The first accepted price for an asset initialises the breaker reference. If the very first USTRY snapshot is already the inflated $106.7372830, a 150,000 USDC borrow is accepted (tested). Quorum, spread and depth are the only checks on that print.'],
-    ['Quorum and depth assumptions', 'Three colluding or compromised publishers, or min_sources = 1, pass the price checks. Liquidity depth is self-reported by each source; the registry does not verify order-book depth.'],
-    ['One hot admin key on testnet', 'The same key is registry admin, firewall admin, pool admin and issuer of the three test SACs. The contracts do not enforce role separation, multisig or timelocks; a compromised admin can change policies, rotate the oracle, pause or redirect the guard.'],
-    ['Our assets, our oracle, replayed incident prices', 'All assets are test SACs issued by our admin, not real XLM/USDC/USTRY. The registry is a simple 3-publisher registry, not Reflector. USTRY inflation numbers come from the public incident trace and are replayed; the baseline pool is our own contract with an operator guard, not Blend V2.'],
-    ['Rejections are recorded differently per entry point', 'borrow_checked returns accepted=false in a successful transaction with a (fw, rejected) event and no pool call. borrow, withdraw and liquidate revert on policy failure at simulation, so those rejections have no on-chain transaction hash.'],
-    ['Mechanism-level reconstruction, not a fork', 'We replay the price path and the attacker\u2019s borrow against our own contracts. We did not fork the victim pool, did not query it, and make no claim that the firewall would have prevented the original exploit in its original form.'],
-    ['Evidence lifetime is engineered, not infinite', 'Storage entries are extended to 60 days of ledgers (the verifier fails below 30 days remaining). RPC history prunes after ~7 days; after that Horizon still confirms transactions, while decoded events and return values come from the hash-pinned raw RPC archive. Re-run extend-evidence-ttl.js before the window closes.'],
-    ['Latency and local benchmarks are not mainnet numbers', 'Testnet latency includes SDK polling granularity. Local benchmarks use the Soroban native test host and an SDK 30.1.0 fee snapshot, not Wasm execution or mainnet fees.'],
-  ];
-
-  function renderLimits() {
-    const items = LIMITS.map(
-      ([title, body]) => `<div class="limit-item"><span class="li-mark" aria-hidden="true">!</span><div><strong>${esc(title)}.</strong> ${esc(body)}</div></div>`,
-    );
-    (R().lab.run.limitations || []).forEach((text) => {
-      items.push(
-        `<div class="limit-item"><span class="li-mark" aria-hidden="true">i</span><div><strong>Testnet run note.</strong> ${esc(text)}</div></div>`,
-      );
-    });
-    $('#limits-grid').innerHTML = items.join('');
-  }
-
   // =============================================================== live read
   function renderLive() {
     const el = $('#live-body');
@@ -1504,7 +1472,6 @@
     safe(renderEvidenceStatic, 'evidence');
     safe(renderMetrics, 'metrics');
     safe(renderIntegrate, 'integrate');
-    safe(renderLimits, 'limits');
   }
 
   async function boot() {

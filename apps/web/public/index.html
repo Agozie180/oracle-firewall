@@ -171,10 +171,6 @@
               <h3>Run at a glance</h3>
               <dl class="kv" id="lab-glance"></dl>
             </div>
-            <div class="side-card side-card-warn">
-              <h3>What this run is not</h3>
-              <ul class="tiny-list" id="lab-limitations"></ul>
-            </div>
           </aside>
         </div>
 
@@ -431,8 +427,7 @@ firewall.sync_price(asset) -&gt; PriceView</code></pre>
               timelock, with per-asset debt caps and a pause as the manual backstop the circuit breaker cannot be.
             </p>
             <p class="fine">
-              This prototype is unaudited, not formally verified, single-collateral and interest-free. See
-              limitations below and <code>SECURITY.md</code>.
+              This prototype is unaudited, not formally verified, single-collateral and interest-free.
             </p>
           </article>
         </div>
@@ -444,49 +439,6 @@ firewall.sync_price(asset) -&gt; PriceView</code></pre>
           </div>
           <div class="code-table" id="error-codes"></div>
         </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h3>Reproduce from zero</h3>
-          </div>
-          <pre class="code code-block"><code># 0. serve this dashboard (zero npm dependencies, Node 20+)
-node apps/web/server.js                       # http://127.0.0.1:4173
-
-# 1. tests (100 functions) + report
-node scripts/run-tests-and-collect.js         # or: cargo test --workspace
-
-# 2. real-market replay, dataset evaluation and local benchmarks
-cargo run -p oracle-firewall --example dataset_eval
-cargo run -p oracle-firewall --example local_bench
-
-# 3. fresh testnet E2E (~11 min, needs funded testnet keys in gitignored testnet-keys/)
-node tools/e2e-testnet.js
-
-# 4. keep outcomes verifiable after RPC pruning and storage expiry
-node tools/archive-rpc-evidence.js
-node tools/extend-evidence-ttl.js
-
-# 5. rebuild manifest, then independently verify against live chain state
-node tools/build-manifest.js
-node tools/verify-evidence.js</code></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================= LIMITATIONS -->
-    <section class="section section-alt" id="limits" aria-labelledby="limits-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Boring on purpose</p>
-            <h2 id="limits-title">Limitations and things this does not claim</h2>
-          </div>
-        </div>
-        <div class="limits-grid" id="limits-grid"></div>
-        <p class="muted small">
-          Full list: <code>docs/LIMITATIONS.md</code> and <code>docs/THREAT_MODEL.md</code>. Owner decisions and the
-          hostile self-audit are recorded in <code>docs/FINAL_AUDIT.md</code>.
-        </p>
       </div>
     </section>
   </main>
@@ -504,7 +456,6 @@ node tools/verify-evidence.js</code></pre>
         <a href="#lab">Incident lab</a>
         <a href="#evidence">Evidence</a>
         <a href="#integrate">Integrate</a>
-        <a href="#limits">Limitations</a>
       </div>
     </div>
   </footer>
