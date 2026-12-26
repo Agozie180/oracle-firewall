@@ -188,8 +188,14 @@ Source: 0xdefence trace; asserted by `crates/oracle-firewall/tests/incident.rs::
 | Baseline pool | Our own `lending-pool` with guard = operator key (no oracle/LTV checks); **not** Blend V2 |
 | Local fixture (`tests/incident.rs`) | 3 sources, 25% breaker, 5% caps, 70% LTV, 80% threshold, 5% bonus, 60 s staleness, $10,000 depth floor, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
 | Testnet replay | 300 s staleness, $1,000,000 reported depth, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
+| Historical mainnet transactions | Verified at ledgers 61,340,384 and 61,340,408 against the Stellar history archive and Horizon |
+| Exact historical victim-pool reconstruction | **Not yet verified.** The replay uses our own contracts and synthetic positions. |
 
-We did not obtain a mainnet snapshot of the victim pool at ledger 61,340,384. A testnet RPC lookup cannot establish mainnet archive availability. The replay uses our own contracts and synthetic positions.
+[SLP-0006](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0006.md) identifies the [transaction at ledger 61,340,408](https://horizon.stellar.org/transactions/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657) as the XLM borrow. The earlier transaction is a separate invocation from the same account. The public [mainnet checkpoint ending at 61,340,415](https://history.stellar.org/prd/core-live/core_live_001/history/03/a7/fa/history-03a7faff.json) covers both ledgers. Its closing state is later than the borrow.
+
+To check the records from the repository root, install the pinned dependencies with `npm ci --prefix tools` and run [`node tools/check-history.js`](tools/check-history.js). This read-only check compares the archived ledger headers and result sets with their recorded hashes, checks transaction status, fees and close times, and compares both transaction results byte for byte with Horizon.
+
+An exact reconstruction would require the deployed contract code and the pool, position and oracle state immediately before the borrow, including any earlier changes in the same ledger. We have not reproduced that state or matched the resulting balance changes. Testnet retention says nothing about mainnet archive availability.
 
 ### 5.3 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 6 tests)
 
