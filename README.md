@@ -9,14 +9,27 @@
 <p align="center">
   <a href="https://stellar.org"><img alt="Stellar Testnet" src="https://img.shields.io/badge/Stellar-Testnet-6366F1?style=for-the-badge&logo=stellar&logoColor=white"></a>
   <img alt="Soroban SDK 30.1.0" src="https://img.shields.io/badge/Soroban_SDK-30.1.0-0EA5E9?style=for-the-badge">
-  <img alt="Tests: 100 passing, 25,410 cases" src="https://img.shields.io/badge/tests-100_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
+  <img alt="Tests: 104 passing, 25,410 cases" src="https://img.shields.io/badge/tests-104_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
   <img alt="Live verification: 141 of 141 checks" src="https://img.shields.io/badge/live_verification-141%2F141-2563EB?style=for-the-badge">
   <img alt="Replay: YieldBlox 2026-02-22" src="https://img.shields.io/badge/replay-YieldBlox_%C2%B7_2026--02--22-DC2626?style=for-the-badge">
   <img alt="Unaudited prototype" src="https://img.shields.io/badge/status-unaudited_prototype-F59E0B?style=for-the-badge">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge">
 </p>
 
-<p align="center"><strong>Built for Stellar Hacks: Full Orbit</strong> (DoraHacks, submission window 2026-12-14 16:00 UTC to 2026-12-29 20:00 UTC). Every commit in this repository was made inside that window.</p>
+<p align="center"><strong>Built for Stellar Hacks: Full Orbit</strong></p>
+
+## Evidence at a glance
+
+| What to verify | Result | Records |
+|---|---|---|
+| Current Rust workspace | 104 tests passed, 0 failed. The four added tests cover duplicate and zero source IDs, a debt-free withdrawal and a price-history comparison. | [Test report](evidence/review/test_report.json) and [raw log](evidence/review/test_run.log) |
+| Local price-history comparison | Both pools rejected 150,000 USDC at the honest price. After the jump, the pool with price history paid 0 USDC (code 12). The other paid 150,000 USDC. | [Balances and decisions](evidence/review/records.json) and [test code](crates/oracle-firewall/tests/incident.rs) |
+| Market replay | The stateful breaker rejected 9 of 721 days. The 25,410 case executions include repeated inputs and synthetic scenarios. | [Dataset evaluation](evidence/review/dataset_eval.json) |
+| Recorded Stellar testnet deployment | 141/141 checks passed on 26 December 2026. The protected borrow returned code 12. An operator authorized the baseline transfer directly. | [Verification report](evidence/review/verification_report.json) and [transaction receipts](evidence/testnet_e2e.json) |
+
+The recorded deployment predates the source-ID and withdrawal fixes. The dashboard screenshots show the earlier 100-test run. The local comparison isolates the effect of price history. The operator transfer alone cannot establish that effect.
+
+Run `node tools/check-review.js` offline to check the records against the logs and hashes. See the [review and reproduction steps](docs/REVIEW.md) for the full test and live verification commands.
 
 ---
 
@@ -176,9 +189,11 @@ Source: 0xdefence trace; asserted by `crates/oracle-firewall/tests/incident.rs::
 | Local fixture (`tests/incident.rs`) | 3 sources, 25% breaker, 5% caps, 70% LTV, 80% threshold, 5% bonus, 60 s staleness, $10,000 depth floor, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
 | Testnet replay | 300 s staleness, $1,000,000 reported depth, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
 
-The victim pool's ledger state is **not recoverable**: the incident ledger 61,340,384 is far outside the testnet RPC retention window (~120,960 ledgers) and no mainnet archive snapshot was obtained. This is a mechanism replay on our contracts, not a state fork.
+We did not obtain a mainnet snapshot of the victim pool at ledger 61,340,384. A testnet RPC lookup cannot establish mainnet archive availability. The replay uses our own contracts and synthetic positions.
 
-### 5.3 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 5 tests)
+### 5.3 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 6 tests)
+
+The five recorded tests below are joined by `matched_price_history_control`. With identical collateral, liquidity and loan terms, both arms reject 150,000 USDC at the honest price. After the jump, the arm with an accepted USTRY price rejects the loan and the arm without history pays it. Both execute the same firewall code.
 
 | Test | What it shows |
 |---|---|
@@ -227,7 +242,8 @@ Firewall final stats: `accepted 7`, `rejected 4`, `price_syncs 3`, `last_reject_
 
 ### 7.1 Tests and generated/replayed cases
 
-- **100 Rust test functions passed, 0 failed, 0 ignored** (`evidence/test_report.json`): guard-core properties 13, guard-core unit 41, adversarial 4, auth 4, flow 8, incident 5, liquidation 6, policy 17, replay 2.
+- **Current workspace** - [104 tests passed](evidence/review/test_report.json), including the four added tests listed above.
+- **Earlier dashboard run** - **100 Rust test functions passed, 0 failed, 0 ignored** (`evidence/test_report.json`): guard-core properties 13, guard-core unit 41, adversarial 4, auth 4, flow 8, incident 5, liquidation 6, policy 17, replay 2.
 - **25,410 generated or replayed cases** (`evidence/test_report.json` `case_accounting`):
 
 | Source | Cases | Notes |
@@ -429,7 +445,7 @@ Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones tha
 6. **The breaker has a real false-positive cost.** On 721 daily real XLM closes the 25% breaker rejected 9 days (1.248%) of genuine large moves. Intraday syncing changes which moves are compared.
 7. **No external audit, no formal verification, no mainnet deployment, no monitoring or incident runbook.** This is a pre-audit testnet prototype.
 8. **Not a drop-in Blend pool.** The guard pattern is demonstrated on our own reference pool; a Blend-compatible adapter is future work.
-9. **Replay, not fork.** The victim pool's state is not recoverable; the trace values are real historical values replayed on synthetic contracts, positions and balances. The baseline pool is our own contract, not Blend V2.
+9. **Replay, not fork.** We did not recover the victim pool's state; the trace values are real historical values replayed on synthetic contracts, positions and balances. The baseline pool is our own contract, not Blend V2.
 10. **Incident attribution and loss figures are third-party.** The two mainnet hashes were located via Horizon from the incident source account in the incident window; the verifier checks transaction facts, not attribution. Loss figures ($10.2M-$10.86M) are quoted, not re-measured.
 11. **Synthetic unsafe scenarios were written by us.** 11,536/11,536 rejections show the controls work on those faults; they are not evidence about unknown attack patterns.
 12. **Registry accepts non-monotonic timestamps.** An older timestamp can overwrite a slot; it is rejected at use if stale. Future timestamps fail the call.
@@ -438,18 +454,18 @@ Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones tha
 15. **Evidence depends on public infrastructure and time.** The verifier needs network access to public RPC/Horizon and at least 30 days of TTL remaining; the archive and TTL extension mitigate RPC pruning but the verifier still trusts those endpoints to answer honestly.
 16. **Latency figures are wall-clock polling measurements**, not validator execution times. Local benchmark figures are native-host estimates, not testnet or mainnet costs.
 17. **Testnet keys are unencrypted** in the gitignored `testnet-keys/keys.json`; they are testnet-only and have no value. Never commit them.
-18. **The dashboard is a local tool.** `/api/live?refresh=1` is an unauthenticated cache bypass; bind to loopback or put a rate-limited reverse proxy in front.
+18. **The dashboard is a local tool.** `/api/live?refresh=1` allows unauthenticated refreshes subject to a cooldown; bind to loopback or put a rate-limited reverse proxy in front.
 
 ## 12. Judging rubric map
 
-Official weights (read 2026-12-21): Working product 30, Innovation 25, Market fit 25, Code quality 20. "Claims the judges can't confirm count as not done." Full mapping in [`docs/HACKATHON_REQUIREMENTS.md`](docs/HACKATHON_REQUIREMENTS.md).
+The 2026-12-21 project notes list these weights, which this review could not independently confirm. Working product 30, Innovation 25, Market fit 25, Code quality 20. Full mapping in [`docs/HACKATHON_REQUIREMENTS.md`](docs/HACKATHON_REQUIREMENTS.md).
 
 | Criterion | Where to confirm it |
 |---|---|
 | **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 contracts live on testnet; `node tools/verify-evidence.js` -> 141/141; 112 submitted testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
 | **Innovation (25)** | In-path economic firewall with combined quorum/freshness/spread/breaker/depth/LTV/exposure/liquidation policy; strict vs attestable borrow with on-chain rejection receipts; hash-pinned live evidence pipeline with 60-day TTL; incident-lab replay separated from synthetic faults |
 | **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends related controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; local benchmarks measured separately from the E2E run, which recorded 28,229.052088 XLM in fees across 102 Soroban transactions |
-| **Code quality (20)** | 100 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check (229 checks), CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
+| **Code quality (20)** | 104 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check, CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
 
 ## 13. Repository map
 

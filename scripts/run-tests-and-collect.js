@@ -23,7 +23,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const EVIDENCE = path.join(ROOT, 'evidence');
+const EVIDENCE = process.env.TEST_REPORT_DIR
+  ? path.resolve(ROOT, process.env.TEST_REPORT_DIR)
+  : path.join(ROOT, 'evidence');
 const LOG_PATH = path.join(EVIDENCE, 'test_run.log');
 const REPORT_PATH = path.join(EVIDENCE, 'test_report.json');
 
@@ -159,7 +161,7 @@ child.on('close', (code) => {
   if (fs.existsSync(datasetEvalPath)) {
     const doc = JSON.parse(fs.readFileSync(datasetEvalPath, 'utf8'));
     datasetEval = {
-      path: 'evidence/dataset_eval.json',
+      path: path.relative(ROOT, datasetEvalPath).replace(/\\/g, '/'),
       generated_by: doc.generated_by || null,
       case_count: doc.dataset_derived_case_count || null,
       real_snapshot_checks: doc.real_snapshot_checks
@@ -197,7 +199,7 @@ child.on('close', (code) => {
     command: `cargo ${args.join(' ')}`,
     note:
       'The script runs the real test binaries and parses their result lines. ' +
-      'No pass/fail values are hardcoded. Raw output is in evidence/test_run.log. ' +
+      'Raw output is in test_run.log alongside this report. ' +
       'The testnet E2E suite is run separately by tools/e2e-testnet.js because it ' +
       'needs funded testnet accounts; its results live in evidence/testnet_e2e.json.',
     started_at_utc: startedAt.toISOString(),

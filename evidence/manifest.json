@@ -4,8 +4,8 @@
   "generated_at_utc": "2026-12-22T17:41:56.167Z",
   "source": {
     "repository_root": "stellar-oracle-firewall",
-    "source_commit": "c5294bc725881ed527d18722b9a41c227268018b",
-    "source_commit_role": "Commit containing the contracts, tests, market data, benchmark/dataset code and WASM artifacts from which every measurement in this manifest was produced. Evidence, manifest, verifier and docs were committed in later commits; `git log --oneline` lists them.",
+    "source_commit": "8011adf940e0b7a46ff4114ae87870861b683a6d",
+    "source_commit_role": "Repository snapshot containing the recorded WASM artifacts and source. Historical measurements have their own timestamps. This reference does not establish which working tree ran each measurement.",
     "wasm_build": {
       "command": "cargo rustc -p <crate> --target wasm32v1-none --release --crate-type cdylib   (packages: oracle-registry, lending-pool, oracle-firewall; env STELLAR_CLI_VERSION=30.1.0)",
       "artifacts_built_at_utc_from_filesystem": "2026-12-22T16:32:56.516Z",

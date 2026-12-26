@@ -416,6 +416,9 @@ async function getTx(hash) {
 async function checkTransactions() {
   const recorded = e2e.transactions;
   const submitted = recorded.filter((t) => t.tx_hash);
+  if (!submitted.length || new Set(submitted.map(t => t.tx_hash)).size !== submitted.length) {
+    throw new Error('Missing transaction set or repeated testnet transaction hash');
+  }
   let rpcOk = 0;
   let rpcPruned = 0;
   let horizonOk = 0;
@@ -476,7 +479,7 @@ async function checkTransactions() {
       const isClassic = t.kind === 'classic_change_trust';
       const feeMatches = isClassic
         ? horizonFee !== null && /^[0-9]+$/.test(horizonFee) && Number(horizonFee) > 0
-        : recordedCharged === null || horizonFee === null || recordedCharged === horizonFee;
+        : recordedCharged !== null && recordedCharged === horizonFee;
       if (ok && feeMatches) horizonOk++;
       else
         mismatches.push({
@@ -515,7 +518,7 @@ async function checkTransactions() {
   check(
     'chain.transactions.fees_recorded',
     'every recorded Soroban transaction has a charged-fee record from the run; classic trustline transactions are fee-checked via Horizon',
-    submitted.every((t) => t.kind === 'classic_change_trust' || (t.charged_fees && (t.charged_fees.charged || t.charged_fees.error))),
+    submitted.every((t) => t.kind === 'classic_change_trust' || (t.charged_fees && t.charged_fees.charged && /^[0-9]+$/.test(t.charged_fees.charged.total))),
     {
       soroban: submitted.filter((t) => t.kind !== 'classic_change_trust').length,
       classic: submitted.filter((t) => t.kind === 'classic_change_trust').length,
@@ -1135,10 +1138,10 @@ async function main() {
       'Historical mainnet incident transactions are verified on Horizon mainnet; the testnet RPC NOT_FOUND observation for them is itself re-checked.',
     ],
   };
-  fs.writeFileSync(path.join(EVIDENCE, 'verification_report.json'), safeJson(report, true) + '\n');
+  fs.writeFileSync(process.env.VERIFICATION_REPORT || path.join(EVIDENCE, 'verification_report.json'), safeJson(report, true) + '\n');
 
   console.log('');
-  console.log(`wrote evidence/verification_report.json`);
+  console.log('wrote', process.env.VERIFICATION_REPORT || 'evidence/verification_report.json');
   if (failures === 0) {
     console.log(`VERIFIED: ${checks.length}/${checks.length} checks passed`);
   } else {

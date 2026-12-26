@@ -1,0 +1,57 @@
+{
+  "local": {
+    "started_at_utc": "2026-12-26T16:48:04.552Z",
+    "passed": 104,
+    "case_executions": 25410,
+    "units": "USDC amounts ending in _e7 use 10,000,000 base units per token",
+    "records": [
+      {
+        "case": "duplicate",
+        "initialized": false,
+        "result": "Err(Ok(InvalidOracleResponse))"
+      },
+      {
+        "case": "zero",
+        "initialized": false,
+        "result": "Err(Ok(InvalidOracleResponse))"
+      },
+      {
+        "accepted": true,
+        "anchored": false,
+        "borrower_after_e7": 1500000000000,
+        "case": "price_history",
+        "code": 0,
+        "debt_after_e7": 1500000000000,
+        "pool_after_e7": 18500000000000,
+        "pool_before_e7": 20000000000000
+      },
+      {
+        "accepted": false,
+        "anchored": true,
+        "borrower_after_e7": 0,
+        "case": "price_history",
+        "code": 12,
+        "debt_after_e7": 0,
+        "pool_after_e7": 20000000000000,
+        "pool_before_e7": 20000000000000
+      },
+      {
+        "case": "debt_free_exit",
+        "collateral_after_e7": 0,
+        "debt_e7": 0,
+        "wallet_after_e7": 100000000000,
+        "wallet_before_e7": 100000000000
+      }
+    ]
+  },
+  "historical_deployment": {
+    "verified_at_utc": "2026-12-26T16:54:50.627Z",
+    "checks": 141
+  },
+  "sha256": {
+    "test_run.log": "cf659450af721ceeb2a19f94d74e480f1f8ae733a81b5dde04846955fda09ae9",
+    "test_report.json": "b81313fdb1dc1a8d18fc02e8b5028c17f28e71c177d65b9de7ffcae7971cdda2",
+    "dataset_eval.json": "6a68990f38ec66727587c1c405514eb2ef407231a92abe1added9bc0543ad445",
+    "verification_report.json": "4e6ca52ea0de77e9a29f0cdab13aa08a7a67913bdef2ba6d518a73d9654cfb49"
+  }
+}

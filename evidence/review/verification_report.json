@@ -1,0 +1,2502 @@
+{
+  "generated_by": "tools/verify-evidence.js",
+  "command": "node tools/verify-evidence.js",
+  "verified_at_utc": "2026-12-26T16:54:50.627Z",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "horizon_testnet_url": "https://horizon-testnet.stellar.org",
+  "horizon_mainnet_url": "https://horizon.stellar.org",
+  "manifest_generated_at_utc": "2026-12-22T17:41:56.167Z",
+  "summary": {
+    "checks_total": 141,
+    "checks_passed": 141,
+    "checks_failed": 0
+  },
+  "all_passed": true,
+  "checks": [
+    {
+      "id": "wasm.local.oracle_registry",
+      "description": "local artifacts/wasm/oracle_registry.wasm hashes to the manifest sha256, matches the recorded upload hash and size",
+      "passed": true,
+      "details": {
+        "local_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "manifest_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "size": 11649,
+        "e2e_returned_hash": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
+      }
+    },
+    {
+      "id": "wasm.local.lending_pool",
+      "description": "local artifacts/wasm/lending_pool.wasm hashes to the manifest sha256, matches the recorded upload hash and size",
+      "passed": true,
+      "details": {
+        "local_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "manifest_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "size": 16409,
+        "e2e_returned_hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+      }
+    },
+    {
+      "id": "wasm.local.oracle_firewall",
+      "description": "local artifacts/wasm/oracle_firewall.wasm hashes to the manifest sha256, matches the recorded upload hash and size",
+      "passed": true,
+      "details": {
+        "local_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e",
+        "manifest_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e",
+        "size": 37993,
+        "e2e_returned_hash": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e"
+      }
+    },
+    {
+      "id": "manifest.contract.registry",
+      "description": "registry address/wasm hash in manifest equals the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "address": "CCR3MEUMKLGY7JQQ3WNKVIBBNV7KPJRPM6G3MLGKIEQCMEWGX35BHYAE",
+          "wasm_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+          "artifact": "oracle_registry",
+          "deploy_tx_hash": "b3fd940dc96beadb5c8e99c775e6c844af78922705450982dfedb3d17edb9a9f"
+        },
+        "e2e": {
+          "contract_id": "CCR3MEUMKLGY7JQQ3WNKVIBBNV7KPJRPM6G3MLGKIEQCMEWGX35BHYAE",
+          "deploy_tx_hash": "b3fd940dc96beadb5c8e99c775e6c844af78922705450982dfedb3d17edb9a9f",
+          "wasm_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
+        }
+      }
+    },
+    {
+      "id": "manifest.contract.firewall",
+      "description": "firewall address/wasm hash in manifest equals the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "address": "CCA2SSJJLHO4GPQUD2KUYW6WGYB7DK6EINZQOT4AA7Y32KPHUNKHTU2X",
+          "wasm_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e",
+          "artifact": "oracle_firewall",
+          "deploy_tx_hash": "1f8cadf46983e8e00078e9c94046644e7787bde2b00e513ff5276f88e3eac5bd"
+        },
+        "e2e": {
+          "contract_id": "CCA2SSJJLHO4GPQUD2KUYW6WGYB7DK6EINZQOT4AA7Y32KPHUNKHTU2X",
+          "deploy_tx_hash": "1f8cadf46983e8e00078e9c94046644e7787bde2b00e513ff5276f88e3eac5bd",
+          "wasm_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e"
+        }
+      }
+    },
+    {
+      "id": "manifest.contract.pool_protected",
+      "description": "pool_protected address/wasm hash in manifest equals the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "address": "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+          "artifact": "lending_pool",
+          "deploy_tx_hash": "f7c24f5d4e72b29d3ace47d857ef4711e032d49e7c6f331882ef670463e48091"
+        },
+        "e2e": {
+          "contract_id": "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+          "deploy_tx_hash": "f7c24f5d4e72b29d3ace47d857ef4711e032d49e7c6f331882ef670463e48091",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+        }
+      }
+    },
+    {
+      "id": "manifest.contract.pool_baseline",
+      "description": "pool_baseline address/wasm hash in manifest equals the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "address": "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+          "artifact": "lending_pool",
+          "deploy_tx_hash": "b25e926763624e79478d37f6f9c720727e223c7bec65515936b02bb3933464c5"
+        },
+        "e2e": {
+          "contract_id": "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
+          "deploy_tx_hash": "b25e926763624e79478d37f6f9c720727e223c7bec65515936b02bb3933464c5",
+          "wasm_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+        }
+      }
+    },
+    {
+      "id": "manifest.asset.xlm",
+      "description": "test asset xlm (XSQH4XLM) SAC/issuer matches the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "asset_code": "XSQH4XLM",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+          "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "deploy_tx_hash": "5a8740b6de4ba9cf063bbc4fcd8f5020c1b9728a80753f7aa18c2d730cf07c6b",
+          "role": "test XLM-collateral asset issued by our admin key (NOT real XLM)"
+        },
+        "e2e": {
+          "asset_code": "XSQH4XLM",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+          "deploy_tx_hash": "5a8740b6de4ba9cf063bbc4fcd8f5020c1b9728a80753f7aa18c2d730cf07c6b"
+        }
+      }
+    },
+    {
+      "id": "manifest.asset.usdc",
+      "description": "test asset usdc (USQH4USDC) SAC/issuer matches the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "asset_code": "USQH4USDC",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+          "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "deploy_tx_hash": "ff1a07fff60392b632b18f9131d3bf3c79ac6a5cfe6d4ab084234f3058834980",
+          "role": "test borrow asset priced at $1.00 (NOT real USDC)"
+        },
+        "e2e": {
+          "asset_code": "USQH4USDC",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+          "deploy_tx_hash": "ff1a07fff60392b632b18f9131d3bf3c79ac6a5cfe6d4ab084234f3058834980"
+        }
+      }
+    },
+    {
+      "id": "manifest.asset.ustry",
+      "description": "test asset ustry (SSQH4USTRY) SAC/issuer matches the e2e deployment record",
+      "passed": true,
+      "details": {
+        "manifest": {
+          "asset_code": "SSQH4USTRY",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac_address": "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+          "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "deploy_tx_hash": "e2743e0e59a5983f54cd219e047daf21eb21287de8e9ebf93aec545ab995772e",
+          "role": "test thin-market collateral asset priced from the public incident trace (NOT real USTRY)"
+        },
+        "e2e": {
+          "asset_code": "SSQH4USTRY",
+          "issuer": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "canonical_asset": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+          "sac": "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+          "deploy_tx_hash": "e2743e0e59a5983f54cd219e047daf21eb21287de8e9ebf93aec545ab995772e"
+        }
+      }
+    },
+    {
+      "id": "evidence.e2e.assertions",
+      "description": "every expected-vs-actual check and assertion in evidence/testnet_e2e.json passed",
+      "passed": true,
+      "details": {
+        "all_assertions_passed": true,
+        "failures": [],
+        "expected_vs_actual": 32,
+        "assertions": 126
+      }
+    },
+    {
+      "id": "evidence.e2e.verification",
+      "description": "all transactions recorded as submitted in testnet_e2e.json were re-checked by the e2e run itself",
+      "passed": true,
+      "details": {
+        "checked": 112
+      }
+    },
+    {
+      "id": "evidence.test_report",
+      "description": "cargo test exited 0 with zero failed test functions in evidence/test_report.json",
+      "passed": true,
+      "details": {
+        "totals": {
+          "passed": 100,
+          "failed": 0,
+          "ignored": 0
+        },
+        "cargo_exit_code": 0
+      }
+    },
+    {
+      "id": "evidence.test_log",
+      "description": "raw test log exists and contains no \"test result: FAILED\" line",
+      "passed": true,
+      "details": {
+        "log_bytes": 21229
+      }
+    },
+    {
+      "id": "evidence.dataset_eval",
+      "description": "dataset evaluation evidence exists and classifies real vs synthetic cases",
+      "passed": true,
+      "details": {
+        "days": 721,
+        "unsafe": 11536
+      }
+    },
+    {
+      "id": "evidence.sha256.e2e",
+      "description": "evidence\\testnet_e2e.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "574ec45cf8aa4d2bfddead9adb3bc484b92a86d1f22a5db0075b636d0d1fe8e7",
+        "expected": "574ec45cf8aa4d2bfddead9adb3bc484b92a86d1f22a5db0075b636d0d1fe8e7"
+      }
+    },
+    {
+      "id": "evidence.sha256.dataset_eval",
+      "description": "evidence\\dataset_eval.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "6a68990f38ec66727587c1c405514eb2ef407231a92abe1added9bc0543ad445",
+        "expected": "6a68990f38ec66727587c1c405514eb2ef407231a92abe1added9bc0543ad445"
+      }
+    },
+    {
+      "id": "evidence.sha256.observations",
+      "description": "data\\observations.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "0e0b188b919c3c5e1623cf1fe4fd035c08617f8eacd32607ec7e95b3052eeb5a",
+        "expected": "0e0b188b919c3c5e1623cf1fe4fd035c08617f8eacd32607ec7e95b3052eeb5a"
+      }
+    },
+    {
+      "id": "evidence.sha256.test_report",
+      "description": "evidence\\test_report.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "6555309529935c8baea119ba352c3882343e81fc3c5f219d64b311b3eadf3daa",
+        "expected": "6555309529935c8baea119ba352c3882343e81fc3c5f219d64b311b3eadf3daa"
+      }
+    },
+    {
+      "id": "evidence.sha256.test_run_log",
+      "description": "evidence\\test_run.log hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "e59a87a66ba91eb166eaefce2911f78d8f1114510517f79b5e2ae0bda3425604",
+        "expected": "e59a87a66ba91eb166eaefce2911f78d8f1114510517f79b5e2ae0bda3425604"
+      }
+    },
+    {
+      "id": "evidence.sha256.local_bench",
+      "description": "evidence\\benchmarks\\local_bench.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "053e6a2375e4745568708a5c81c76d6da0056080dc8a5ff6d4457b3a43b76aab",
+        "expected": "053e6a2375e4745568708a5c81c76d6da0056080dc8a5ff6d4457b3a43b76aab"
+      }
+    },
+    {
+      "id": "evidence.sha256.rpc_archive",
+      "description": "evidence\\rpc_archive.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75",
+        "expected": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75"
+      }
+    },
+    {
+      "id": "evidence.sha256.ttl_extension",
+      "description": "evidence\\ttl_extension.json hashes to the sha256 recorded in the manifest",
+      "passed": true,
+      "details": {
+        "actual": "f8d6dbc81de05c634a058603e4d670504fd694290f34ab13d36b8adfe83074e9",
+        "expected": "f8d6dbc81de05c634a058603e4d670504fd694290f34ab13d36b8adfe83074e9"
+      }
+    },
+    {
+      "id": "evidence.local_bench",
+      "description": "local benchmark evidence exists with baseline/protected comparisons and caveats",
+      "passed": true,
+      "details": {
+        "comparisons": 5,
+        "caveats": 6
+      }
+    },
+    {
+      "id": "rpc.health",
+      "description": "testnet RPC reports healthy",
+      "passed": true,
+      "details": {
+        "status": "healthy",
+        "latestLedger": 6456064,
+        "latestLedgerCloseTime": "1798303980",
+        "oldestLedger": 6335105,
+        "oldestLedgerCloseTime": "1797699180",
+        "ledgerRetentionWindow": 120960
+      }
+    },
+    {
+      "id": "rpc.network",
+      "description": "testnet RPC serves the testnet network passphrase recorded in the manifest",
+      "passed": true,
+      "details": {
+        "observed_passphrase": "Test SDF Network ; September 2015",
+        "expected": "Test SDF Network ; September 2015"
+      }
+    },
+    {
+      "id": "rpc.latest_ledger",
+      "description": "testnet RPC returns a latest ledger",
+      "passed": true,
+      "details": {
+        "sequence": 6456064,
+        "close_time_unix": "1798303980"
+      }
+    },
+    {
+      "id": "chain.contract.registry.wasm_hash",
+      "description": "registry on-chain contract instance points at the manifest wasm sha256",
+      "passed": true,
+      "details": {
+        "observed": {
+          "kind": "wasm",
+          "hash": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
+        },
+        "expected": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
+      }
+    },
+    {
+      "id": "chain.contract.registry.wasm_bytes",
+      "description": "registry on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
+      "passed": true,
+      "details": {
+        "onchain_bytes": 11649,
+        "onchain_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+        "local_bytes": 11649
+      }
+    },
+    {
+      "id": "chain.contract.firewall.wasm_hash",
+      "description": "firewall on-chain contract instance points at the manifest wasm sha256",
+      "passed": true,
+      "details": {
+        "observed": {
+          "kind": "wasm",
+          "hash": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e"
+        },
+        "expected": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e"
+      }
+    },
+    {
+      "id": "chain.contract.firewall.wasm_bytes",
+      "description": "firewall on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
+      "passed": true,
+      "details": {
+        "onchain_bytes": 37993,
+        "onchain_sha256": "b29c495a3d3cf72e8847f693e40f3cc81306a57eab2bff68adedff6fea3e9e1e",
+        "local_bytes": 37993
+      }
+    },
+    {
+      "id": "chain.contract.pool_protected.wasm_hash",
+      "description": "pool_protected on-chain contract instance points at the manifest wasm sha256",
+      "passed": true,
+      "details": {
+        "observed": {
+          "kind": "wasm",
+          "hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+        },
+        "expected": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+      }
+    },
+    {
+      "id": "chain.contract.pool_protected.wasm_bytes",
+      "description": "pool_protected on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
+      "passed": true,
+      "details": {
+        "onchain_bytes": 16409,
+        "onchain_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "local_bytes": 16409
+      }
+    },
+    {
+      "id": "chain.contract.pool_baseline.wasm_hash",
+      "description": "pool_baseline on-chain contract instance points at the manifest wasm sha256",
+      "passed": true,
+      "details": {
+        "observed": {
+          "kind": "wasm",
+          "hash": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+        },
+        "expected": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9"
+      }
+    },
+    {
+      "id": "chain.contract.pool_baseline.wasm_bytes",
+      "description": "pool_baseline on-chain wasm bytes hash to the manifest sha256 and equal the local artifact",
+      "passed": true,
+      "details": {
+        "onchain_bytes": 16409,
+        "onchain_sha256": "4e449760951d9dd8a0da6d270f7b4b5d65510e54032bdc23822059e98b36aff9",
+        "local_bytes": 16409
+      }
+    },
+    {
+      "id": "chain.asset.xlm.kind",
+      "description": "xlm contract CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K is a Stellar Asset Contract (not a custom wasm contract)",
+      "passed": true,
+      "details": {
+        "kind": "stellar_asset"
+      }
+    },
+    {
+      "id": "chain.asset.xlm.metadata",
+      "description": "xlm SAC name/decimals/admin match the manifest test asset",
+      "passed": true,
+      "details": {
+        "name": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "decimals": 7,
+        "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+      }
+    },
+    {
+      "id": "chain.asset.usdc.kind",
+      "description": "usdc contract CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI is a Stellar Asset Contract (not a custom wasm contract)",
+      "passed": true,
+      "details": {
+        "kind": "stellar_asset"
+      }
+    },
+    {
+      "id": "chain.asset.usdc.metadata",
+      "description": "usdc SAC name/decimals/admin match the manifest test asset",
+      "passed": true,
+      "details": {
+        "name": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "decimals": 7,
+        "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+      }
+    },
+    {
+      "id": "chain.asset.ustry.kind",
+      "description": "ustry contract CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ is a Stellar Asset Contract (not a custom wasm contract)",
+      "passed": true,
+      "details": {
+        "kind": "stellar_asset"
+      }
+    },
+    {
+      "id": "chain.asset.ustry.metadata",
+      "description": "ustry SAC name/decimals/admin match the manifest test asset",
+      "passed": true,
+      "details": {
+        "name": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "decimals": 7,
+        "admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_name": "SSQH4USTRY:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH",
+        "expected_admin": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+      }
+    },
+    {
+      "id": "chain.transactions.rpc",
+      "description": "all 112 recorded testnet transactions are confirmed with recorded status+ledger either by live RPC getTransaction or, once aged out of the RPC retention window, by live Horizon testnet (RPC NOT_FOUND + tx ledger below live oldestLedger)",
+      "passed": true,
+      "details": {
+        "submitted": 112,
+        "rpc_ok_live": 112,
+        "rpc_pruned_and_horizon_confirmed": 0,
+        "pruned_count": 0,
+        "pruned_sample": [],
+        "mismatches": []
+      }
+    },
+    {
+      "id": "chain.transactions.horizon",
+      "description": "all 112 recorded testnet transactions are also confirmed by Horizon testnet with the recorded outcome and ledger, and Horizon's fee_charged agrees with the recorded charged fees",
+      "passed": true,
+      "details": {
+        "submitted": 112,
+        "horizon_ok": 112,
+        "fee_mismatches": [],
+        "mismatches": []
+      }
+    },
+    {
+      "id": "chain.transactions.fees_recorded",
+      "description": "every recorded Soroban transaction has a charged-fee record from the run; classic trustline transactions are fee-checked via Horizon",
+      "passed": true,
+      "details": {
+        "soroban": 102,
+        "classic": 10
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.archive_integrity",
+      "description": "user_borrow_60_usdc_at_60pct_capacity archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387266,
+        "recorded_ledger": 6387266,
+        "captured_at_utc": "2026-12-22T17:32:24.332Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.horizon_corroboration",
+      "description": "user_borrow_60_usdc_at_60pct_capacity archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387266,
+        "archive_ledger": 6387266,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.live_rpc",
+      "description": "user_borrow_60_usdc_at_60pct_capacity is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387266,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.status",
+      "description": "user_borrow_60_usdc_at_60pct_capacity (user_borrow_60_usdc_at_60pct_capacity) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387266
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.return_value",
+      "description": "user_borrow_60_usdc_at_60pct_capacity on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"collateral_price_e7\":\"1609348\",\"sources_used\":\"3\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": true,
+          "code": 0,
+          "collateral_price_e7": "1609348",
+          "collateral_value_e7": "1609348000",
+          "debt_value_e7": "600000000",
+          "seize_amount": "0",
+          "sources_used": 3
+        },
+        "expected": {
+          "accepted": "true",
+          "code": "0",
+          "debt_value_e7": "600000000",
+          "collateral_price_e7": "1609348",
+          "sources_used": "3"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.event.firewall.fw.accepted",
+      "description": "user_borrow_60_usdc_at_60pct_capacity emitted (fw,accepted) from firewall",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "600000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "600000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1609348000",
+              "600000000",
+              "1609348"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.user_borrow_60_usdc_at_60pct_capacity.event.pool_protected.pool.borrow",
+      "description": "user_borrow_60_usdc_at_60pct_capacity emitted (pool,borrow) from pool_protected with data[3]==600000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "600000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "600000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1609348000",
+              "600000000",
+              "1609348"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.archive_integrity",
+      "description": "user_withdraw_100_xlm archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387269,
+        "recorded_ledger": 6387269,
+        "captured_at_utc": "2026-12-22T17:32:24.613Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.horizon_corroboration",
+      "description": "user_withdraw_100_xlm archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387269,
+        "archive_ledger": 6387269,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.live_rpc",
+      "description": "user_withdraw_100_xlm is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387269,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.status",
+      "description": "user_withdraw_100_xlm (user_withdraw_100_xlm) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387269
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.return_value",
+      "description": "user_withdraw_100_xlm on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"600000000\",\"sources_used\":\"3\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": true,
+          "code": 0,
+          "collateral_price_e7": "1609348",
+          "collateral_value_e7": "1448413200",
+          "debt_value_e7": "600000000",
+          "seize_amount": "0",
+          "sources_used": 3
+        },
+        "expected": {
+          "accepted": "true",
+          "code": "0",
+          "debt_value_e7": "600000000",
+          "sources_used": "3"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.event.firewall.fw.withdraw",
+      "description": "user_withdraw_100_xlm emitted (fw,withdraw) from firewall with data[2]==1000000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:xlm",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "1000000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "wd_coll"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1000000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "withdraw"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1000000000"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.user_withdraw_100_xlm.event.pool_protected.pool.wd_coll",
+      "description": "user_withdraw_100_xlm emitted (pool,wd_coll) from pool_protected with data[2]==1000000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:xlm",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "1000000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "wd_coll"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1000000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "withdraw"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1000000000"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387275,
+        "recorded_ledger": 6387275,
+        "captured_at_utc": "2026-12-22T17:32:24.907Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387275,
+        "archive_ledger": 6387275,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.live_rpc",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387275,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.status",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected (attacker_borrow_150000_usdc_with_inflated_ustry_protected) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387275
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.return_value",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"15\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": false,
+          "code": 15,
+          "collateral_price_e7": "0",
+          "collateral_value_e7": "0",
+          "debt_value_e7": "0",
+          "seize_amount": "0",
+          "sources_used": 0
+        },
+        "expected": {
+          "accepted": "false",
+          "code": "15"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.event.firewall.fw.rejected",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected emitted (fw,rejected) from firewall with data[3]==15",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "rejected"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              15,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_with_inflated_ustry_protected.no_event.pool_protected",
+      "description": "attacker_borrow_150000_usdc_with_inflated_ustry_protected does not emit any event from pool_protected (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "pool_protected",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387282,
+        "recorded_ledger": 6387282,
+        "captured_at_utc": "2026-12-22T17:32:25.202Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387282,
+        "archive_ledger": 6387282,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.live_rpc",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387282,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.status",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected (attacker_borrow_150000_usdc_after_inflated_ustry_protected) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387282
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.return_value",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"12\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": false,
+          "code": 12,
+          "collateral_price_e7": "0",
+          "collateral_value_e7": "0",
+          "debt_value_e7": "0",
+          "seize_amount": "0",
+          "sources_used": 0
+        },
+        "expected": {
+          "accepted": "false",
+          "code": "12"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.event.firewall.fw.rejected",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected emitted (fw,rejected) from firewall with data[3]==12",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "rejected"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              12,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_150000_usdc_after_inflated_ustry_protected.no_event.pool_protected",
+      "description": "attacker_borrow_150000_usdc_after_inflated_ustry_protected does not emit any event from pool_protected (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "pool_protected",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.archive_integrity",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387291,
+        "recorded_ledger": 6387291,
+        "captured_at_utc": "2026-12-22T17:32:25.497Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.horizon_corroboration",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387291,
+        "archive_ledger": 6387291,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.live_rpc",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387291,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.status",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected (attacker_borrow_50000_usdc_at_honest_ustry_protected) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387291
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.return_value",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"500000000000\",\"collateral_price_e7\":\"10574264\",\"sources_used\":\"3\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": true,
+          "code": 0,
+          "collateral_price_e7": "10574264",
+          "collateral_value_e7": "1057426400000",
+          "debt_value_e7": "500000000000",
+          "seize_amount": "0",
+          "sources_used": 3
+        },
+        "expected": {
+          "accepted": "true",
+          "code": "0",
+          "debt_value_e7": "500000000000",
+          "collateral_price_e7": "10574264",
+          "sources_used": "3"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.event.firewall.fw.accepted",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected emitted (fw,accepted) from firewall",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "500000000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "500000000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1057426400000",
+              "500000000000",
+              "10574264"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.attacker_borrow_50000_usdc_at_honest_ustry_protected.event.pool_protected.pool.borrow",
+      "description": "attacker_borrow_50000_usdc_at_honest_ustry_protected emitted (pool,borrow) from pool_protected with data[3]==500000000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "500000000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "500000000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1057426400000",
+              "500000000000",
+              "10574264"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.archive_integrity",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387294,
+        "recorded_ledger": 6387294,
+        "captured_at_utc": "2026-12-22T17:32:25.779Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.horizon_corroboration",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387294,
+        "archive_ledger": 6387294,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.live_rpc",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387294,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.status",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline (operator_borrow_150000_usdc_against_100000_ustry_baseline) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387294
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.event.pool_baseline.pool.borrow",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline emitted (pool,borrow) from pool_baseline with data[3]==1500000000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CC76QT35TGZRJK3R6EM6DLWFSZICWQ2OUYNLVINOLT32CURAMHG5HENT",
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "1500000000000"
+          },
+          {
+            "emitter": "pool_baseline",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1500000000000"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.no_event.firewall",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline does not emit any event from firewall (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "firewall",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.operator_borrow_150000_usdc_against_100000_ustry_baseline.no_event.pool_protected",
+      "description": "operator_borrow_150000_usdc_against_100000_ustry_baseline does not emit any event from pool_protected (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "pool_protected",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.archive_integrity",
+      "description": "liquidator_liquidate_20_usdc archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387306,
+        "recorded_ledger": 6387306,
+        "captured_at_utc": "2026-12-22T17:32:26.054Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.horizon_corroboration",
+      "description": "liquidator_liquidate_20_usdc archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387306,
+        "archive_ledger": 6387306,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.live_rpc",
+      "description": "liquidator_liquidate_20_usdc is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387306,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.status",
+      "description": "liquidator_liquidate_20_usdc (liquidator_liquidate_20_usdc) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387306
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.return_value",
+      "description": "liquidator_liquidate_20_usdc on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"collateral_price_e7\":\"1223104\",\"seize_amount\":\"1716943122\",\"sources_used\":\"3\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": true,
+          "code": 0,
+          "collateral_price_e7": "1223104",
+          "collateral_value_e7": "1223104000",
+          "debt_value_e7": "1126543600",
+          "seize_amount": "1716943122",
+          "sources_used": 3
+        },
+        "expected": {
+          "accepted": "true",
+          "code": "0",
+          "collateral_price_e7": "1223104",
+          "seize_amount": "1716943122",
+          "sources_used": "3"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.event.firewall.fw.liq_ok",
+      "description": "liquidator_liquidate_20_usdc emitted (fw,liq_ok) from firewall with data[2]==200000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "200000000"
+          },
+          {
+            "emitter": "asset:xlm",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "1716943122"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "liquidate"
+            ],
+            "data": [
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "200000000",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1716943122"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "liq_ok"
+            ],
+            "data": [
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "200000000",
+              "1716943122"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.liquidator_liquidate_20_usdc.event.pool_protected.pool.liquidate",
+      "description": "liquidator_liquidate_20_usdc emitted (pool,liquidate) from pool_protected with data[3]==200000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "200000000"
+          },
+          {
+            "emitter": "asset:xlm",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "XSQH4XLM:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "1716943122"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "liquidate"
+            ],
+            "data": [
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "200000000",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "1716943122"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "liq_ok"
+            ],
+            "data": [
+              "GC2QMBFDMVNTKU55GXMGU5ETU3DQZULRVUJVTLPEKIAVFVY6T6KUGO4Q",
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "200000000",
+              "1716943122"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.archive_integrity",
+      "description": "protected_borrow_during_oracle_maintenance archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387310,
+        "recorded_ledger": 6387310,
+        "captured_at_utc": "2026-12-22T17:32:26.346Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.horizon_corroboration",
+      "description": "protected_borrow_during_oracle_maintenance archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387310,
+        "archive_ledger": 6387310,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.live_rpc",
+      "description": "protected_borrow_during_oracle_maintenance is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": false,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387310,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.status",
+      "description": "protected_borrow_during_oracle_maintenance (protected_borrow_during_oracle_maintenance) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387310
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.return_value",
+      "description": "protected_borrow_during_oracle_maintenance on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"103\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": false,
+          "code": 103,
+          "collateral_price_e7": "0",
+          "collateral_value_e7": "0",
+          "debt_value_e7": "0",
+          "seize_amount": "0",
+          "sources_used": 0
+        },
+        "expected": {
+          "accepted": "false",
+          "code": "103"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.event.firewall.fw.rejected",
+      "description": "protected_borrow_during_oracle_maintenance emitted (fw,rejected) from firewall with data[3]==103",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "rejected"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              103,
+              3
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_during_oracle_maintenance.no_event.pool_protected",
+      "description": "protected_borrow_during_oracle_maintenance does not emit any event from pool_protected (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "pool_protected",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.archive_integrity",
+      "description": "protected_borrow_after_oracle_recovery archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387321,
+        "recorded_ledger": 6387321,
+        "captured_at_utc": "2026-12-22T17:32:26.626Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.horizon_corroboration",
+      "description": "protected_borrow_after_oracle_recovery archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387321,
+        "archive_ledger": 6387321,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.live_rpc",
+      "description": "protected_borrow_after_oracle_recovery is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387321,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.status",
+      "description": "protected_borrow_after_oracle_recovery (protected_borrow_after_oracle_recovery) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387321
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.return_value",
+      "description": "protected_borrow_after_oracle_recovery on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"true\",\"code\":\"0\",\"debt_value_e7\":\"10000000\",\"sources_used\":\"3\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": true,
+          "code": 0,
+          "collateral_price_e7": "10574264",
+          "collateral_value_e7": "1057426400000",
+          "debt_value_e7": "10000000",
+          "seize_amount": "0",
+          "sources_used": 3
+        },
+        "expected": {
+          "accepted": "true",
+          "code": "0",
+          "debt_value_e7": "10000000",
+          "sources_used": "3"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.event.firewall.fw.accepted",
+      "description": "protected_borrow_after_oracle_recovery emitted (fw,accepted) from firewall",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "10000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "10000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1057426400000",
+              "10000000",
+              "10574264"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_after_oracle_recovery.event.pool_protected.pool.borrow",
+      "description": "protected_borrow_after_oracle_recovery emitted (pool,borrow) from pool_protected with data[3]==10000000",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "asset:usdc",
+            "topics": [
+              "transfer",
+              "CDDYAXGWNKJQ7X7YAOHOQSG7AJ76OD6F7BG3227SV5NKFHGASNHZYO4J",
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "USQH4USDC:GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+            ],
+            "data": "10000000"
+          },
+          {
+            "emitter": "pool_protected",
+            "topics": [
+              "pool",
+              "borrow"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "10000000"
+            ]
+          },
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "accepted"
+            ],
+            "data": [
+              "GACDTK6ODGZCZF6YXAIKKTHJXXBJF355HSBYPXGSEBGICUMVZT56XWRS",
+              "CCVRXHDOLCX7QAX5BLBL33BKGD4RGWBLHILUGN5BBRVZI3XVU5XYWIOZ",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              "1057426400000",
+              "10000000",
+              "10574264"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.archive_integrity",
+      "description": "protected_borrow_with_301s_stale_xlm archived raw RPC response is self-consistent: envelope hashes to the tx hash, resultXdr/resultMetaXdr round-trip, status/ledger match the e2e record",
+      "passed": true,
+      "details": {
+        "hash_ok": true,
+        "result_roundtrip": true,
+        "meta_roundtrip": true,
+        "archive_ledger": 6387326,
+        "recorded_ledger": 6387326,
+        "captured_at_utc": "2026-12-22T17:32:26.927Z",
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.horizon_corroboration",
+      "description": "protected_borrow_with_301s_stale_xlm archive envelopeXdr/resultXdr/ledger/success are byte-identical to what live Horizon testnet serves for the same tx hash",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "horizon_ledger": 6387326,
+        "archive_ledger": 6387326,
+        "envelope_equal": true,
+        "result_equal": true,
+        "successful": true,
+        "error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.live_rpc",
+      "description": "protected_borrow_with_301s_stale_xlm is still retained by the RPC and its raw live getTransaction response matches the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value",
+      "passed": true,
+      "details": {
+        "source": "live_rpc_matches_archive",
+        "envelope_equal": true,
+        "result_equal": true,
+        "events_equal": true,
+        "return_value_equal": true,
+        "status_equal": true,
+        "ledger_equal": true,
+        "result_meta_bytes_equal_informational": true,
+        "live_status": "SUCCESS",
+        "live_ledger": 6387326,
+        "return_value_error": null
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.status",
+      "description": "protected_borrow_with_301s_stale_xlm (protected_borrow_with_301s_stale_xlm) landed SUCCESS",
+      "passed": true,
+      "details": {
+        "status": "SUCCESS",
+        "ledger": 6387326
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.return_value",
+      "description": "protected_borrow_with_301s_stale_xlm on-chain return value (decoded from resultMetaXdr, anchored to live Horizon envelope/result) matches {\"accepted\":\"false\",\"code\":\"8\"}",
+      "passed": true,
+      "details": {
+        "observed": {
+          "accepted": false,
+          "code": 8,
+          "collateral_price_e7": "0",
+          "collateral_value_e7": "0",
+          "debt_value_e7": "0",
+          "seize_amount": "0",
+          "sources_used": 0
+        },
+        "expected": {
+          "accepted": "false",
+          "code": "8"
+        },
+        "source": "evidence/rpc_archive.json"
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.event.firewall.fw.rejected",
+      "description": "protected_borrow_with_301s_stale_xlm emitted (fw,rejected) from firewall with data[3]==8",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "observed_events": [
+          {
+            "emitter": "firewall",
+            "topics": [
+              "fw",
+              "rejected"
+            ],
+            "data": [
+              "GCJXCMXKEYXFFHN5VZMMBGDPVVCG6LBXMG5K37NYRZDZ64IKD5ZGGXNZ",
+              "CCCBIXTCRXTLHXKUCBPC7PX6VDRR3KAZDDU6ZWDGWTGEJUY2YKVION6K",
+              "CBN44AW2ZOIPQ4B4BURJGBTYSQKOFEAZ7EKGX3KSVBMQUD2JJZTUXHOI",
+              8,
+              4
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome.protected_borrow_with_301s_stale_xlm.no_event.pool_protected",
+      "description": "protected_borrow_with_301s_stale_xlm does not emit any event from pool_protected (it never passed through the firewall)",
+      "passed": true,
+      "details": {
+        "source": "evidence/rpc_archive.json",
+        "error": null,
+        "emitter": "pool_protected",
+        "observed_events": []
+      }
+    },
+    {
+      "id": "state.balances.final",
+      "description": "all 16 final test-asset balances re-read from the SACs equal the balances recorded in evidence/testnet_e2e.json",
+      "passed": true,
+      "details": {
+        "checked": 16,
+        "matched": 16,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "state.firewall_stats",
+      "description": "firewall stats (accepted / rejected / last_reject_code / price_syncs) re-read on-chain equal the recorded stats and are non-trivial",
+      "passed": true,
+      "details": {
+        "live": {
+          "accepted": 7,
+          "last_reject_code": 8,
+          "price_syncs": 3,
+          "rejected": 4
+        },
+        "recorded": {
+          "accepted": 7,
+          "last_reject_code": 8,
+          "price_syncs": 3,
+          "rejected": 4
+        }
+      }
+    },
+    {
+      "id": "state.pool_protected.usdc_liquidity",
+      "description": "pool_protected USDC liquidity re-read on-chain equals the recorded value",
+      "passed": true,
+      "details": {
+        "live": "2999073456400",
+        "recorded": "2999073456400"
+      }
+    },
+    {
+      "id": "state.pool_baseline.usdc_liquidity",
+      "description": "pool_baseline USDC liquidity re-read on-chain equals the recorded value",
+      "passed": true,
+      "details": {
+        "live": "500000000000",
+        "recorded": "500000000000"
+      }
+    },
+    {
+      "id": "state.assert.attacker_usdc_final",
+      "description": "Attacker final USDC = 200,000 minted + 150,000 from the unprotected baseline pool only (+150,000). Protected pool contributed 0.",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "attacker",
+        "live": "3500000000000",
+        "expected": "3500000000000"
+      }
+    },
+    {
+      "id": "state.assert.attacker_ustry_final",
+      "description": "Attacker deposited all 200,000 USTRY as collateral (100,000 protected + 100,000 baseline).",
+      "passed": true,
+      "details": {
+        "asset": "ustry",
+        "holder": "attacker",
+        "live": "0",
+        "expected": "0"
+      }
+    },
+    {
+      "id": "state.assert.attacker_xlm_final",
+      "description": "Attacker XLM untouched.",
+      "passed": true,
+      "details": {
+        "asset": "xlm",
+        "holder": "attacker",
+        "live": "100000000000",
+        "expected": "100000000000"
+      }
+    },
+    {
+      "id": "state.assert.pool_protected_usdc_final",
+      "description": "Protected pool USDC = 300,000 seeded - 112.65436 USDC outstanding user borrow from the liquidation scenario + 20 USDC repaid by the liquidator; the 150,000 attack borrow left 0.",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "pool_protected",
+        "live": "2999073456400",
+        "expected": "2999073456400"
+      }
+    },
+    {
+      "id": "state.assert.pool_protected_ustry_final",
+      "description": "Protected pool holds the attacker 100,000 USTRY collateral.",
+      "passed": true,
+      "details": {
+        "asset": "ustry",
+        "holder": "pool_protected",
+        "live": "1000000000000",
+        "expected": "1000000000000"
+      }
+    },
+    {
+      "id": "state.assert.pool_protected_xlm_final",
+      "description": "Protected pool XLM = 200,000 seeded + 1,000 collateral - seized collateral.",
+      "passed": true,
+      "details": {
+        "asset": "xlm",
+        "holder": "pool_protected",
+        "live": "2008283056878",
+        "expected": "2008283056878"
+      }
+    },
+    {
+      "id": "state.assert.pool_baseline_usdc_final",
+      "description": "Unprotected baseline pool USDC = 200,000 seeded - 150,000 drained.",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "pool_baseline",
+        "live": "500000000000",
+        "expected": "500000000000"
+      }
+    },
+    {
+      "id": "state.assert.pool_baseline_ustry_final",
+      "description": "Baseline pool holds the attacker 100,000 USTRY collateral.",
+      "passed": true,
+      "details": {
+        "asset": "ustry",
+        "holder": "pool_baseline",
+        "live": "1000000000000",
+        "expected": "1000000000000"
+      }
+    },
+    {
+      "id": "state.assert.liquidator_usdc_final",
+      "description": "Liquidator USDC = 200,000 - 20 repaid.",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "liquidator",
+        "live": "1999800000000",
+        "expected": "1999800000000"
+      }
+    },
+    {
+      "id": "state.assert.liquidator_xlm_final",
+      "description": "Liquidator XLM = 10,000 + seized collateral.",
+      "passed": true,
+      "details": {
+        "asset": "xlm",
+        "holder": "liquidator",
+        "live": "101716943122",
+        "expected": "101716943122"
+      }
+    },
+    {
+      "id": "state.assert.user_usdc_final",
+      "description": "User USDC = 10,000 minted + the 112.65436 USDC borrow from the liquidation scenario (legit 60 USDC borrow was repaid in full; 20 USDC of the later debt was liquidated).",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "user",
+        "live": "101126543600",
+        "expected": "101126543600"
+      }
+    },
+    {
+      "id": "state.assert.user_xlm_final",
+      "description": "User XLM = 10,000 - 1,000 deposited for the liquidated position.",
+      "passed": true,
+      "details": {
+        "asset": "xlm",
+        "holder": "user",
+        "live": "90000000000",
+        "expected": "90000000000"
+      }
+    },
+    {
+      "id": "state.assert.lp_usdc_final",
+      "description": "LP USDC = 1,000,000 minted - 300,000 protected liquidity - 200,000 baseline liquidity.",
+      "passed": true,
+      "details": {
+        "asset": "usdc",
+        "holder": "lp",
+        "live": "5000000000000",
+        "expected": "5000000000000"
+      }
+    },
+    {
+      "id": "state.assert.lp_xlm_final",
+      "description": "LP XLM = 1,000,000 minted - 200,000 protected - 200,000 baseline liquidity.",
+      "passed": true,
+      "details": {
+        "asset": "xlm",
+        "holder": "lp",
+        "live": "6000000000000",
+        "expected": "6000000000000"
+      }
+    },
+    {
+      "id": "state.assert.lp_ustry_final",
+      "description": "LP USTRY untouched.",
+      "passed": true,
+      "details": {
+        "asset": "ustry",
+        "holder": "lp",
+        "live": "1000000000000",
+        "expected": "1000000000000"
+      }
+    },
+    {
+      "id": "lifetime.record",
+      "description": "ttl_extension.json matches the manifest (tx hash, ledger, admin key, entries) and records a minimum TTL after extension of at least 30 days of ledgers",
+      "passed": true,
+      "details": {
+        "tx_hash": "b13a5765ac615ea07eebdbb4c8b7c9937832a35758504ed093c30db34b0e7172",
+        "ledger": 6387528,
+        "entries": 20,
+        "min_ttl_after_ledgers": 1036800,
+        "required_ledgers": 518400
+      }
+    },
+    {
+      "id": "lifetime.ttl_extension.horizon",
+      "description": "TTL extension tx b13a5765ac61… is SUCCESS on Horizon testnet at the recorded ledger, paid by the recorded admin account, with the recorded fee",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "observed": {
+          "successful": true,
+          "ledger": 6387528,
+          "fee_charged": "25012362111",
+          "max_fee": "28782779581",
+          "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+        },
+        "expected": {
+          "ledger": 6387528,
+          "fee_charged_stroops": "25012362111",
+          "max_fee_stroops": "28782779581",
+          "source_account": "GCHYI34R7O2RF3AXKE5H7OFBR63OQOGELY2I5L22KRY6TBIET75XATUH"
+        },
+        "error": null
+      }
+    },
+    {
+      "id": "lifetime.ttl_extension.rpc",
+      "description": "TTL extension tx is confirmed SUCCESS by the RPC while retained, or cleanly reported NOT_FOUND after its ledger falls below the live oldestLedger (the Horizon check above remains live)",
+      "passed": true,
+      "details": {
+        "source": "live_rpc",
+        "ok": true,
+        "status": "SUCCESS",
+        "ledger": 6387528
+      }
+    },
+    {
+      "id": "lifetime.storage_ttl",
+      "description": "all 20 ledger entries extended by b13a5765ac61… still exist on-chain with TTL at least the recorded extended value and at least 30 days of ledgers remaining",
+      "passed": true,
+      "details": {
+        "checked": 20,
+        "present": 20,
+        "live_until_at_least_recorded_after": 20,
+        "at_least_30_days_remaining": 20,
+        "min_remaining_ledgers": 968243,
+        "min_remaining_days_at_5s": 56.03,
+        "latest_ledger": 6456084,
+        "ledger_seconds_assumption": 5,
+        "entries": [
+          {
+            "label": "contract_instance:registry",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968244,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_instance:firewall",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_instance:pool_protected",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_instance:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_code:registry",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_code:firewall",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "contract_code:pool_protected",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "pool_liquidity:pool_protected:xlm",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "pool_liquidity:pool_protected:usdc",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "pool_liquidity:pool_baseline:xlm",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "pool_liquidity:pool_baseline:usdc",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_instance:xlm",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_instance:usdc",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_instance:ustry",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:xlm:pool_protected",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:usdc:pool_protected",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:ustry:pool_protected",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:xlm:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:usdc:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          },
+          {
+            "label": "sac_balance:ustry:pool_baseline",
+            "found": true,
+            "live_until_ledger": 7424328,
+            "recorded_live_until_after": 7424328,
+            "remaining_ledgers": 968243,
+            "remaining_days_at_5s": 56.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "historical.incident_window_invoke_host_function_1.horizon",
+      "description": "historical incident_window_invoke_host_function_1 tx ae721cacee38… exists on Horizon mainnet with the recorded status/ledger/fee/source",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "observed": {
+          "successful": true,
+          "ledger": 61340384,
+          "fee_charged": "40734",
+          "max_fee": "52366",
+          "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+          "created_at": "2026-02-22T00:22:09Z"
+        },
+        "expected": {
+          "successful": true,
+          "ledger": 61340384,
+          "fee_charged": 40734,
+          "max_fee": 52366,
+          "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+          "created_at_utc": "2026-02-22T00:22:09Z"
+        }
+      }
+    },
+    {
+      "id": "historical.incident_window_invoke_host_function_1.testnet_rpc_retention",
+      "description": "testnet RPC still reports NOT_FOUND for historical mainnet tx ae721cacee38… (retention window)",
+      "passed": true,
+      "details": {
+        "rpc_status": "NOT_FOUND",
+        "rpc_url": "https://soroban-testnet.stellar.org",
+        "latest_ledger": 6329309
+      }
+    },
+    {
+      "id": "historical.incident_window_invoke_host_function_2.horizon",
+      "description": "historical incident_window_invoke_host_function_2 tx 3e81a3f7b6e1… exists on Horizon mainnet with the recorded status/ledger/fee/source",
+      "passed": true,
+      "details": {
+        "http_status": 200,
+        "observed": {
+          "successful": true,
+          "ledger": 61340408,
+          "fee_charged": "532048",
+          "max_fee": "616598",
+          "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+          "created_at": "2026-02-22T00:24:27Z"
+        },
+        "expected": {
+          "successful": true,
+          "ledger": 61340408,
+          "fee_charged": 532048,
+          "max_fee": 616598,
+          "source_account": "GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC",
+          "created_at_utc": "2026-02-22T00:24:27Z"
+        }
+      }
+    },
+    {
+      "id": "historical.incident_window_invoke_host_function_2.testnet_rpc_retention",
+      "description": "testnet RPC still reports NOT_FOUND for historical mainnet tx 3e81a3f7b6e1… (retention window)",
+      "passed": true,
+      "details": {
+        "rpc_status": "NOT_FOUND",
+        "rpc_url": "https://soroban-testnet.stellar.org",
+        "latest_ledger": 6329309
+      }
+    }
+  ],
+  "evidence_lifetime": {
+    "rpc_archive_sha256": "aa7c5816670204dd50f86027674d04b365a68e17064382b39915302ca7ab7f75",
+    "rpc_archive_entries": 10,
+    "ttl_extension_tx_hash": "b13a5765ac615ea07eebdbb4c8b7c9937832a35758504ed093c30db34b0e7172",
+    "ttl_extension_min_ttl_after_ledgers": 1036800,
+    "at_least_30_days_remaining_required_ledgers": 518400
+  },
+  "notes": [
+    "Every check compares a value observed live from RPC/Horizon at verification time with the expectation recorded in evidence/manifest.json (which is generated from the evidence artifacts by tools/build-manifest.js), except the decoded resultMetaXdr of key transactions, which is read from evidence/rpc_archive.json; that archive is hash-pinned in the manifest, its envelope/result XDR are checked byte-for-byte against live Horizon testnet on every run, and while the RPC still retains a tx its live response is checked against the archive on envelopeXdr, resultXdr, status, ledger, contractEventsXdr and decoded return value. Repeated testnet RPC calls were observed to return the same operation LedgerEntryChanges in varying order inside resultMetaXdr, so raw resultMetaXdr bytes are not required to match across calls; the archived value is checked to round-trip canonically.",
+    "The testnet RPC prunes transaction history after a rolling window (~120,960 ledgers). Transactions still retained are checked on RPC and Horizon; once aged out, getTransaction must return NOT_FOUND with the tx ledger below the live oldestLedger and Horizon testnet must confirm the outcome. After pruning, contract events and return values (resultMetaXdr) can only be checked against the archived raw RPC response, whose sha256 is recorded in the manifest; Horizon testnet still independently anchors the signed envelope, transaction result, status, ledger and fee.",
+    "Live storage (contract instances/code, pool liquidity, SAC instances and SAC balances) is kept alive by evidence/ttl_extension.json (an ExtendFootprintTTLOp transaction); the verifier recomputes remaining TTL from live ledger entries and requires at least 30 days of ledgers remaining. Re-run node tools/extend-evidence-ttl.js before that drops below 30 days.",
+    "Historical mainnet incident transactions are verified on Horizon mainnet; the testnet RPC NOT_FOUND observation for them is itself re-checked."
+  ]
+}

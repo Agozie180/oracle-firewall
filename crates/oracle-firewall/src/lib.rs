@@ -416,12 +416,19 @@ impl OracleFirewall {
         if amount <= 0 {
             return Err(Error::ZeroAmount);
         }
-        let coll_policy = Self::load_policy(&env, &collateral_asset)?;
-        if !coll_policy.collateral_enabled {
-            return Err(Error::CollateralDisabled);
-        }
         let client = LendingPoolClient::new(&env, &pool);
         let pos = client.position(&user);
+        // Direct deposits can include unlisted assets. With no debt the
+        // authenticated owner needs no valuation or listing to exit.
+        let debt_policy = if pos.debt > 0 {
+            let policy = Self::load_policy(&env, &collateral_asset)?;
+            if !policy.collateral_enabled {
+                return Err(Error::CollateralDisabled);
+            }
+            Some(policy)
+        } else {
+            None
+        };
         match &pos.collateral_asset {
             Some(a) if *a == collateral_asset => {}
             _ => return Err(Error::PositionAssetMismatch),
@@ -441,7 +448,7 @@ impl OracleFirewall {
             seize_amount: 0,
         };
 
-        if pos.debt > 0 {
+        if let Some(coll_policy) = debt_policy {
             let borrow_asset = pos
                 .borrow_asset
                 .clone()
@@ -879,6 +886,10 @@ impl OracleFirewall {
         }; guard::MAX_OBSERVATIONS];
         let mut n: usize = 0;
         for o in observations.iter() {
+            // An adapter may not enforce the registry's unique source keys.
+            if o.source == 0 || buf[..n].iter().any(|obs| obs.source_id == o.source) {
+                return Err(Error::InvalidOracleResponse);
+            }
             buf[n] = RawObservation {
                 source_id: o.source,
                 price: o.price,

@@ -1,0 +1,340 @@
+{
+  "classification": {
+    "not_in_dataset": "USTRY / thin-market incident prices; covered separately by the incident trace fixture and contract tests",
+    "real": "daily close prices and XLM volume from Coinbase, Kraken and Binance (XLMUSDT treated as ~USD)",
+    "synthetic": "all unsafe manipulations/attacks and the policy-boundary checks layered on top of real prices"
+  },
+  "dataset": {
+    "days_total_in_file": 1084,
+    "days_with_all_three_venues": 721,
+    "fetched_at": "2026-12-19T09:55:34.501Z",
+    "first_date": "2024-12-29",
+    "last_date": "2026-12-19",
+    "path": "data/observations.json",
+    "real_price_observations": 2163,
+    "venues": [
+      "coinbase",
+      "kraken",
+      "binance"
+    ]
+  },
+  "dataset_derived_case_count": {
+    "legit_expected_accept_operations": 2163,
+    "policy_boundary_operations": 721,
+    "real_snapshot_checks": 1442,
+    "total": 15862,
+    "unsafe_operations": 11536
+  },
+  "generated_by": "cargo run -p oracle-firewall --example dataset_eval",
+  "legit_operations_on_real_prices": {
+    "boundary_cases_expected_rejected_by_policy": 721,
+    "boundary_cases_matched": 721,
+    "expected_accept_cases": 2163,
+    "expected_accept_rejected": 0,
+    "false_positive_rate": 0.0,
+    "note": "Three expected-accepted operations per priced day: borrow at 60% LTV, borrow at the exact 70% capacity boundary, withdrawal to the exact 80% liquidation-threshold boundary. A fourth case per day (one e7 unit past the withdrawal boundary) must be rejected with code 15 by the policy itself; it is not counted as a false positive.",
+    "outcomes": {
+      "accepted": 2163,
+      "borrow_at_60pct_ltv_accepted": 721,
+      "borrow_at_exact_ltv_capacity_accepted": 721,
+      "code_15": 721,
+      "withdraw_one_unit_past_threshold_rejected": 721,
+      "withdraw_to_exact_threshold_accepted": 721
+    }
+  },
+  "policy": {
+    "cadence": "daily closes (evaluation policy uses max_staleness_secs = 86400; a 60 s policy is not applicable to daily candles)",
+    "liquidation_threshold_bps": 8000,
+    "max_deviation_bps": 500,
+    "max_ltv_bps": 7000,
+    "max_price_change_bps": 2500,
+    "max_spread_bps": 500,
+    "min_liquidity_depth_e7": "100000000000",
+    "min_sources": 3
+  },
+  "real_price_statistics": {
+    "cross_venue_spread_bps": {
+      "max": 135,
+      "p50": 7,
+      "p95": 20,
+      "p99": 28
+    },
+    "daily_move_bps": {
+      "max": 2793,
+      "p50": 214,
+      "p95": 888,
+      "p99": 1411,
+      "samples": 720
+    }
+  },
+  "real_snapshot_checks": {
+    "fresh_state": {
+      "accepted": 721,
+      "cases": 721,
+      "outcomes": {
+        "accepted": 721
+      }
+    },
+    "stateful_daily_chain": {
+      "accepted": 712,
+      "cases": 721,
+      "false_positive_rate": 0.012482662968099861,
+      "interpretation": "With one snapshot per daily close, the 25% single-step circuit breaker rejects genuine large daily moves. This is the measured false-positive cost of the breaker at daily cadence; intraday syncing changes which moves are compared.",
+      "outcomes": {
+        "accepted": 712,
+        "code_12": 9
+      },
+      "rejected": 9,
+      "rejected_days": [
+        {
+          "date": "2025-01-01",
+          "day_index": 3,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 2793,
+          "today_median_price_e7": 4247590
+        },
+        {
+          "date": "2025-01-02",
+          "day_index": 4,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 3002,
+          "today_median_price_e7": 4317060
+        },
+        {
+          "date": "2025-01-03",
+          "day_index": 5,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 3493,
+          "today_median_price_e7": 4480200
+        },
+        {
+          "date": "2025-01-04",
+          "day_index": 6,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 3565,
+          "today_median_price_e7": 4504000
+        },
+        {
+          "date": "2025-01-05",
+          "day_index": 7,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 3271,
+          "today_median_price_e7": 4406330
+        },
+        {
+          "date": "2025-01-06",
+          "day_index": 8,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 3450,
+          "today_median_price_e7": 4466000
+        },
+        {
+          "date": "2025-01-07",
+          "day_index": 9,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 2583,
+          "today_median_price_e7": 4178000
+        },
+        {
+          "date": "2025-01-08",
+          "day_index": 10,
+          "last_accepted_price_e7": 3320220,
+          "move_bps": 2815,
+          "today_median_price_e7": 4255000
+        },
+        {
+          "date": "2026-05-29",
+          "day_index": 516,
+          "last_accepted_price_e7": 2035100,
+          "move_bps": 2756,
+          "today_median_price_e7": 2596000
+        }
+      ]
+    }
+  },
+  "unsafe_operations_on_real_prices": {
+    "by_scenario": [
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 11,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_11": 721
+        },
+        "rejected": 721,
+        "scenario": "single_source_pump_2x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 11,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_11": 721
+        },
+        "rejected": 721,
+        "scenario": "single_source_pump_10x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 11,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_11": 721
+        },
+        "rejected": 721,
+        "scenario": "single_source_pump_100x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 11,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_11": 721
+        },
+        "rejected": 721,
+        "scenario": "single_source_dump_1000x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 11,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_11": 721
+        },
+        "rejected": 721,
+        "scenario": "mis_scaled_source_decimals_0"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 12,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_12": 721
+        },
+        "rejected": 721,
+        "scenario": "all_source_pump_2x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 12,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_12": 721
+        },
+        "rejected": 721,
+        "scenario": "all_source_pump_10x"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 12,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_12": 721
+        },
+        "rejected": 721,
+        "scenario": "all_source_dump_half"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 8,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_8": 721
+        },
+        "rejected": 721,
+        "scenario": "stale_61s"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 10,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_10": 721
+        },
+        "rejected": 721,
+        "scenario": "thin_liquidity_below_floor"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 10,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_10": 721
+        },
+        "rejected": 721,
+        "scenario": "one_thin_source"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 7,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_7": 721
+        },
+        "rejected": 721,
+        "scenario": "quorum_two_sources"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 9,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_9": 721
+        },
+        "rejected": 721,
+        "scenario": "future_timestamp_5s"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 2,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_2": 721
+        },
+        "rejected": 721,
+        "scenario": "zero_price_source"
+      },
+      {
+        "cases": 721,
+        "category": "oracle",
+        "expected_code": 5,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_5": 721
+        },
+        "rejected": 721,
+        "scenario": "empty_observation_set"
+      },
+      {
+        "cases": 721,
+        "category": "policy",
+        "expected_code": 15,
+        "expected_code_matches": 721,
+        "outcomes": {
+          "code_15": 721
+        },
+        "rejected": 721,
+        "scenario": "over_ltv_borrow_71pct"
+      }
+    ],
+    "cases": 11536,
+    "expected_code_matches": 11536,
+    "note": "Synthetic faults layered on real daily prices with the last accepted price set to the day's honest median; a live 60 s staleness policy is used for the oracle checks. Boundaries of this dataset do not establish absence of false positives or false negatives outside it.",
+    "rejected": 11536,
+    "rejection_rate": 1.0
+  }
+}

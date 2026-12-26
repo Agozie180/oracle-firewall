@@ -29,7 +29,10 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '..');
 const EV = path.join(ROOT, 'evidence');
 
-const SOURCE_COMMIT = 'c5294bc725881ed527d18722b9a41c227268018b';
+// Record the revision containing the artifacts, even when a later review edits the verifier.
+const SOURCE_COMMIT = require('./check-source').checkSource(
+  '8011adf940e0b7a46ff4114ae87870861b683a6d'
+);
 
 const ONE = 10_000_000n;
 const XLM_PRICE = 1_609_348n;
@@ -640,7 +643,7 @@ const manifest = {
     repository_root: 'stellar-oracle-firewall',
     source_commit: SOURCE_COMMIT,
     source_commit_role:
-      'Commit containing the contracts, tests, market data, benchmark/dataset code and WASM artifacts from which every measurement in this manifest was produced. Evidence, manifest, verifier and docs were committed in later commits; `git log --oneline` lists them.',
+      'Repository snapshot containing the recorded WASM artifacts and source. Historical measurements have their own timestamps. This reference does not establish which working tree ran each measurement.',
     wasm_build: {
       command:
         'cargo rustc -p <crate> --target wasm32v1-none --release --crate-type cdylib   (packages: oracle-registry, lending-pool, oracle-firewall; env STELLAR_CLI_VERSION=30.1.0)',

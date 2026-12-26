@@ -496,3 +496,27 @@ fn health_view_states_and_error_modes() {
     assert!(h.liquidatable);
     assert_eq!(h.health_factor_bps, 8_239);
 }
+
+#[test]
+fn debt_free_direct_deposit_can_exit_without_collateral_policy() {
+    let st = Setup::new();
+    let before = st.bal(&st.usdc, &st.user);
+    st.pool().deposit_collateral(&st.user, &st.usdc, &ONE);
+    assert_eq!(st.pool().position(&st.user).debt, 0);
+    assert!(
+        st.fw()
+            .withdraw(&st.user, &st.pool, &st.usdc, &ONE)
+            .accepted
+    );
+    assert_eq!(st.bal(&st.usdc, &st.user), before);
+    assert_eq!(st.pool().position(&st.user).collateral, 0);
+    println!(
+        "REVIEW_RECORD {}",
+        serde_json::json!({
+            "case": "debt_free_exit", "wallet_before_e7": before,
+            "wallet_after_e7": st.bal(&st.usdc, &st.user),
+            "collateral_after_e7": st.pool().position(&st.user).collateral,
+            "debt_e7": st.pool().position(&st.user).debt
+        })
+    );
+}

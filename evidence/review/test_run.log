@@ -1,0 +1,288 @@
+   Compiling oracle-firewall v0.1.0 (C:\Users\USER\stellar-oracle-firewall\crates\oracle-firewall)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.77s
+     Running unittests src\lib.rs (target\debug\build\guard-core/a3f3727c6e57fe09\out\guard_core-a3f3727c6e57fe09.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\properties.rs (target\debug\build\guard-core/cbfd919ad1890d5f\out\properties-cbfd919ad1890d5f.exe)
+
+running 13 tests
+test prop_borrow_capacity_boundary ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_honest_cluster_accepted ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_liquidation_and_withdraw_are_complements ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_normalize_is_positive_or_rejected ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_normalize_monotone ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_normalize_scale_invariant ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_scale_invariance ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_seize_covers_repay_and_bonus ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_single_outlier_rejected ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_stale_rejected ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_value_monotone ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_value_rounding_bounds ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+test prop_zero_debt_withdraw_always_ok ... proptest: FileFailurePersistence::SourceParallel set, but failed to find lib.rs or main.rs
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+
+     Running tests\unit.rs (target\debug\build\guard-core/af52531fe7e744cd\out\unit-af52531fe7e744cd.exe)
+
+running 41 tests
+test aggregate_accepts_at_quorum_when_exactly_min_sources_present ... ok
+test aggregate_accepts_three_honest_sources ... ok
+test aggregate_deviation_boundary ... ok
+test aggregate_drops_one_stale_source_when_quorum_survives ... ok
+test aggregate_liquidity_floor_boundary ... ok
+test aggregate_rejects_asset_mismatch_anywhere ... ok
+test aggregate_rejects_bad_prices_and_decimals ... ok
+test aggregate_rejects_conflicting_sources ... ok
+test aggregate_rejects_empty_and_too_many ... ok
+test aggregate_rejects_future_and_zero_timestamps ... ok
+test aggregate_rejects_insufficient_sources ... ok
+test aggregate_rejects_large_outlier_even_with_generous_spread ... ok
+test aggregate_rejects_thin_manipulated_source ... ok
+test aggregate_reports_stale_when_staleness_breaks_quorum ... ok
+test aggregate_spread_boundary ... ok
+test aggregate_staleness_boundary ... ok
+test aggregate_uses_even_median_floor ... ok
+test check_borrow_bad_inputs ... ok
+test check_borrow_exact_capacity_is_allowed ... ok
+test check_borrow_existing_debt_counts ... ok
+test check_borrow_exposure_cap_boundary ... ok
+test check_withdraw_boundaries ... ok
+test circuit_breaker_can_be_disabled_with_full_bps ... ok
+test circuit_breaker_down_boundary ... ok
+test circuit_breaker_rejects_incident_inflation ... ok
+test circuit_breaker_up_boundary ... ok
+test first_observation_has_no_circuit_breaker ... ok
+test incident_price_path_normalizes_and_trips_checks ... ok
+test invalid_policy_is_rejected_by_every_entrypoint ... ok
+test is_liquidatable_boundaries ... ok
+test liquidation_seize_value_rounds_up ... ok
+test normalize_identity_at_7_decimals ... ok
+test normalize_multiplies_low_decimals_up ... ok
+test normalize_rejects_bad_inputs ... ok
+test normalize_truncates_reflector_14_decimal_prices ... ok
+test pow10_boundaries ... ok
+test seize_collateral_amount_ceils ... ok
+test valid_edge_policies_pass ... ok
+test value_accepts_maximum_supported_amounts ... ok
+test value_floor_and_ceil_rounding ... ok
+test value_rejects_bad_inputs_and_overflow ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running unittests src\lib.rs (target\debug\build\lending-pool/e9bb1a1eeeb2778c\out\lending_pool-e9bb1a1eeeb2778c.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\build\oracle-firewall/2fb66288d26fd0e7\out\oracle_firewall-2fb66288d26fd0e7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\adversarial.rs (target\debug\build\oracle-firewall/d4e867a854de9a0a\out\adversarial-d4e867a854de9a0a.exe)
+
+running 6 tests
+test every_oracle_error_mode_maps_to_a_policy_rejection ... Writing test snapshot file for test "every_oracle_error_mode_maps_to_a_policy_rejection" to "test_snapshots\\every_oracle_error_mode_maps_to_a_policy_rejection.1.json".
+ok
+test oracle_pointing_at_a_non_contract_address_fails_closed ... Writing test snapshot file for test "oracle_pointing_at_a_non_contract_address_fails_closed" to "test_snapshots\\oracle_pointing_at_a_non_contract_address_fails_closed.1.json".
+ok
+test oracle_returning_wrong_type_is_invalid_response ... Writing test snapshot file for test "oracle_returning_wrong_type_is_invalid_response" to "test_snapshots\\oracle_returning_wrong_type_is_invalid_response.1.json".
+ok
+test repeated_source_does_not_make_quorum ... REVIEW_RECORD {"case":"duplicate","initialized":false,"result":"Err(Ok(InvalidOracleResponse))"}
+Writing test snapshot file for test "repeated_source_does_not_make_quorum" to "test_snapshots\\repeated_source_does_not_make_quorum.1.json".
+ok
+test trapping_oracle_fails_closed ... Writing test snapshot file for test "trapping_oracle_fails_closed" to "test_snapshots\\trapping_oracle_fails_closed.1.json".
+ok
+test zero_source_is_rejected ... REVIEW_RECORD {"case":"zero","initialized":false,"result":"Err(Ok(InvalidOracleResponse))"}
+Writing test snapshot file for test "zero_source_is_rejected" to "test_snapshots\\zero_source_is_rejected.1.json".
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.73s
+
+     Running tests\auth.rs (target\debug\build\oracle-firewall/c62d9b26168b81e9\out\auth-c62d9b26168b81e9.exe)
+
+running 4 tests
+test admin_only_functions_require_the_admin_signature ... Writing test snapshot file for test "admin_only_functions_require_the_admin_signature" to "test_snapshots\\admin_only_functions_require_the_admin_signature.1.json".
+ok
+test direct_pool_guard_functions_cannot_be_called_without_guard_authorization ... Writing test snapshot file for test "direct_pool_guard_functions_cannot_be_called_without_guard_authorization" to "test_snapshots\\direct_pool_guard_functions_cannot_be_called_without_guard_authorization.1.json".
+ok
+test publishers_can_only_write_their_own_source_and_need_auth ... Writing test snapshot file for test "publishers_can_only_write_their_own_source_and_need_auth" to "test_snapshots\\publishers_can_only_write_their_own_source_and_need_auth.1.json".
+ok
+test user_funds_and_positions_require_owner_authorization ... Writing test snapshot file for test "user_funds_and_positions_require_owner_authorization" to "test_snapshots\\user_funds_and_positions_require_owner_authorization.1.json".
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.78s
+
+     Running tests\flow.rs (target\debug\build\oracle-firewall/b77255206ec61a5a\out\flow-b77255206ec61a5a.exe)
+
+running 8 tests
+test borrow_checked_records_rejection_without_moving_funds_and_then_accepts ... Writing test snapshot file for test "borrow_checked_records_rejection_without_moving_funds_and_then_accepts" to "test_snapshots\\borrow_checked_records_rejection_without_moving_funds_and_then_accepts.1.json".
+ok
+test borrow_with_inline_collateral_deposit_moves_both_assets ... Writing test snapshot file for test "borrow_with_inline_collateral_deposit_moves_both_assets" to "test_snapshots\\borrow_with_inline_collateral_deposit_moves_both_assets.1.json".
+ok
+test deployment_views_and_double_initialize ... Writing test snapshot file for test "deployment_views_and_double_initialize" to "test_snapshots\\deployment_views_and_double_initialize.1.json".
+ok
+test health_view_reports_ratios_and_matches_borrow_math ... Writing test snapshot file for test "health_view_reports_ratios_and_matches_borrow_math" to "test_snapshots\\health_view_reports_ratios_and_matches_borrow_math.1.json".
+ok
+test pause_blocks_risk_operations_and_is_attested_by_borrow_checked ... Writing test snapshot file for test "pause_blocks_risk_operations_and_is_attested_by_borrow_checked" to "test_snapshots\\pause_blocks_risk_operations_and_is_attested_by_borrow_checked.1.json".
+ok
+test storage_ttl_is_extended_by_operations ... Writing test snapshot file for test "storage_ttl_is_extended_by_operations" to "test_snapshots\\storage_ttl_is_extended_by_operations.1.json".
+ok
+test sync_price_rules_boundaries_and_stats ... Writing test snapshot file for test "sync_price_rules_boundaries_and_stats" to "test_snapshots\\sync_price_rules_boundaries_and_stats.1.json".
+ok
+test valid_deposit_borrow_repay_withdraw_flow ... Writing test snapshot file for test "valid_deposit_borrow_repay_withdraw_flow" to "test_snapshots\\valid_deposit_borrow_repay_withdraw_flow.1.json".
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.25s
+
+     Running tests\incident.rs (target\debug\build\oracle-firewall/86626ed1bf8e774e\out\incident-86626ed1bf8e774e.exe)
+
+running 6 tests
+test incident_replay_protected_rejects_while_baseline_pool_is_drained ... Writing test snapshot file for test "incident_replay_protected_rejects_while_baseline_pool_is_drained" to "test_snapshots\\incident_replay_protected_rejects_while_baseline_pool_is_drained.1.json".
+ok
+test limitation_first_observation_has_no_circuit_breaker ... Writing test snapshot file for test "limitation_first_observation_has_no_circuit_breaker" to "test_snapshots\\limitation_first_observation_has_no_circuit_breaker.1.json".
+ok
+test limitation_sustained_gradual_inflation_passes_step_circuit_breaker ... Writing test snapshot file for test "limitation_sustained_gradual_inflation_passes_step_circuit_breaker" to "test_snapshots\\limitation_sustained_gradual_inflation_passes_step_circuit_breaker.1.json".
+ok
+test matched_price_history_control ... REVIEW_RECORD {"accepted":true,"anchored":false,"borrower_after_e7":1500000000000,"case":"price_history","code":0,"debt_after_e7":1500000000000,"pool_after_e7":18500000000000,"pool_before_e7":20000000000000}
+Writing test snapshot file for test "matched_price_history_control" to "test_snapshots\\matched_price_history_control.1.json".
+REVIEW_RECORD {"accepted":false,"anchored":true,"borrower_after_e7":0,"case":"price_history","code":12,"debt_after_e7":0,"pool_after_e7":20000000000000,"pool_before_e7":20000000000000}
+Writing test snapshot file for test "matched_price_history_control" to "test_snapshots\\matched_price_history_control.2.json".
+ok
+test single_compromised_source_is_rejected_by_median_deviation_and_spread ... Writing test snapshot file for test "single_compromised_source_is_rejected_by_median_deviation_and_spread" to "test_snapshots\\single_compromised_source_is_rejected_by_median_deviation_and_spread.1.json".
+ok
+test trace_fixture_matches_documented_provenance ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.49s
+
+     Running tests\liquidation.rs (target\debug\build\oracle-firewall/8e9cebb971cf56d1\out\liquidation-8e9cebb971cf56d1.exe)
+
+running 7 tests
+test debt_free_direct_deposit_can_exit_without_collateral_policy ... REVIEW_RECORD {"case":"debt_free_exit","collateral_after_e7":0,"debt_e7":0,"wallet_after_e7":100000000000,"wallet_before_e7":100000000000}
+Writing test snapshot file for test "debt_free_direct_deposit_can_exit_without_collateral_policy" to "test_snapshots\\debt_free_direct_deposit_can_exit_without_collateral_policy.1.json".
+ok
+test health_view_states_and_error_modes ... Writing test snapshot file for test "health_view_states_and_error_modes" to "test_snapshots\\health_view_states_and_error_modes.1.json".
+ok
+test liquidation_flow_bonus_math_and_pool_accounting ... Writing test snapshot file for test "liquidation_flow_bonus_math_and_pool_accounting" to "test_snapshots\\liquidation_flow_bonus_math_and_pool_accounting.1.json".
+ok
+test liquidation_rejections_are_specific_and_side_effect_free ... Writing test snapshot file for test "liquidation_rejections_are_specific_and_side_effect_free" to "test_snapshots\\liquidation_rejections_are_specific_and_side_effect_free.1.json".
+ok
+test withdraw_with_debt_keeps_position_above_liquidation_threshold ... Writing test snapshot file for test "withdraw_with_debt_keeps_position_above_liquidation_threshold" to "test_snapshots\\withdraw_with_debt_keeps_position_above_liquidation_threshold.1.json".
+ok
+test withdraw_with_debt_rejects_wrong_asset_and_empty_position ... Writing test snapshot file for test "withdraw_with_debt_rejects_wrong_asset_and_empty_position" to "test_snapshots\\withdraw_with_debt_rejects_wrong_asset_and_empty_position.1.json".
+ok
+test withdraw_without_debt_needs_no_oracle_in_any_batch_size ... Writing test snapshot file for test "withdraw_without_debt_needs_no_oracle_in_any_batch_size" to "test_snapshots\\withdraw_without_debt_needs_no_oracle_in_any_batch_size.1.json".
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.18s
+
+     Running tests\policy.rs (target\debug\build\oracle-firewall/4ee8f2e6637e6ad2\out\policy-4ee8f2e6637e6ad2.exe)
+
+running 17 tests
+test conflicting_sources_spread_and_deviation_rules ... Writing test snapshot file for test "conflicting_sources_spread_and_deviation_rules" to "test_snapshots\\conflicting_sources_spread_and_deviation_rules.1.json".
+ok
+test decimals_normalization_mixed_scales_and_wrong_scale_source ... Writing test snapshot file for test "decimals_normalization_mixed_scales_and_wrong_scale_source" to "test_snapshots\\decimals_normalization_mixed_scales_and_wrong_scale_source.4.json".
+Writing test snapshot file for test "decimals_normalization_mixed_scales_and_wrong_scale_source" to "test_snapshots\\decimals_normalization_mixed_scales_and_wrong_scale_source.3.json".
+Writing test snapshot file for test "decimals_normalization_mixed_scales_and_wrong_scale_source" to "test_snapshots\\decimals_normalization_mixed_scales_and_wrong_scale_source.2.json".
+Writing test snapshot file for test "decimals_normalization_mixed_scales_and_wrong_scale_source" to "test_snapshots\\decimals_normalization_mixed_scales_and_wrong_scale_source.1.json".
+ok
+test disabled_asset_flags_are_enforced ... Writing test snapshot file for test "disabled_asset_flags_are_enforced" to "test_snapshots\\disabled_asset_flags_are_enforced.2.json".
+Writing test snapshot file for test "disabled_asset_flags_are_enforced" to "test_snapshots\\disabled_asset_flags_are_enforced.1.json".
+ok
+test even_median_floors_the_mean_of_two_sources ... Writing test snapshot file for test "even_median_floors_the_mean_of_two_sources" to "test_snapshots\\even_median_floors_the_mean_of_two_sources.1.json".
+ok
+test exposure_cap_boundary_and_admin_raise ... Writing test snapshot file for test "exposure_cap_boundary_and_admin_raise" to "test_snapshots\\exposure_cap_boundary_and_admin_raise.1.json".
+ok
+test future_and_zero_timestamps_are_rejected ... Writing test snapshot file for test "future_and_zero_timestamps_are_rejected" to "test_snapshots\\future_and_zero_timestamps_are_rejected.1.json".
+ok
+test invalid_policy_configuration_is_rejected ... Writing test snapshot file for test "invalid_policy_configuration_is_rejected" to "test_snapshots\\invalid_policy_configuration_is_rejected.1.json".
+ok
+test liquidity_floor_and_quorum_diagnostics ... Writing test snapshot file for test "liquidity_floor_and_quorum_diagnostics" to "test_snapshots\\liquidity_floor_and_quorum_diagnostics.2.json".
+Writing test snapshot file for test "liquidity_floor_and_quorum_diagnostics" to "test_snapshots\\liquidity_floor_and_quorum_diagnostics.1.json".
+ok
+test ltv_capacity_boundary_is_exact ... Writing test snapshot file for test "ltv_capacity_boundary_is_exact" to "test_snapshots\\ltv_capacity_boundary_is_exact.1.json".
+ok
+test overflow_and_absurd_values_fail_closed ... Writing test snapshot file for test "overflow_and_absurd_values_fail_closed" to "test_snapshots\\overflow_and_absurd_values_fail_closed.4.json".
+Writing test snapshot file for test "overflow_and_absurd_values_fail_closed" to "test_snapshots\\overflow_and_absurd_values_fail_closed.3.json".
+Writing test snapshot file for test "overflow_and_absurd_values_fail_closed" to "test_snapshots\\overflow_and_absurd_values_fail_closed.2.json".
+Writing test snapshot file for test "overflow_and_absurd_values_fail_closed" to "test_snapshots\\overflow_and_absurd_values_fail_closed.1.json".
+ok
+test pool_liquidity_shortfall_fails_closed_without_state_change ... Writing test snapshot file for test "pool_liquidity_shortfall_fails_closed_without_state_change" to "test_snapshots\\pool_liquidity_shortfall_fails_closed_without_state_change.1.json".
+ok
+test quorum_diagnostics_fresh_stale_missing ... Writing test snapshot file for test "quorum_diagnostics_fresh_stale_missing" to "test_snapshots\\quorum_diagnostics_fresh_stale_missing.2.json".
+Writing test snapshot file for test "quorum_diagnostics_fresh_stale_missing" to "test_snapshots\\quorum_diagnostics_fresh_stale_missing.1.json".
+ok
+test registry_validates_publish_inputs ... Writing test snapshot file for test "registry_validates_publish_inputs" to "test_snapshots\\registry_validates_publish_inputs.1.json".
+ok
+test repay_is_direct_unconditional_and_capped_at_debt ... Writing test snapshot file for test "repay_is_direct_unconditional_and_capped_at_debt" to "test_snapshots\\repay_is_direct_unconditional_and_capped_at_debt.1.json".
+ok
+test rounding_floors_collateral_and_ceils_debt ... Writing test snapshot file for test "rounding_floors_collateral_and_ceils_debt" to "test_snapshots\\rounding_floors_collateral_and_ceils_debt.1.json".
+ok
+test staleness_boundary_60_accepted_61_rejected ... Writing test snapshot file for test "staleness_boundary_60_accepted_61_rejected" to "test_snapshots\\staleness_boundary_60_accepted_61_rejected.1.json".
+ok
+test unsupported_assets_and_zero_amounts ... Writing test snapshot file for test "unsupported_assets_and_zero_amounts" to "test_snapshots\\unsupported_assets_and_zero_amounts.2.json".
+Writing test snapshot file for test "unsupported_assets_and_zero_amounts" to "test_snapshots\\unsupported_assets_and_zero_amounts.1.json".
+ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.93s
+
+     Running tests\replay.rs (target\debug\build\oracle-firewall/09725245b32437b8\out\replay-09725245b32437b8.exe)
+
+running 2 tests
+test real_market_data_contract_replay ... CASE_COUNTS {"accepted_borrows_at_60pct_ltv":712,"accepted_decisions":2145,"breaker_rejected_days":9,"cases":5020,"circuit_breaker_rejections_code_12":9,"data":"data/observations.json (real daily XLM closes + volume from Coinbase, Kraken, Binance)","days_replayed":721,"final_user_usdc_restored":true,"final_user_xlm_restored":true,"first_date":"2024-12-29","last_date":"2026-12-19","over_ltv_borrow_rejections_code_15":712,"price_syncs":712,"rejected_decisions":721,"suite":"real_market_data_contract_replay","synced_days":712}
+Writing test snapshot file for test "real_market_data_contract_replay" to "test_snapshots\\real_market_data_contract_replay.1.json".
+ok
+test seeded_randomized_scenarios_preserve_invariants ... CASE_COUNTS {"borrow_accepted":54,"borrow_codes":{"1":16,"10":11,"107":25,"11":15,"12":112,"15":54,"8":29},"borrow_rejected":262,"cases":1200,"deposit_codes":{"107":11},"deposit_err":11,"deposit_ok":191,"final_stats":{"accepted":144,"price_syncs":72,"rejected":262},"invariants_checked_after_every_step":["pool_balance == tracked_liquidity + sum(collateral)","total_debt == sum(position.debt)","token_conservation == minted_supply","position flags consistent with zero amounts","accepted operations increment stats by exactly one and satisfy LTV/threshold bounds","rejected operations change no balance, position, price state or counter (except borrow_checked rejection receipt)","price state only moves on accepted operations"],"liquidate_accepted":3,"liquidate_codes":{"10":6,"107":13,"11":9,"12":43,"17":58,"23":27,"8":18},"liquidate_err":174,"pauses":45,"repay_err":102,"repay_ok":46,"seed":"0x0f1ae5d020260222","skipped":0,"steps":1200,"suite":"seeded_randomized_scenarios_preserve_invariants","sync_codes":{"10":8,"107":18,"11":7,"12":41,"8":16},"sync_err":90,"sync_ok":72,"ticks":767,"unpauses":5,"users":5,"withdraw_accepted":87,"withdraw_codes":{"10":1,"107":7,"11":2,"12":9,"15":15,"23":15,"8":9},"withdraw_err":58}
+Writing test snapshot file for test "seeded_randomized_scenarios_preserve_invariants" to "test_snapshots\\seeded_randomized_scenarios_preserve_invariants.1.json".
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 228.65s
+
+     Running unittests src\lib.rs (target\debug\build\oracle-registry/1f5dd7c6e48ff714\out\oracle_registry-1f5dd7c6e48ff714.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests guard_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lending_pool
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests oracle_firewall
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests oracle_registry
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

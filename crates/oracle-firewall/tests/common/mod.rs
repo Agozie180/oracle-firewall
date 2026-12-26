@@ -443,7 +443,7 @@ fn obs_vec(
 /// Modes: 0 NoObservations error, 1 Maintenance error, 2 unknown contract
 /// error code 99, 3 panic/abort, 4 snapshot for a different asset, 5/6/7 a
 /// snapshot with the configured (count, price, decimals, timestamp, depth),
-/// 8 empty observations list.
+/// 8 empty observations list, 9 repeated source, 10 zero source.
 #[contract]
 pub struct MockOracle;
 
@@ -504,6 +504,18 @@ impl MockOracle {
                 asset,
                 observations: obs_vec(&env, count, price, decimals, timestamp, depth),
             }),
+            9 | 10 => {
+                let mut observations = obs_vec(&env, count, price, decimals, timestamp, depth);
+                let mut replacement = observations.get(0).unwrap();
+                if mode == 10 {
+                    replacement.source = 0;
+                }
+                observations.set(1, replacement);
+                Ok(Snapshot {
+                    asset,
+                    observations,
+                })
+            }
             8 => Ok(Snapshot {
                 asset,
                 observations: Vec::new(&env),

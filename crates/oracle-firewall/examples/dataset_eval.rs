@@ -674,7 +674,8 @@ fn main() {
         },
     });
 
-    let evidence_dir = root.join("evidence");
+    let evidence_dir =
+        root.join(std::env::var_os("TEST_REPORT_DIR").unwrap_or_else(|| "evidence".into()));
     fs::create_dir_all(&evidence_dir).expect("create evidence dir");
     let out = evidence_dir.join("dataset_eval.json");
     fs::write(&out, serde_json::to_string_pretty(&report).unwrap() + "\n").expect("write report");

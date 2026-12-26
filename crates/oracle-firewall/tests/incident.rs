@@ -368,3 +368,52 @@ fn limitation_sustained_gradual_inflation_passes_step_circuit_breaker() {
     assert!(!d.accepted);
     assert_eq!(d.code, Error::ExposureExceeded as u32);
 }
+
+/// Matched control. Both arms see the same registry updates and evaluate LTV.
+/// Only the protected arm records an accepted pre-jump price.
+#[test]
+fn matched_price_history_control() {
+    for anchored in [false, true] {
+        let st = Setup::new();
+        let fw = st.fw();
+        let user = &st.attacker;
+        fw.deposit(user, &st.pool, &st.ustry, &e7(100_000));
+        let pool_before = st.bal(&st.usdc, &st.pool);
+        assert_eq!(pool_before, e7(2_000_000));
+        assert_eq!(st.bal(&st.usdc, user), 0);
+        assert_eq!(st.pool().position(user).debt, 0);
+        let attempt = || fw.borrow_checked(user, &st.pool, &st.ustry, &st.usdc, &0, &e7(150_000));
+        for i in 0..3 {
+            let now = TRACE_USTRY_TS[i];
+            st.set_time(now);
+            st.publish_all_raw(&st.ustry, TRACE_USTRY_RAW_14[i], 14, now, THIN_DEPTH);
+            st.publish_all_e7(&st.usdc, ONE, now);
+            if i < 2 && anchored {
+                fw.sync_price(&st.ustry);
+            }
+            if i == 1 {
+                assert_eq!(attempt().code, Error::InsufficientCollateral as u32);
+                assert_eq!(fw.price_state(&st.ustry).initialized, anchored);
+            }
+        }
+        let d = attempt();
+        assert_eq!(d.accepted, !anchored);
+        assert_eq!(d.code, if anchored { 12 } else { 0 });
+        let paid = if anchored { 0 } else { e7(150_000) };
+        assert_eq!(st.bal(&st.usdc, user), paid);
+        assert_eq!(st.bal(&st.usdc, &st.pool), pool_before - paid);
+        assert_eq!(st.pool().position(user).debt, paid);
+        assert_eq!(st.pool().total_debt(&st.usdc), paid);
+        assert_eq!(st.pool().position(user).collateral, e7(100_000));
+        println!(
+            "REVIEW_RECORD {}",
+            serde_json::json!({
+                "case": "price_history", "anchored": anchored, "code": d.code,
+                "accepted": d.accepted, "pool_before_e7": pool_before,
+                "pool_after_e7": st.bal(&st.usdc, &st.pool),
+                "borrower_after_e7": st.bal(&st.usdc, user),
+                "debt_after_e7": st.pool().position(user).debt
+            })
+        );
+    }
+}

@@ -363,3 +363,30 @@ fn trapping_oracle_fails_closed() {
     assert!(d.accepted);
     assert_eq!(st.bal(&st.usdc, &st.user), usdc_before + e7(100));
 }
+
+#[test]
+fn repeated_source_does_not_make_quorum() {
+    check_source_identity(9, "duplicate");
+}
+
+#[test]
+fn zero_source_is_rejected() {
+    check_source_identity(10, "zero");
+}
+
+fn check_source_identity(mode: u32, label: &str) {
+    let st = Setup::new();
+    let mock = st.env.register(MockOracle, ());
+    st.fw().set_oracle(&mock);
+    MockOracleClient::new(&st.env, &mock).configure(&mode, &st.usdc, &ONE, &7, &T0, &DEPTH, &3);
+    let result = st.fw().try_sync_price(&st.xlm);
+    assert_eq!(result, Err(Ok(Error::InvalidOracleResponse)));
+    assert!(!st.fw().price_state(&st.xlm).initialized);
+    println!(
+        "REVIEW_RECORD {}",
+        serde_json::json!({
+            "case": label, "result": format!("{result:?}"),
+            "initialized": st.fw().price_state(&st.xlm).initialized
+        })
+    );
+}
