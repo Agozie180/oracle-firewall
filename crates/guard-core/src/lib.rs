@@ -10,8 +10,8 @@
 //! * Bps values are basis points out of 10,000.
 //! * All arithmetic is checked. Any overflow is a rejection, never a wrap.
 //! * Rounding: collateral values are floored (conservative for borrowing),
-//!   debt values are ceiled (conservative for borrowing), liquidation seize
-//!   amounts are ceiled (never under-seize the pool's collateral).
+//!   debt values are ceiled. The firewall floors liquidation payouts once
+//!   in collateral units using the host's U256 arithmetic.
 
 #![no_std]
 
@@ -514,8 +514,8 @@ pub fn is_liquidatable(
     Ok(lhs < rhs)
 }
 
-/// USD value (e7, ceiled) that a liquidator may seize for repaying
-/// `repay_value_e7`, including the liquidation bonus.
+/// Legacy ceiling estimate for reproducing historical receipts. Chaining
+/// ceiling estimates can overpay a liquidator. Do not use for settlement.
 pub fn liquidation_seize_value_e7(repay_value_e7: i128, bonus_bps: u32) -> Result<i128, RiskError> {
     if bonus_bps > MAX_BONUS_BPS {
         return Err(RiskError::InvalidPolicy);
@@ -529,7 +529,7 @@ pub fn liquidation_seize_value_e7(repay_value_e7: i128, bonus_bps: u32) -> Resul
     div_ceil(numerator, BPS_DENOM)
 }
 
-/// Collateral base units (ceiled) worth `seize_value_e7` at `collateral_price_e7`.
+/// Legacy ceiling estimate in collateral units for historical receipts only.
 pub fn seize_collateral_amount(
     seize_value_e7: i128,
     collateral_price_e7: i128,

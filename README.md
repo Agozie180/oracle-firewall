@@ -24,6 +24,8 @@ Follow the 150,000 USDC loan request through the price spike, then compare two l
 
 ## Evidence at a glance
 
+**Version note.** The badges, dashboard and archived transactions describe the original deployment. The [follow-up audit](docs/FOLLOW_UP.md) covers a liquidation rounding fix in the current source. Use `node tools/e2e-testnet.js --fresh-build` after rebuilding all three contracts to test this version separately.
+
 | What to verify | Result | Records |
 |---|---|---|
 | Current Rust workspace | 104 tests passed, 0 failed. The four added tests cover duplicate and zero source IDs, a debt-free withdrawal and a price-history comparison. | [Test report](evidence/review/test_report.json) and [raw log](evidence/review/test_run.log) |
@@ -59,9 +61,9 @@ Captures from the 22 December 2026 version of the local dashboard (`node apps/we
 
 ### Incident lab GIF
 
-![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the unprotected baseline pool pays out 150,000 USDC, and the final balances show 300,000 USDC in the protected pool vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
+![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the unprotected baseline pool pays out 150,000 USDC, and the the animation rounds the protected balance to about 300,000 USDC vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
 
-*Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances. These are synthetic project contracts and test assets, not a reconstruction of the victim pool.*
+*Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances. The exact recorded closing balances were 299,907.34564 and 50,000 USDC. These are synthetic project contracts and test assets, not a reconstruction of the victim pool.*
 
 ---
 
@@ -116,7 +118,7 @@ This is not a controversial claim. SEP-40, the Stellar oracle consumer interface
 6. **Liquidity-depth floor** - observations below `min_liquidity_depth_e7` are dropped (a thin source cannot set the price).
 7. **Borrow capacity** - `existing_debt + new_borrow <= floor(collateral_value x max_ltv_bps / 10_000)` and pool-wide debt `<= max_total_debt_e7`.
 8. **Withdraw safety** - with debt open, remaining collateral must stay above the liquidation threshold; with zero debt no oracle read is needed.
-9. **Liquidation bounds** - only strictly underwater positions, `repay <= debt`, and `seize <= collateral`, with conservative (ceiling) rounding on debt and seize amounts.
+9. **Liquidation bounds** - only strictly underwater positions, `repay <= debt`, and `seize <= collateral`, with debt valued upward and the final collateral payout rounded down.
 
 Two borrow modes:
 
@@ -219,7 +221,7 @@ The five recorded tests below are joined by `matched_price_history_control`. Wit
 1. Attacker deposits 100,000 USTRY in the protected pool and tries to borrow 150,000 USDC at the **honest** price -> rejected **code 15** (`InsufficientCollateral`, 70% LTV cap).
 2. All three sources publish **$106.7372830** -> the protected borrow is rejected **code 12** (`CircuitBreaker`); the baseline pool pays out 150,000 USDC.
 3. Honest prices are restored -> a 50,000 USDC borrow inside capacity is **accepted** (code 0), then repaid.
-4. XLM is crashed 24% to $0.1223104 -> liquidation of 20 USDC succeeds; seize = `ceil(ceil(20 x 1.05) x 10^7 / 1,223,104)` = **171.6943122 XLM** (re-derived independently by `tools/build-manifest.js` and checked by the verifier).
+4. In the original deployment, XLM is crashed 24% to $0.1223104 -> liquidation of 20 USDC succeeds; seize = `ceil(ceil(20 x 1.05) x 10^7 / 1,223,104)` = **171.6943122 XLM** (re-derived independently by `tools/build-manifest.js` and checked by the verifier).
 5. Registry maintenance -> protected borrow rejected **code 103** (`OracleUnavailable`); after recovery it is accepted.
 6. XLM observations made 301 s old (policy staleness 300 s) -> protected borrow rejected **code 8** (`StaleObservation`).
 7. Two direct bypass attempts (the attacker calling `pool.borrow` and `pool.withdraw_collateral` directly without the firewall) landed **FAILED** with no state change.

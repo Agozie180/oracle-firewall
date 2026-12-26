@@ -82,12 +82,12 @@ Prices arrive with per-source `decimals` and are normalised to 7 decimals inside
 - Liquidating a healthy position → `NotLiquidatable` (17); verified on testnet while the position was healthy.
 - Repaying more than debt → `RepayExceedsDebt` (24).
 - Seize amount exceeding collateral → `SeizeExceedsCollateral` (18).
-- Seize amount is computed by `guard-core` (ceiling, with `liquidation_bonus_bps` capped at 5,000) and passed to the pool; the liquidator cannot choose it.
+- Seize amount is computed by the firewall (rounded down once in raw collateral units, with `liquidation_bonus_bps` capped at 5,000) and passed to the pool; the liquidator cannot choose it.
 - Wrong position/collateral/borrow asset → `PositionAssetMismatch` (23).
 
 ### F. Rounding, overflow and boundary abuse
 
-- Collateral value is floored, debt value ceiled, seize amount ceiled; exact-boundary borrows at 70% are accepted and one unit above is rejected (tested for each of the 721 real days and in unit tests).
+- Collateral value is floored, debt value ceiled, seize amount floored; exact-boundary borrows at 70% are accepted and one unit above is rejected (tested for each of the 721 real days and in unit tests).
 - All arithmetic is checked; overflow → `Overflow` (13).
 - Withdrawals with debt are checked against the 80% liquidation threshold, not the 70% LTV: withdrawing to exactly the threshold passes, one unit past fails with 15. Zero-debt withdrawals need no oracle call.
 

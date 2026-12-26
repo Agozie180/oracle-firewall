@@ -57,10 +57,12 @@ const HORIZON_URL = process.env.STELLAR_HORIZON_URL || 'https://horizon-testnet.
 const FRIENDBOT_URL = 'https://friendbot.stellar.org';
 const PASSPHRASE = Networks.TESTNET;
 const MAX_TRANSACTION_FEE_STROOPS = 4_294_967_295n;
-const WASM_DIR = path.join(ROOT, 'artifacts', 'wasm');
-const KEY_DIR = path.join(ROOT, 'testnet-keys');
+// Keep independent rebuilds separate from the historical evidence and keys.
+const fresh = process.argv.includes('--fresh-build');
+const WASM_DIR = fresh ? path.join(ROOT, 'target', 'wasm32v1-none', 'release') : path.join(ROOT, 'artifacts', 'wasm');
+const KEY_DIR = fresh ? path.join(ROOT, 'testnet-keys', 'fresh-build') : path.join(ROOT, 'testnet-keys');
 const KEY_PATH = path.join(KEY_DIR, 'keys.json');
-const EVIDENCE_DIR = path.join(ROOT, 'evidence');
+const EVIDENCE_DIR = fresh ? path.join(ROOT, 'target', 'audit', 'fresh') : path.join(ROOT, 'evidence');
 const OUT_PATH = path.join(EVIDENCE_DIR, 'testnet_e2e.json');
 
 const ONE = 10_000_000n; // 7-decimal raw units per whole token
@@ -83,7 +85,7 @@ const server = new rpc.Server(RPC_URL, { allowHttp: false });
 const startedAt = new Date();
 const evidence = {
   generated_by: 'tools/e2e-testnet.js',
-  command: 'node tools/e2e-testnet.js',
+  command: fresh ? 'node tools/e2e-testnet.js --fresh-build' : 'node tools/e2e-testnet.js',
   network: {
     name: 'testnet',
     rpc_url: RPC_URL,
@@ -1140,6 +1142,7 @@ async function main() {
   );
   expect('liquidation accepted', true, Boolean(liq.result && liq.result.accepted));
   expect('liquidation seized collateral', true, BigInt(liq.result.seize_amount) > 0n);
+  if (fresh) expect('exact floored payout', String(20n * ONE * USDC_PRICE * 10500n / (crashed * 10000n)), String(liq.result.seize_amount));
   const afterLiquidation = await readBalances({ assets: evidence.contracts.assets, pool_protected: protectedPoolId, pool_baseline: baselinePoolId }, keys, 'after_liquidation');
   expect('liquidator USDC decreased by 20', '200000000', (BigInt(afterBaselineAttack.balances.usdc.liquidator) - BigInt(afterLiquidation.balances.usdc.liquidator)).toString());
   expect('liquidator received XLM collateral', true, BigInt(delta(afterBaselineAttack, afterLiquidation, 'xlm', 'liquidator')) > 0n);

@@ -11,6 +11,31 @@ fn ceil_div(a: i128, b: i128) -> i128 {
 }
 
 #[test]
+fn liquidation_never_transfers_more_than_the_bonus_allows() {
+    let st = Setup::new();
+    let fw = st.fw();
+    st.publish_honest_majors();
+    fw.borrow(
+        &st.user,
+        &st.pool,
+        &st.xlm,
+        &st.usdc,
+        &e7(10_000),
+        &e7(1_000),
+    );
+    st.publish_all_e7(&st.xlm, 1_287_478, T0);
+    fw.sync_price(&st.xlm);
+    st.publish_all_e7(&st.xlm, 1_029_982, T0);
+    let before = st.bal(&st.xlm, &st.liquidator);
+    let d = fw.liquidate(&st.liquidator, &st.pool, &st.user, &st.xlm, &st.usdc, &1);
+    assert_eq!(st.bal(&st.xlm, &st.liquidator) - before, d.seize_amount);
+    assert_eq!(
+        d.seize_amount,
+        USDC_PRICE_E7 * 10_500 / (1_029_982 * 10_000)
+    );
+}
+
+#[test]
 fn liquidation_flow_bonus_math_and_pool_accounting() {
     let st = Setup::new();
     let fw = st.fw();
@@ -59,7 +84,7 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
     let repay = e7(500);
     let repay_value = ceil_div(repay * USDC_PRICE_E7, ONE); // 5,000,000,000
     let seize_value = ceil_div(repay_value * 10_500, 10_000); // +5% bonus
-    let exp_seize = ceil_div(seize_value * ONE, 1_029_982);
+    let exp_seize = seize_value * ONE / 1_029_982;
     assert_eq!(repay_value, 5_000_000_000);
     assert_eq!(seize_value, 5_250_000_000);
 
@@ -119,7 +144,7 @@ fn liquidation_flow_bonus_math_and_pool_accounting() {
     let repay2 = e7(250);
     let repay_value2 = ceil_div(repay2 * USDC_PRICE_E7, ONE); // 2,500,000,000
     let seize_value2 = ceil_div(repay_value2 * 10_500, 10_000); // 2,625,000,000
-    let exp_seize2 = ceil_div(seize_value2 * ONE, 1_029_982);
+    let exp_seize2 = seize_value2 * ONE / 1_029_982;
     assert!(exp_seize2 <= remaining);
     let d = fw.liquidate(&liq, &st.pool, &user, &st.xlm, &st.usdc, &repay2);
     assert!(d.accepted);
@@ -241,10 +266,7 @@ fn liquidation_rejections_are_specific_and_side_effect_free() {
     fw.set_policy(&st.xlm, &p);
     let d = fw.liquidate(&liq, &st.pool, &user, &st.xlm, &st.usdc, &e7(100));
     assert!(d.accepted);
-    let exp_seize = ceil_div(
-        ceil_div(e7(100) * USDC_PRICE_E7, ONE) * 10_500 / 10_000 * ONE,
-        1_029_982,
-    );
+    let exp_seize = e7(100) * USDC_PRICE_E7 * 10_500 / (10_000 * 1_029_982);
     assert_eq!(d.seize_amount, exp_seize);
     assert_eq!(st.pool().position(&user).debt, e7(900));
     assert_eq!(fw.stats().accepted, stats_before.accepted + 1);

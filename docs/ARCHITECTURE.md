@@ -68,7 +68,7 @@ Inputs: slice of `RawObservation { source_id, price, decimals, timestamp, liquid
 - `check_borrow`: `existing_debt + new_borrow <= floor(collateral_value * max_ltv_bps / 10_000)` else `InsufficientCollateral`; pool-wide debt after the borrow `<= max_total_debt_e7` else `ExposureExceeded`.
 - `check_withdraw`: with debt, `collateral_after * liquidation_threshold_bps >= debt * 10_000` else `InsufficientCollateral`. Zero-debt withdrawals are always allowed.
 - `is_liquidatable`: `collateral * liquidation_threshold_bps < debt * 10_000` (strictly below).
-- `liquidation_seize_value_e7`: `ceil(repay_value * (10_000 + bonus_bps) / 10_000)`; `seize_collateral_amount`: `ceil(seize_value * 10^decimals / collateral_price)`; the result must not exceed the position's collateral (`SeizeExceedsCollateral`).
+- Current firewall payout uses U256 and one division, `floor(repay_raw * debt_price * (10_000 + bonus_bps) * 10^collateral_decimals / (collateral_price * 10_000 * 10^debt_decimals))`. A zero payout is rejected before settlement. The recorded deployment used these legacy helpers. `liquidation_seize_value_e7`: `ceil(repay_value * (10_000 + bonus_bps) / 10_000)`; `seize_collateral_amount`: `ceil(seize_value * 10^decimals / collateral_price)`; the result must not exceed the position's collateral (`SeizeExceedsCollateral`).
 
 All multiplications and additions are checked; overflow maps to `Overflow`.
 

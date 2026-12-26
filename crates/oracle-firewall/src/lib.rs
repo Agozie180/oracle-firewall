@@ -679,24 +679,28 @@ impl OracleFirewall {
             return Err(Error::NotLiquidatable);
         }
 
-        let repay_value = guard::value_e7_ceil(
-            repay_amount,
-            borrow_price.median_e7,
-            borrow_policy.asset_decimals,
-        )
-        .map_err(Error::from)?;
-        if repay_value <= 0 {
+        // Floor once in collateral units. Rounding each USD conversion up
+        // can pay more than the configured bonus on small repayments.
+        // Debt valuation above checked debt * price fits i128 and repay <= debt.
+        // With <=18 decimals and <=15,000 bps both products fit in 202 bits.
+        let wide = |n: i128| soroban_sdk::U256::from_u128(&env, n as u128);
+        let numerator = wide(repay_amount)
+            .mul(&wide(borrow_price.median_e7))
+            .mul(&wide(
+                guard::BPS_DENOM + coll_policy.liquidation_bonus_bps as i128,
+            ))
+            .mul(&wide(guard::pow10(coll_policy.asset_decimals)?));
+        let denominator = wide(coll_price.median_e7)
+            .mul(&wide(guard::BPS_DENOM))
+            .mul(&wide(guard::pow10(borrow_policy.asset_decimals)?));
+        let seize_amount = numerator
+            .div(&denominator)
+            .to_u128()
+            .and_then(|v| i128::try_from(v).ok())
+            .ok_or(Error::Overflow)?;
+        if seize_amount == 0 {
             return Err(Error::ZeroAmount);
         }
-        let seize_value =
-            guard::liquidation_seize_value_e7(repay_value, coll_policy.liquidation_bonus_bps)
-                .map_err(Error::from)?;
-        let seize_amount = guard::seize_collateral_amount(
-            seize_value,
-            coll_price.median_e7,
-            coll_policy.asset_decimals,
-        )
-        .map_err(Error::from)?;
         if seize_amount > pos.collateral {
             return Err(Error::SeizeExceedsCollateral);
         }

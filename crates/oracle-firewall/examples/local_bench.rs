@@ -827,7 +827,9 @@ fn main() {
         "micro_scenarios": micro,
     });
 
-    let out_dir = workspace_root().join("evidence").join("benchmarks");
+    let out_dir = workspace_root()
+        .join(std::env::var_os("TEST_REPORT_DIR").unwrap_or_else(|| "evidence".into()))
+        .join("benchmarks");
     fs::create_dir_all(&out_dir).expect("create evidence/benchmarks");
     let out_path = out_dir.join("local_bench.json");
     fs::write(
