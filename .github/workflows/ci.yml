@@ -50,6 +50,10 @@ jobs:
           node --check scripts/check-readme.js
       - name: Static id cross-check + HTTP smoke test (LIVE_CHECKS=0, no network)
         run: node scripts/check-web.js
+      - name: Build Vercel dashboard and check API entry points
+        run: |
+          node scripts/build-vercel.js
+          node -e "for (const route of ['health', 'report', 'live']) require('node:assert/strict').equal(require('./api/' + route), require('./apps/web/server').handleRequest)"
       - name: README claims vs evidence files
         run: node scripts/check-readme.js
 

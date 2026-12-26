@@ -107,75 +107,77 @@ function resolveStatic(urlPath) {
   return abs;
 }
 
-function createServer() {
-  return http.createServer(async (req, res) => {
-    try {
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        sendJson(res, 405, { error: 'method_not_allowed' }, { allow: 'GET, HEAD' });
-        return;
-      }
-      const url = new URL(req.url, 'http://localhost');
-      let pathname;
-      try {
-        pathname = decodeURIComponent(url.pathname);
-      } catch {
-        // Malformed percent-encoding is a client error, not a server failure.
-        sendJson(res, 400, { error: 'invalid_path' });
-        return;
-      }
-
-      if (pathname === '/api/health') {
-        sendJson(res, 200, { ok: true, service: 'oracle-firewall-web', time: new Date().toISOString() });
-        return;
-      }
-
-      if (pathname === '/api/report') {
-        const report = getReport();
-        sendJson(res, 200, report);
-        return;
-      }
-
-      if (pathname === '/api/live') {
-        const refresh = url.searchParams.get('refresh') === '1';
-        const live = await checkLive({ force: refresh });
-        sendJson(res, 200, live);
-        return;
-      }
-
-      if (pathname.startsWith('/api/')) {
-        sendJson(res, 404, { error: 'unknown_api_route' });
-        return;
-      }
-
-      const filePath = resolveStatic(pathname);
-      if (!filePath) {
-        sendJson(res, 404, { error: 'not_found' });
-        return;
-      }
-      if (req.method === 'HEAD') {
-        fs.stat(filePath, (err, stat) => {
-          if (err) {
-            sendJson(res, 404, { error: 'not_found' });
-            return;
-          }
-          const ext = path.extname(filePath).toLowerCase();
-          res.writeHead(200, {
-            'content-type': MIME[ext] || 'application/octet-stream',
-            'content-length': stat.size,
-            'cache-control': 'no-cache',
-            ...SECURITY_HEADERS,
-          });
-          res.end();
-        });
-        return;
-      }
-      sendFile(res, filePath);
-    } catch (err) {
-      console.error(`[web] request failed: ${req.method} ${req.url}: ${err && err.stack ? err.stack : err}`);
-      if (!res.headersSent) sendJson(res, 500, { error: 'internal_error' });
-      else res.end();
+async function handleRequest(req, res) {
+  try {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      sendJson(res, 405, { error: 'method_not_allowed' }, { allow: 'GET, HEAD' });
+      return;
     }
-  });
+    const url = new URL(req.url, 'http://localhost');
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      // Malformed percent-encoding is a client error, not a server failure.
+      sendJson(res, 400, { error: 'invalid_path' });
+      return;
+    }
+
+    if (pathname === '/api/health') {
+      sendJson(res, 200, { ok: true, service: 'oracle-firewall-web', time: new Date().toISOString() });
+      return;
+    }
+
+    if (pathname === '/api/report') {
+      const report = getReport();
+      sendJson(res, 200, report);
+      return;
+    }
+
+    if (pathname === '/api/live') {
+      const refresh = url.searchParams.get('refresh') === '1';
+      const live = await checkLive({ force: refresh });
+      sendJson(res, 200, live);
+      return;
+    }
+
+    if (pathname.startsWith('/api/')) {
+      sendJson(res, 404, { error: 'unknown_api_route' });
+      return;
+    }
+
+    const filePath = resolveStatic(pathname);
+    if (!filePath) {
+      sendJson(res, 404, { error: 'not_found' });
+      return;
+    }
+    if (req.method === 'HEAD') {
+      fs.stat(filePath, (err, stat) => {
+        if (err) {
+          sendJson(res, 404, { error: 'not_found' });
+          return;
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        res.writeHead(200, {
+          'content-type': MIME[ext] || 'application/octet-stream',
+          'content-length': stat.size,
+          'cache-control': 'no-cache',
+          ...SECURITY_HEADERS,
+        });
+        res.end();
+      });
+      return;
+    }
+    sendFile(res, filePath);
+  } catch (err) {
+    console.error(`[web] request failed: ${req.method} ${req.url}: ${err && err.stack ? err.stack : err}`);
+    if (!res.headersSent) sendJson(res, 500, { error: 'internal_error' });
+    else res.end();
+  }
+}
+
+function createServer() {
+  return http.createServer(handleRequest);
 }
 
 if (require.main === module) {
@@ -202,4 +204,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createServer };
+module.exports = { createServer, handleRequest };
