@@ -62,20 +62,36 @@ Note on `T0`: the evidence manifest defines `T0 = 1,771,719,600` (00:20:00 UTC) 
 |---|---|
 | `historical.incident_window_invoke_host_function_1.horizon` | Horizon **mainnet** returns the transaction with the recorded `successful`, `ledger`, `fee_charged`, `max_fee`, source account, operation type and created time |
 | `historical.incident_window_invoke_host_function_2.horizon` | same for the second transaction |
-| `*.testnet_rpc_retention` | The testnet RPC returns `NOT_FOUND` for both mainnet hashes (documenting the rolling retention window) |
+| `*.testnet_rpc_retention` | The testnet RPC returns `NOT_FOUND` for both mainnet hashes because these are different networks. This result does not measure mainnet retention. |
 
-**Attribution caveat (verbatim from the manifest):** the public postmortems do not print these raw transaction hashes. They were located through Horizon mainnet as successful Soroban contract invocations from the incident source account inside the incident window (00:22:09Z and 00:24:27Z, shortly after the last trace observation at 00:20:00Z). Calling them "the exploit borrow transactions" is an attribution from the public timeline, not a fact asserted by the postmortem text; the verifier checks the transaction facts on Horizon, not the attribution. (SLP-0006 does print `3e81a3f7…d4657` as the exploiter's borrow, which independently corroborates that hash.)
+**Attribution caveat.** the public postmortems do not print these raw transaction hashes. They were located through Horizon mainnet as successful Soroban contract invocations from the incident source account inside the incident window (00:22:09Z and 00:24:27Z, shortly after the last trace observation at 00:20:00Z). Calling them "the exploit borrow transactions" is an attribution from the public timeline, not a fact asserted by the postmortem text; the verifier checks the transaction facts on Horizon, not the attribution. (SLP-0006 does print `3e81a3f7…d4657` as the exploiter's borrow, which independently corroborates that hash.)
 
-**State recoverability:** the victim pool's ledger keys, configuration, oracle adapter state and exact pre/post balances cannot be recovered from the public RPC infrastructure we used. The testnet RPC keeps a rolling window (~120,960 ledgers) and the incident ledgers are ~61.34M; mainnet archive snapshots were not obtained. This project therefore performs a **mechanism replay on its own contracts**, not a fork.
+### Mainnet archive checks
+
+On 26 December 2026 we compared the two mainnet ledger metadata files below with the [Stellar history checkpoint ending at 61,340,415](https://history.stellar.org/prd/core-live/core_live_001/history/03/a7/fa/history-03a7faff.json). [SLP-0006](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0006.md) identifies the second transaction as the XLM borrow. The earlier invocation is included for context.
+
+| Mainnet ledger and AWS metadata | Prior entries | Updated | Created | Operation events | Diagnostic events |
+|---|---:|---:|---:|---:|---:|
+| [61,340,384](https://aws-public-blockchain.s3.amazonaws.com/v1.1/stellar/ledgers/pubnet/FC5873FF--61312000-61375999/FC58051F--61340384.xdr.zst) | 6 | 6 | 0 | 2 | 33 |
+| [61,340,408](https://aws-public-blockchain.s3.amazonaws.com/v1.1/stellar/ledgers/pubnet/FC5873FF--61312000-61375999/FC580507--61340408.xdr.zst) | 5 | 5 | 2 | 2 | 39 |
+
+**How to interpret the counts.** We decoded each compressed ledger as a Stellar `LedgerCloseMetaBatch` and matched the transaction hash in the manifest. The ledger header and transaction result pair matched the corresponding Stellar history records byte for byte. Entry counts cover the individual operation. Diagnostic counts cover the transaction. The comparison does not independently authenticate all diagnostic fields.
+
+**Coverage.** The [preceding checkpoint](https://history.stellar.org/prd/core-live/core_live_001/history/03/a7/fa/history-03a7fabf.json) ends at 61,340,351. All 36 distinct nonzero current and snapshot bucket references across its live and hot archive lists returned HTTP 200 to HEAD requests. Their reported compressed lengths totalled 4,296,103,476 bytes. We checked headers only. The [AWS public ledger dataset](https://stellar.org/blog/developers/rpc-now-with-infinite-scroll) listed all 57 sequences from 61,340,352 through 61,340,408 inclusive. We decoded the two ledger files linked above.
+
+**Verification scope.** From the repository root, run `npm ci --prefix tools` and `node tools/check-history.js` to compare Stellar history with Horizon. That checker verifies the headers, transaction results, fees and close times. The AWS metadata counts and bucket availability checks above were separate research observations.
+
+**Remaining gap.** A record of changed entries omits state that the operation only read. We have not reconstructed the exact pre-borrow pool, deployed code, oracle configuration or balances, including earlier changes within the same ledger. The demo runs on the project's own contracts and synthetic positions.
 
 ## 6. What the project reconstructed
 
-### 6.1 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 5 tests)
+### 6.1 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 6 tests)
 
 Fixture: the four Reflector USTRY observations are hard-coded in `crates/oracle-firewall/tests/common/mod.rs`; `trace_fixture_matches_documented_provenance` asserts they match the published raw values and timestamps. Our contracts run with 3 oracle sources, 25% breaker, 5% spread/deviation caps, 70% max LTV, 80% liquidation threshold, 5% liquidation bonus, 60 s staleness, $10,000 minimum reported depth, XLM $0.1609348, USDC $1.00.
 
 | Test | What it shows |
 |---|---|
+| `matched_price_history_control` | Both local pools reject at the honest price. After the jump, only the pool without a previously accepted price pays out. |
 | `trace_fixture_matches_documented_provenance` | The hard-coded trace equals the documented raw values/timestamps |
 | `incident_replay_protected_rejects_while_baseline_pool_is_drained` | Protected `borrow_checked` rejects the inflated borrow (code 12); the unprotected baseline pool pays out 150,000 USDC; honest restore works |
 | `single_compromised_source_is_rejected_by_median_deviation_and_spread` | One lying source is rejected (code 11) when the others stay honest |
@@ -102,7 +118,7 @@ End state read live from the SACs: baseline pool USDC **200,000 -> 50,000**; att
 | Oracle | Reflector DEX feed consumed by the pool's oracle configuration | Our own 3-source `oracle-registry` (not Reflector; does not read SDEX) |
 | Price trace | Four published USTRY observations, $1.0574 -> $106.7373 | Same four values/timestamps, hard-coded and provenance-checked |
 | Collateral / borrow | Real attacker position, ~61.25M XLM + 1.0M USDC borrowed | 100,000 USTRY collateral; 150,000 USDC borrow attempt |
-| Victim balances | Not recovered | Synthetic test SAC balances (1,000,000-scale testnet) |
+| Victim balances | Complete balances not reconstructed | Synthetic test SAC balances (1,000,000-scale testnet) |
 | Assets | Real XLM, USDC, USTRY | Our own test SACs `XBGB0XLM`, `UBGB0USDC`, `SBGB0USTRY` |
 | Baseline | The victim pool as configured | Our own `lending-pool` with guard = operator key (no oracle/LTV checks) |
 | What it demonstrates | - | The same price trace that drained an unchecked pool is rejected before any value moves when the firewall is in path |

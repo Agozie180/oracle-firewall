@@ -64,7 +64,7 @@ All facts below are **VERIFIED FACT** from the Stellar Developers *"Oracle Provi
 | No external audit/formal verification | Audited protocol components | Unknown bugs may remain | Commission audit / formal verification of `guard-core` arithmetic and state transitions |
 | Not a drop-in Blend pool | Native pool risk module | Integration requires a guard-pattern pool or a Blend-compatible adapter | Adapter design in `INTEGRATION.md`; reference pool demonstrates the guard pattern |
 | No monitoring/alerting product | Incident-response platforms | Rejections are on-chain events but nobody is paged | Index `fw,rejected` events in an alerting pipeline |
-| Not hosted publicly | Live oracle dashboards | Judges must run one local command | Local run is zero-dependency; hosting is an owner decision |
+| Public dashboard | Hosted oracle dashboards | [Open the dashboard](https://oracle-firewall.vercel.app/) | Recorded evidence remains available locally during outages. |
 
 ## 7. Conclusion
 

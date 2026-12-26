@@ -1,5 +1,9 @@
 # Demo Script
 
+[Watch the demo on YouTube](https://youtu.be/h2cJSEkttzU) | [Open the dashboard](https://oracle-firewall.vercel.app/)
+
+The recording introduces the testnet prototype, shows the incident replay and ends with the local price-history comparison and verification command. The longer script below is for a live presentation.
+
 A 3-minute live walkthrough for judges, plus a 30-second "hero" check and a fallback if the network is unavailable. The dashboard is honest by construction: every panel is labelled **Recorded**, **Historical fixture**, **Live read** or **Not claimed**. Do not describe it as production-ready or say the original exploit would have been prevented.
 
 Static captures of this exact local dashboard (four 1440 x 1000 screenshots and a five-frame incident-lab GIF, taken 2026-12-22 UTC) are committed under `docs/assets/` and shown at the top of the README. They are reference captures, not a substitute for running the live panel yourself.
@@ -69,13 +73,13 @@ If those four things land, the rest of the demo is confirmation.
 ### 2:30-3:00 - Developer adoption and limits
 
 - Scroll to **Integrate** (`#integrate`): guard pattern (pool risk functions callable only by the firewall), `borrow_checked` returns a Decision and emits `fw,rejected` with no funds moved, strict `borrow` reverts. Mention `docs/INTEGRATION.md` for the full guide and the Blend adapter sketch (design only, not built).
-- Scroll to **Limitations** (`#limits`) and name the big ones: single admin key, first observation has no breaker baseline, gradual inflation passes the single-step breaker, self-reported depth, colluding quorum, no audit, testnet only, replay not fork. Say: "This is an unaudited testnet prototype. It is not production-ready and we do not claim it would have prevented the original exploit."
+- Open [README section 11](../README.md#11-limitations) and name the big ones: single admin key, first observation has no breaker baseline, gradual inflation passes the single-step breaker, self-reported depth, colluding quorum, no audit, testnet only, replay not fork. Say: "This is an unaudited testnet prototype. It is not production-ready and we do not claim it would have prevented the original exploit."
 
 ## Fallback: offline or RPC trouble
 
 - If the live panel shows an error, say so: the dashboard is designed to show the error rather than substitute recorded values. The recorded evidence, the lab, the incident section and the verifier's last report still render.
 - Run `LIVE_CHECKS=0 node apps/web/server.js` to demonstrate offline mode: `/api/live` reports `disabled: true` and the live panel says so.
-- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 229 README checks).
+- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 233 README checks).
 - If the verifier fails because the evidence TTL is close to 30 days, run `node tools/extend-evidence-ttl.js` first (the recorded extension charged 25,012,362,111 stroops) and then re-run the verifier. If the testnet RPC is down, report that honestly; do not edit evidence by hand.
 
 ## Optional 2-4 minute recording outline
@@ -94,7 +98,7 @@ Keep the recording to the real UI and the real command output. Do not add simula
 
 | Question | Answer |
 |---|---|
-| Is this a fork of the victim pool? | No. The four USTRY trace values are real historical values; the contracts, positions and balances are our own synthetic testnet contracts. The victim state is not recoverable. |
+| Is this a fork of the victim pool? | No. The four USTRY trace values are real historical values; the contracts, positions and balances are our own synthetic testnet contracts. The [mainnet archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) confirmed transaction-level changes. Full pool state remains unverified. |
 | Is the baseline Blend V2? | No. It is our own `lending-pool` deployed with the operator as guard, so it performs no oracle or LTV checks. |
 | Did you prevent the 2026 exploit? | No. We demonstrate that the same price trace is rejected before value moves when the firewall is in path. That is a mechanism replay, not a prevention claim. |
 | Why not just use RedStone/Chainlink/Reflector? | They deliver prices; they do not decide whether a price is safe to lend against, and a quorum-wide bad print defeats outlier filters. See `docs/COMPETITIVE_ANALYSIS.md`. |

@@ -117,4 +117,4 @@ Prices arrive with per-source `decimals` and are normalised to 7 decimals inside
 
 - All transactions submitted by this project are on **Stellar testnet**, against contracts and test SACs deployed by this project from friendbot-funded keys.
 - The YieldBlox / Blend V2 incident is a third-party mainnet event. This project never calls, modifies, or transacts against that protocol or any third-party protocol, and never manipulates a real market.
-- Mainnet access is read-only: Horizon queries for the historical incident transactions and public exchange candle downloads for XLM.
+- Mainnet access is read-only: Stellar history, AWS ledger metadata, Horizon queries for the historical incident transactions and public exchange candle downloads for XLM.

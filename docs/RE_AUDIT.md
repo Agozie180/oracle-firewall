@@ -1,5 +1,7 @@
 # Re-Audit, End-to-End Retest, Breakage Analysis and Score
 
+> **Historical audit.** Counts, publication status and owner decisions below describe the audited revision. As of 26 December 2026, the [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. See the [current review](REVIEW.md) and [mainnet archive findings](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for subsequent evidence.
+
 Audit window: **2026-12-21 14:20 UTC to 2026-12-22 10:10 UTC**. Scope: the repository at `785d6dd` (Rust contracts, pure risk core, tests, testnet evidence, verifier, dashboard, scripts, CI, documentation), re-read end to end, re-tested against the live Stellar testnet and mainnet Horizon, and attacked with the question: *what breaks it, what is the score, and what can be fixed without invalidating the pinned testnet evidence?*
 
 This is an **internal self-audit**, not an independent security audit and not formal verification. It follows [`FINAL_AUDIT.md`](FINAL_AUDIT.md) and [`AUDIT.md`](AUDIT.md); earlier findings still stand unless this document says otherwise. No third-party protocol was targeted, no mainnet transaction was signed, and no secret is printed here.

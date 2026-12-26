@@ -27,7 +27,7 @@ Every material statement in this repository's research and planning docs carries
 
 The detailed rule-to-evidence mapping is in [`HACKATHON_REQUIREMENTS.md`](HACKATHON_REQUIREMENTS.md).
 
-**OPEN QUESTION (owner decision, blocking eligibility):** the official rules require the repository to be **public** by the deadline. The repository is currently **private** by the owner's earlier instruction. It must be made public (or the submission cannot be eligible) before 2026-12-29 20:00 UTC; this repository does not change visibility on its own.
+**26 December update.** The [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. Eligibility remains a separate determination.
 
 ---
 
@@ -47,9 +47,9 @@ Findings:
 - **VERIFIED FACT (SLP-0006, quoting the Script3 incident report)** - The attacker borrowed about **61.3M XLM** and **1.01M USDC** against inflated USTRY collateral; SLP-0006 links the exploiter's borrow transaction `3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657`. The pool was placed on ice and validators quarantined attacker accounts at the overlay layer; SLP-0006 says the quarantine locked roughly **48M XLM**.
 - **VERIFIED FACT (0xdefence, BlockSec, Olympix)** - Borrowed amounts are estimated at about **61.25M XLM and 1.0M USDC**; loss estimates range from **$10.2M** (Olympix) to **$10.86M** (BlockSec headline "$10M+"). These are third-party estimates; we did not re-measure them.
 - **VERIFIED FACT (BlockSec, Olympix)** - Public analyses attribute the failure to **oracle configuration / risk controls at the pool level** (the pool accepted a spot price from a thin market as collateral valuation), not to a bug in Blend V2's core contracts.
-- **VERIFIED FACT (our own Horizon queries, re-checked by `tools/verify-evidence.js`)** - Two successful `invoke_host_function` transactions from the incident source account exist on mainnet: `ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff` (ledger 61,340,384, 00:22:09Z) and `3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657` (ledger 61,340,408, 00:24:27Z). **Attribution caveat:** the postmortems do not print these raw hashes; they were located through Horizon as successful invocations from the incident source account in the minutes after the last trace observation. Calling them the exploit borrows is an attribution from the public timeline, and the verifier checks only the on-chain facts.
+- **VERIFIED FACT (our own Horizon queries, re-checked by `tools/verify-evidence.js`)** - Two successful `invoke_host_function` transactions from the incident source account exist on mainnet: `ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff` (ledger 61,340,384, 00:22:09Z) and `3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657` (ledger 61,340,408, 00:24:27Z). **Attribution caveat:** the postmortems do not print these raw hashes; they were located through Horizon as successful invocations from the incident source account in the minutes after the last trace observation. [SLP-0006](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0006.md) identifies the second hash as the XLM borrow. The first invocation remains contextual evidence.
 - **REASONABLE INFERENCE** - The oracle "told the truth" about the manipulated market: the failure was not a wrong number in isolation, but the absence of an economic sanity layer between the oracle reading and the lending decision.
-- **OPEN QUESTION** - The exact configuration of the victim pool (oracle adapter, parameters, ledger keys, pre/post balances) is not public in the sources we read and cannot be recovered from the public RPC (the incident ledger 61,340,384 predates the testnet RPC window and mainnet archive snapshots were not obtained). We do not claim a state-level fork.
+- **OPEN QUESTION** - The [archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) recovered transaction metadata. The exact pre-borrow configuration, position and reserves remain unverified.
 
 The full timeline and what our reconstruction does and does not reproduce is in [`INCIDENT_ANALYSIS.md`](INCIDENT_ANALYSIS.md).
 
@@ -138,20 +138,18 @@ How this project maps to that guidance:
 | Question | Answer | Basis |
 |---|---|---|
 | Is the problem real and recent enough for this circuit? | **GO** | 2026-02-22 incident, SLP-0006 Final, public loss estimates $10M+ |
-| Can a testnet prototype be built and verified inside the submission window? | **GO** | 4 crates, 100 tests, live testnet E2E and 141/141 live verifier checks already exist |
+| Can a testnet prototype be built and verified inside the submission window? | **GO** | 4 crates, 104 tests in the review run, live testnet E2E and 141/141 live verifier checks already exist |
 | Is the scope honest for a hackathon prototype? | **GO, with explicit limits** | No external audit, no TWAP, single admin key, synthetic replay not a fork - all disclosed |
 | Can judges confirm the core claims without trusting us? | **GO** | One command re-reads live testnet RPC/Horizon state; contract IDs and tx hashes are public |
-| Is the repository eligible as it stands? | **NO-GO until owner decision** | Rules require a **public** repository; it is currently private by the owner's instruction |
+| Is the repository public? | **YES** | Verified 26 December. See the [submission checklist](HACKATHON_REQUIREMENTS.md#4-submission-checklist). |
 | Is it production-ready? | **NO** | Pre-audit prototype; not deployed to mainnet; not production-ready |
 
-Overall: **GO for a testnet hackathon submission that states its limits; NO-GO for any production or "prevents the exploit" claim.** The only blocking eligibility item is the repository visibility decision.
+Overall: **GO for a testnet hackathon submission that states its limits; NO-GO for any production or "prevents the exploit" claim.**
 
 ---
 
 ## 9. Open questions
 
-1. Repository visibility: public (rules requirement) vs private (owner instruction) - owner decision needed before 2026-12-29 20:00 UTC.
-2. Should the demo be hosted at a public URL, or is the local run command plus repository enough? (Rules accept either a live link or clear run instructions; video is optional.)
-3. Which provider adapter should be built first for a real integration: SEP-40 (Reflector/RedStone), Chainlink `data_id`, or Pyth pull?
-4. How would the firewall's accepted-price state and policy be bootstrapped safely for a newly listed thin-market asset (first-observation problem)?
-5. Whether a production version should move policy checks into a Blend-compatible oracle adapter or remain a guard contract in front of a pool.
+1. Which provider adapter should be built first for a real integration: SEP-40 (Reflector/RedStone), Chainlink `data_id`, or Pyth pull?
+2. How would the firewall's accepted-price state and policy be bootstrapped safely for a newly listed thin-market asset (first-observation problem)?
+3. Whether a production version should move policy checks into a Blend-compatible oracle adapter or remain a guard contract in front of a pool.

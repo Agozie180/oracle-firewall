@@ -18,6 +18,10 @@
 
 <p align="center"><strong>Built for Stellar Hacks: Full Orbit</strong></p>
 
+**[Watch the demo on YouTube](https://youtu.be/h2cJSEkttzU)** &nbsp; | &nbsp; **[Open the dashboard](https://oracle-firewall.vercel.app/)**
+
+Follow the 150,000 USDC loan request through the price spike, then compare two local pools with different price histories.
+
 ## Evidence at a glance
 
 | What to verify | Result | Records |
@@ -35,7 +39,7 @@ Run `node tools/check-review.js` offline to check the records against the logs a
 
 ## Screenshots
 
-Real captures of the local dashboard (`node apps/web/server.js`) with the committed testnet evidence loaded. The read-only live panel is fetched from public Stellar endpoints at capture time, so its values change between runs. Screenshots are 1440 x 1000. The capture command and requirements are documented in `docs/DEMO.md`.
+Captures from the 22 December 2026 version of the local dashboard (`node apps/web/server.js`) with the committed testnet evidence loaded. The read-only live panel is fetched from public Stellar endpoints at capture time, so its values change between runs. Screenshots are 1440 x 1000. The capture command and requirements are documented in `docs/DEMO.md`.
 
 ![Dashboard hero: "The oracle was right. The pool still wasn't safe." beside recorded testnet stats (141 of 141 verifier checks, 126 of 126 assertions, 112 submitted transactions, 0 vs 150,000 USDC paid to the attacker)](docs/assets/screenshots/01-dashboard-hero.png)
 
@@ -189,13 +193,14 @@ Source: 0xdefence trace; asserted by `crates/oracle-firewall/tests/incident.rs::
 | Local fixture (`tests/incident.rs`) | 3 sources, 25% breaker, 5% caps, 70% LTV, 80% threshold, 5% bonus, 60 s staleness, $10,000 depth floor, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
 | Testnet replay | 300 s staleness, $1,000,000 reported depth, 100,000 USTRY collateral, 150,000 USDC borrow attempt |
 | Historical mainnet transactions | Verified at ledgers 61,340,384 and 61,340,408 against the Stellar history archive and Horizon |
+| Mainnet transaction metadata | Decoded both archived ledgers. Their headers and transaction results matched Stellar history byte for byte. See the [archive checks](docs/INCIDENT_ANALYSIS.md#mainnet-archive-checks). |
 | Exact historical victim-pool reconstruction | **Not yet verified.** The replay uses our own contracts and synthetic positions. |
 
 [SLP-0006](https://github.com/stellar/stellar-protocol/blob/master/limits/slp-0006.md) identifies the [transaction at ledger 61,340,408](https://horizon.stellar.org/transactions/3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657) as the XLM borrow. The earlier transaction is a separate invocation from the same account. The public [mainnet checkpoint ending at 61,340,415](https://history.stellar.org/prd/core-live/core_live_001/history/03/a7/fa/history-03a7faff.json) covers both ledgers. Its closing state is later than the borrow.
 
 To check the records from the repository root, install the pinned dependencies with `npm ci --prefix tools` and run [`node tools/check-history.js`](tools/check-history.js). This read-only check compares the archived ledger headers and result sets with their recorded hashes, checks transaction status, fees and close times, and compares both transaction results byte for byte with Horizon.
 
-An exact reconstruction would require the deployed contract code and the pool, position and oracle state immediately before the borrow, including any earlier changes in the same ledger. We have not reproduced that state or matched the resulting balance changes. Testnet retention says nothing about mainnet archive availability.
+An exact reconstruction would require the deployed contract code and the pool, position and oracle state immediately before the borrow, including any earlier changes in the same ledger. We have not reproduced that state or matched the resulting balance changes. The earlier checkpoint and all 57 subsequent ledger files through the borrow were located. Only the two incident metadata files were decoded in this review.
 
 ### 5.3 Local incident tests (`crates/oracle-firewall/tests/incident.rs`, 6 tests)
 
@@ -455,7 +460,7 @@ Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones tha
 6. **The breaker has a real false-positive cost.** On 721 daily real XLM closes the 25% breaker rejected 9 days (1.248%) of genuine large moves. Intraday syncing changes which moves are compared.
 7. **No external audit, no formal verification, no mainnet deployment, no monitoring or incident runbook.** This is a pre-audit testnet prototype.
 8. **Not a drop-in Blend pool.** The guard pattern is demonstrated on our own reference pool; a Blend-compatible adapter is future work.
-9. **Replay, not fork.** We did not recover the victim pool's state; the trace values are real historical values replayed on synthetic contracts, positions and balances. The baseline pool is our own contract, not Blend V2.
+9. **Replay, not fork.** We recovered transaction-level changes but have not reconstructed the full pool state; the trace values are real historical values replayed on synthetic contracts, positions and balances. The baseline pool is our own contract, not Blend V2.
 10. **Incident attribution and loss figures are third-party.** The two mainnet hashes were located via Horizon from the incident source account in the incident window; the verifier checks transaction facts, not attribution. Loss figures ($10.2M-$10.86M) are quoted, not re-measured.
 11. **Synthetic unsafe scenarios were written by us.** 11,536/11,536 rejections show the controls work on those faults; they are not evidence about unknown attack patterns.
 12. **Registry accepts non-monotonic timestamps.** An older timestamp can overwrite a slot; it is rejected at use if stale. Future timestamps fail the call.
@@ -464,7 +469,7 @@ Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones tha
 15. **Evidence depends on public infrastructure and time.** The verifier needs network access to public RPC/Horizon and at least 30 days of TTL remaining; the archive and TTL extension mitigate RPC pruning but the verifier still trusts those endpoints to answer honestly.
 16. **Latency figures are wall-clock polling measurements**, not validator execution times. Local benchmark figures are native-host estimates, not testnet or mainnet costs.
 17. **Testnet keys are unencrypted** in the gitignored `testnet-keys/keys.json`; they are testnet-only and have no value. Never commit them.
-18. **The dashboard is a local tool.** `/api/live?refresh=1` allows unauthenticated refreshes subject to a cooldown; bind to loopback or put a rate-limited reverse proxy in front.
+18. **Public dashboard.** Vercel serves the dashboard and read-only API. The live endpoint uses an in-memory cooldown per instance. No deployment-wide rate limit was verified.
 
 ## 12. Judging rubric map
 
@@ -501,7 +506,10 @@ docs/AUDIT.md                earlier internal self-audit A-1..A-16
 docs/FINAL_AUDIT.md          hostile final audit: CONFIRMED / NOT REPRODUCED / NEEDS OWNER DECISION
 docs/RE_AUDIT.md             re-audit, end-to-end retest, breakage analysis, self-score, N-01..N-09 fixes
 docs/INTEGRATION.md          developer integration guide
-docs/DEMO.md                 3-minute demo script
+docs/DEMO.md                 YouTube demo and 3-minute live presentation script
+docs/REVIEW.md               review findings and verification commands
+tools/check-history.js       read-only mainnet archive and Horizon checks
+evidence/review/             104-test run, dataset evaluation, live checks and hashes
 docs/assets/logo.svg         logo used by README and dashboard
 docs/assets/screenshots/     real 1440 x 1000 PNG captures of the local dashboard
 docs/assets/incident-lab.gif real dashboard capture: incident lab, protected vs baseline
@@ -546,22 +554,22 @@ cargo run -p oracle-firewall --example local_bench
 
 Rebuilding the full testnet evidence creates new contracts and spends testnet fees. It requires a funded testnet admin account and its key in `testnet-keys/keys.json`. See `docs/METHODOLOGY.md` section 7. Run `node tools/e2e-testnet.js`, then archive the receipts with `node tools/archive-rpc-evidence.js`. Review the simulated fee with `node tools/extend-evidence-ttl.js --dry-run` before running `node tools/extend-evidence-ttl.js`. Finish with `node tools/build-manifest.js` and `node tools/verify-evidence.js`. Do not hand-edit the generated manifest.
 
-CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, dashboard checks and README check; `.github/workflows/verify-evidence.yml` runs live verification on demand or weekly. Earlier GitHub Actions runs are historical checks on earlier commits and do not verify this current worktree. The current local evidence report records `node tools/verify-evidence.js` at 2026-12-22T18:46:39.563Z (141/141). The deployed WASM artifacts match the committed manifest and live testnet according to that report. Run CI against the exact commit before treating it as CI-verified.
+CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS syntax checks, dashboard checks and README check; `.github/workflows/verify-evidence.yml` runs live verification on demand or weekly. Earlier GitHub Actions runs are historical checks on earlier commits and do not verify this current worktree. The original dashboard evidence report records `node tools/verify-evidence.js` at 2026-12-22T18:46:39.563Z (141/141). The deployed WASM artifacts match the committed manifest and live testnet according to that report. Run CI against the exact commit before treating it as CI-verified.
 
 ## 15. Safety, scope and owner decisions
 
-- **No mainnet transactions.** No third-party protocol was called, modified or targeted. Mainnet access is limited to read-only Horizon queries for the two incident transactions.
+- **No mainnet transactions.** No third-party protocol was called, modified or targeted. Mainnet research uses read-only Horizon queries, Stellar history files and public ledger metadata.
 - **No real assets.** All test assets are our own testnet SACs. Testnet keys are testnet-only and gitignored.
 - **No production-readiness or prevention claim.** This is an unaudited prototype. It does not claim the original exploit would have been prevented.
 - **Disclosure.** See [`SECURITY.md`](SECURITY.md).
 
-**Owner decisions still open** (details in [`docs/HACKATHON_REQUIREMENTS.md`](docs/HACKATHON_REQUIREMENTS.md) section 5 and [`docs/FINAL_AUDIT.md`](docs/FINAL_AUDIT.md) section 3):
+**Project status on 26 December 2026**
 
 | ID | Decision | Status / default |
 |---|---|---|
-| OD-1 | **Repository visibility.** DoraHacks rules require a public repository; this repository is currently private by the owner's instruction. | **Blocking eligibility.** No visibility change is made without explicit owner approval. Command to make it public is in `docs/HACKATHON_REQUIREMENTS.md` section 4. |
-| OD-2 | Hosted demo link vs local run command. | Local run command only; rules accept either. |
-| OD-3 | Optional 2-4 minute demo video. | Not recorded; script in `docs/DEMO.md`. |
+| OD-1 | Repository visibility | Public [GitHub repository](https://github.com/Agozie180/oracle-firewall). |
+| OD-2 | Hosted demo | [Open the dashboard](https://oracle-firewall.vercel.app/) or run `node apps/web/server.js` locally. |
+| OD-3 | Demo video | [Watch the demo on YouTube](https://youtu.be/h2cJSEkttzU) or use the [presentation guide](docs/DEMO.md). |
 | OD-4 | Evidence TTL renewal. | Re-run `node tools/extend-evidence-ttl.js` only after checking the simulated network fee; the latest recorded extension cost 25,012,362,111 stroops. Re-run the verifier if TTL falls below 30 days. |
 | OD-5 | Mainnet deployment / production use. | Not planned; requires audit and hardening first (`docs/IMPLEMENTATION_PLAN.md` section 4). |
 

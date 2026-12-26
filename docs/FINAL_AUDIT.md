@@ -1,5 +1,7 @@
 # Hostile Final Audit
 
+> **Historical audit.** Counts, publication status and owner decisions below describe the audited revision. As of 26 December 2026, the [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. See the [current review](REVIEW.md) and [mainnet archive findings](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for subsequent evidence.
+
 Audit date: **2026-12-21**. Scope: the whole repository at the commit that adds this document - Rust contracts, pure risk core, tests, evidence pipeline, verifier, dashboard, scripts, CI workflows and documentation - attacked with the question *"what would make a judge, an integrator or an attacker distrust or break this?"*. This is an internal adversarial review, **not** an external security audit. Earlier findings A-1..A-16 in [`AUDIT.md`](AUDIT.md) still stand; this document does not contradict them.
 
 > **Historical snapshot.** Numbers and CI runs below are those observed on 2026-12-21 for this audit. The 2026-12-22 re-audit in [`RE_AUDIT.md`](RE_AUDIT.md) superseded the then-current counts with 71 dashboard checks and 228 README checks; the current README consistency check has since increased to 229. The latest CI run listed here is 51030733883 on `9f15c2b` (green, 2026-12-22), and does not verify later worktree changes.

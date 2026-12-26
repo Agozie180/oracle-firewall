@@ -1,18 +1,18 @@
 # Methodology: Evidence, Testing, Data and Benchmarks
 
-This document explains how every number in this repository was produced, what is real and what is synthetic, and how to reproduce or independently check each claim. The single verification command is:
+This document explains how every number in this repository was produced, what is real and what is synthetic, and how to reproduce or independently check each claim. Run the following command to verify the dashboard’s recorded deployment.
 
 ```
 node tools/verify-evidence.js
 ```
 
-It re-reads live Stellar testnet RPC and Horizon state and compares it with `evidence/manifest.json`, overwriting `evidence/verification_report.json` and exiting non-zero on any mismatch. Details are in section 8.
+It re-reads live Stellar testnet RPC and Horizon state and compares it with `evidence/manifest.json`, overwriting `evidence/verification_report.json` and exiting non-zero on any mismatch. Details are in section 8. To preserve the original report, use a separate output path as shown in the [review guide](REVIEW.md#evidence-and-reproduction). The original dashboard run contains 100 Rust tests. The [review run](../evidence/review/test_report.json) contains 104. See the [archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for the separate mainnet research.
 
 ## 1. Evidence map
 
 | Evidence | Produced by | What it contains |
 |---|---|---|
-| `evidence/test_report.json` + `evidence/test_run.log` | `node scripts/run-tests-and-collect.js` | All 100 Rust test functions (0 failed), per-suite counts, and a 25,410-case accounting of generated/replayed cases. |
+| `evidence/test_report.json` + `evidence/test_run.log` | `node scripts/run-tests-and-collect.js` | The original 100 Rust test functions (0 failed), per-suite counts, and a 25,410-case accounting of generated/replayed cases. |
 | `evidence/dataset_eval.json` | `cargo run -p oracle-firewall --example dataset_eval` | Evaluation over 721 days of real XLM data: 15,862 dataset-derived cases and 16 unsafe scenarios × 721 days = 11,536 synthetic-fault cases. |
 | `evidence/benchmarks/local_bench.json` | `cargo run -p oracle-firewall --example local_bench` | Local Soroban-native-host metered instructions, memory, ledger entries, SDK fee estimates, and a 27-case micro-scenario matrix. |
 | `evidence/testnet_e2e.json` | `node tools/e2e-testnet.js` | One live Stellar testnet run: WASM uploads, deployments, test SACs, **113 transaction records** (112 landed: 110 successful + 2 expected-failure direct-bypass attempts; 1 strict-entry rejection observed at simulation only) with real hashes, status, ledger, simulation resources, charged fees, wall-clock latency, balances, and 32 expected-vs-actual assertions. |
@@ -141,7 +141,7 @@ The run also executes read-only balance snapshots at each phase boundary (after 
 
 ### 5.3 Historical incident methodology
 
-- The victim pool's state is **not** reconstructed: the third-party pool's ledger keys, configuration and balances cannot be recovered from the public RPC infrastructure used here. The Soroban testnet RPC retains only a rolling window (observed retention 120,960 ledgers, oldest ~6,208,350 and latest ~6,329,309 on 2026-12-20, while the incident ledgers are 61,340,384 and 61,340,408) and returns `NOT_FOUND` for the incident transactions. This is re-observed live by the verifier.
+- The [mainnet archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) document the recovered transaction metadata and the remaining gap in exact pre-borrow state.
 - Horizon **mainnet** keeps full history and confirms two successful `invoke_host_function` transactions from the incident source account during the incident window:
   - `ae721cacee382bdecac8d2c47286ecd42cb4711f658bb2aec7cba60dc64a31ff` — ledger 61,340,384, `2026-02-22T00:22:09Z`, fee charged 40,734 stroops, max fee 52,366, source `GBO7VUL2TOKPWFAWKATIW7K3QYA7WQ63VDY5CAE6AFUUX6BHZBOC2WXC`;
   - `3e81a3f7b6e17cc22d0a1f33e9dcf90e5664b125b9e61f108b8d2f082f2d4657` — ledger 61,340,408, `2026-02-22T00:24:27Z`, fee charged 532,048 stroops, max fee 616,598, same source.
@@ -213,7 +213,7 @@ Caveats on reproducibility:
 6. **Live state**: SAC `balance()` for every holder in the final snapshot must equal the recorded ending balances; firewall `stats` must match the recorded accepted/rejected/price_syncs counters; the pool's `liquidity(usdc)` must match the recorded liquidity.
 7. **State assertions**: manifest assertions (e.g. protected pool USDC = 300,000 + 20 repaid; attacker USDC = 200,000 + 150,000 from the baseline pool only) are re-checked against live balances.
 8. **Evidence lifetime**: the TTL-extension transaction must be SUCCESS on Horizon testnet at the recorded ledger, source account and fee, and on RPC while retained (otherwise cleanly `NOT_FOUND` with tx ledger below live `oldestLedger`). Each of the 20 extended ledger entries (looked up by its recorded XDR key) must still exist with `liveUntilLedgerSeq` at least the recorded extended value and at least 30 days of ledgers (518,400 at 5 s/ledger) remaining.
-9. **Historical incident**: Horizon mainnet for each incident transaction (successful, ledger, fee_charged, max_fee, source_account, created_at); testnet RPC `getTransaction` for the same hashes must return `NOT_FOUND` (documenting the retention limitation).
+9. **Historical incident**: Horizon mainnet for each incident transaction (successful, ledger, fee_charged, max_fee, source_account, created_at); testnet RPC `getTransaction` for the same hashes must return `NOT_FOUND` because they are mainnet hashes. This cross-network lookup cannot establish how long mainnet history is retained.
 10. **Evidence consistency**: SHA-256 of the evidence files referenced by the manifest must match the files on disk, including `rpc_archive.json` and `ttl_extension.json`.
 
 The report is written to `evidence/verification_report.json`. Any failed check makes the command exit with status 1. The verifier contains no hard-coded transaction outcomes: it decodes the chain responses/archive and compares them to the manifest. The RPC-pruning fallback path was also exercised locally by simulating `NOT_FOUND` (and an `oldestLedger` above all recorded tx ledgers) while keeping Horizon and live ledger entries real: 141/141 checks passed with all 112 transactions reported as pruned-and-Horizon-confirmed and key outcomes read from the archive. That simulation was a local test only, not committed evidence.

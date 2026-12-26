@@ -1,6 +1,6 @@
 # Hackathon Requirements and Compliance
 
-Event: **Stellar Hacks: Full Orbit** (DoraHacks). Rules checked on **2026-12-21** at <https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules> and <https://dorahacks.io/hackathon/stellar-hacks-full-orbit>; repository status, check counts and CI runs re-checked on **2026-12-22**. Claim labels follow [`RESEARCH.md`](RESEARCH.md).
+The rules and rubric below reflect the [DoraHacks rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) as read on 21 December 2026. The project links and evidence were reviewed on 26 December. The current cutoff, eligibility and submission form were not independently verified.
 
 ## 1. Official rules (as read on 2026-12-21)
 
@@ -34,18 +34,18 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Public repository | **NOT MET - NEEDS OWNER DECISION** | `gh repo view` reports `isPrivate: true`, `visibility: PRIVATE` for `Agozie180/oracle-firewall`. Rules require public. Do not change without owner approval. |
+| Public repository | Verified public | [public repository](https://github.com/Agozie180/oracle-firewall) |
 | Running on Stellar testnet | **MET** | 4 contracts deployed on testnet with contract IDs and 112 landed transactions; see `evidence/manifest.json`, `evidence/testnet_e2e.json`, README contract table. |
 | Contract IDs or transaction hashes | **MET** | README tables; `evidence/manifest.json` (`deployed_contracts`, `key_transactions`, `historical_incident.verified_transactions`). |
 | Clear run instructions | **MET** | README quick start: `node apps/web/server.js` for the dashboard, `node tools/verify-evidence.js` for live verification; `docs/METHODOLOGY.md` §7 for the full rebuild. |
-| Live link | **NOT PROVIDED** | Optional alternative to run instructions. The dashboard runs locally with zero npm dependencies. Hosting is an owner decision. |
-| Demo video | **NOT PROVIDED** (optional) | Script available in [`DEMO.md`](DEMO.md). |
+| Live link | Available | [Vercel dashboard](https://oracle-firewall.vercel.app/) |
+| Demo video | Available | [YouTube demo](https://youtu.be/h2cJSEkttzU) and [presentation guide](DEMO.md) |
 | Work inside submission window | **MET** | Commit dates above; no earlier history in the repository. |
 | No secrets committed | **MET (checked)** | `testnet-keys/` and `.env*` are gitignored (`.env.example` has no secrets); `scripts/check-web.js` asserts `/api/report` leaks no key material. Keys are testnet-only and have no value. |
 | No borrowed/fake on-chain evidence | **MET** | Every testnet transaction is our own, from our own testnet keys and test SACs; the historical mainnet transactions are verified read-only on Horizon and explicitly labelled as third-party incident transactions with an attribution caveat. |
 | No misleading judging content | **MET** | UI uses a four-state honesty legend (Recorded / Historical fixture / Live read / Not claimed); synthetic data is separated from real data in README, docs and the dataset evidence; limitations are prominent. |
-| No third-party protocol targeting | **MET** | No mainnet transaction was submitted; no third-party contract was called; the only mainnet access is read-only Horizon queries. |
-| No production-readiness claim | **MET** | README, `SECURITY.md`, `LIMITATIONS.md`, UI limitations, `FINAL_AUDIT.md` state it is an unaudited testnet prototype. |
+| No third-party protocol targeting | **MET** | No mainnet transaction was submitted; no third-party contract was called; mainnet research used read-only public records. |
+| No production-readiness claim | **MET** | README, `SECURITY.md`, `LIMITATIONS.md`, dashboard testnet disclosures, `FINAL_AUDIT.md` state it is an unaudited testnet prototype. |
 
 ## 3. Judging rubric - where the evidence lives
 
@@ -53,9 +53,9 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | What judges likely check | Where to confirm it |
 |---|---|
-| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks 229 README claims (ids, hashes, numbers, links) against the evidence files. |
+| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks 233 README claims (ids, hashes, numbers, links) against the evidence files. |
 | Does it exist on Stellar testnet? | 4 deployed contracts, 3 test SACs, 112 landed transactions; `node tools/verify-evidence.js` re-reads them live (recorded run: **141/141 checks**). |
-| Does the core intervention work on-chain? | Protected borrow at the inflated USTRY price rejected with `code 12` (circuit breaker) and `code 15` (LTV) in real testnet transactions; the same borrow drains the baseline pool by 150,000 USDC; attacker USDC from the protected pool = **0**. |
+| Does the core intervention work on-chain? | The protected pool rejected the 150,000 USDC request at the honest price (code 15) and after the spike (code 12). The baseline payout was authorized by an operator. The [local comparison](../evidence/review/records.json) isolates the effect of price history. |
 | Can the claim be confirmed independently? | `node tools/verify-evidence.js` re-hashes WASM against chain, re-reads every recorded tx on RPC/Horizon, decodes key return values/events, re-reads SAC balances, firewall stats, pool liquidity, TTLs and mainnet historical transactions. |
 | Is the demo usable in under 10 seconds? | Hero states the failure, failed assumption, intervention and protected-vs-unprotected result; incident lab lets the user switch scenario and protected/baseline path. |
 
@@ -82,28 +82,18 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | What judges likely check | Where to confirm it |
 |---|---|
-| Tests | 100 test functions, 0 failed; 25,410 generated/replayed cases; 112 landed testnet transactions; 141 live verifier checks. |
-| Structure and readability | 4-crate Rust workspace with pure `no_std` core; zero-dependency Node tools and web app; pinned lockfiles. |
+| Tests | 104 test functions, 0 failed in the [review run](../evidence/review/test_report.json); 25,410 generated/replayed cases; 112 landed testnet transactions; 141 live verifier checks. |
+| Structure and readability | 4-crate Rust workspace with pure `no_std` core; zero-dependency dashboard and pinned Stellar SDK for evidence tools; pinned lockfiles. |
 | Docs and honesty | `docs/RESEARCH.md`, `HACKATHON_REQUIREMENTS.md`, `INCIDENT_ANALYSIS.md`, `COMPETITIVE_ANALYSIS.md`, `THREAT_MODEL.md`, `ARCHITECTURE.md`, `INVARIANTS.md`, `IMPLEMENTATION_PLAN.md`, `METHODOLOGY.md`, `LIMITATIONS.md`, `AUDIT.md`, `FINAL_AUDIT.md`, `INTEGRATION.md`, `DEMO.md`, `SECURITY.md`, README. |
 | CI and reproducibility | `.github/workflows/ci.yml` (offline tests, WASM builds, web and README checks), `.github/workflows/verify-evidence.yml` (manual/scheduled live verification). On GitHub: `ci` run 51030733883 on `9f15c2b` passed all three jobs on 2026-12-22 (after `ci` runs 50817212235 and 50818956743 passed on 2026-12-21); `verify-evidence` run 50817361156 passed 141/141 live checks from GitHub's runner on 2026-12-21. Each later push triggers its own `ci` run; confirm it on the current HEAD. |
 
-## 4. Submission checklist for the owner
+## 4. Submission checklist
 
-Before submitting on DoraHacks (all times UTC):
+1. Check the [CI run](https://github.com/Agozie180/oracle-firewall/actions) for the revision being shared.
+2. Follow the [review commands](REVIEW.md#evidence-and-reproduction) to recheck the evidence without overwriting the historical report.
+3. Confirm the dashboard and video links below work from a signed-out browser.
+4. Verify the submitted URLs and deadline directly on DoraHacks. This repository cannot confirm the contents of the submission form.
 
-1. **Decide repository visibility.** Rules require public. If approved: `gh repo edit Agozie180/oracle-firewall --visibility public --accept-visibility-change-consequences` (owner action; not run by this repository).
-2. Confirm the final commit is pushed to `main` and the working tree is clean.
-3. Run `node tools/verify-evidence.js` within 24 hours of submission and confirm it still exits 0. If evidence TTL is close to 30 days remaining, run `node tools/extend-evidence-ttl.js` first. Re-run the verifier and commit the refreshed report if changed.
-4. Start `node apps/web/server.js` and confirm the dashboard loads, shows the hero, the incident lab and the live panel (requires network access to Stellar testnet RPC/Horizon and mainnet Horizon).
-5. Optional: record a 2-4 minute demo video following [`DEMO.md`](DEMO.md).
-6. Submit the repository URL (and a live link/video if available) on DoraHacks before **2026-12-29 20:00 UTC**.
-7. Do not paste secrets, do not claim mainnet deployment, production readiness, or that the original exploit would have been prevented.
+## 5. Publication and maintenance
 
-## 5. Owner decisions (NEEDS OWNER DECISION)
-
-| ID | Decision | Options | Default if no decision |
-|---|---|---|---|
-| OD-1 | Repository visibility | (a) Make public before deadline to satisfy rules; (b) keep private and accept ineligibility | **Keep private** - the earlier instruction stands; do not change without approval |
-| OD-2 | Hosted demo link | (a) Host the zero-dependency Node server publicly (must be rate-limited/reverse-proxied; `HOST=0.0.0.0` exposes `/api/live`); (b) local run only | Local run only; README gives the one-line command |
-| OD-3 | Demo video | (a) Record optional video from `DEMO.md`; (b) skip | Skip |
-| OD-4 | Evidence TTL renewal | Re-run `node tools/extend-evidence-ttl.js` if the verifier reports fewer than 30 days of TTL remaining (the latest extension was confirmed on 2026-12-22; check the live verifier for the current threshold) | Renew only if the verifier reports TTL below 30 days |
+The [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. Keep the recorded testnet deployment separate from later source changes. Review the simulated cost before extending the evidence lifetime. See [README section 15](../README.md#15-safety-scope-and-owner-decisions).

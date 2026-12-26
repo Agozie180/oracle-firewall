@@ -1,5 +1,7 @@
 # Self-Audit
 
+> **Historical audit.** Counts, publication status and owner decisions below describe the audited revision. As of 26 December 2026, the [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. See the [current review](REVIEW.md) and [mainnet archive findings](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for subsequent evidence.
+
 This is an **internal, self-conducted review** of the four contracts and the evidence pipeline. It is not an external security audit and no formal verification was performed. Its purpose is to state clearly what was checked, what was found, and what is knowingly left open.
 
 ## 1. Scope and method
