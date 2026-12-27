@@ -22,6 +22,29 @@
 
 Follow the 150,000 USDC loan request through the price spike, then compare two local pools with different price histories.
 
+## Isolated testnet review - 27 December 2026
+
+The badges and dashboard describe the submitted deployment. This branch adds optional two-signer controls to the reference pool and firewall, plus a separate [single-owner Blend vault](crates/blend-vault/src/lib.rs). The vault uses its own policy. It does not route through the reference firewall.
+
+| Scope | Result and evidence |
+|---|---|
+| 1. Reference price and authorization | **VERIFIED** in [local tests](crates/oracle-firewall/tests/review.rs). A fixed reference bounds both the first reading and cumulative movement until expiry. Missing or expired references fail closed. With review off, a bad first price and compounding moves can pass. [Testnet receipts](evidence/testnet-review/review.json) show both contracts enrolled, a USDC reference set and single-signer changes to that reference and the guard rejected. The two keys were controlled by one test operator. Only USDC was anchored after the scenarios. See [enrollment and renewal](docs/INTEGRATION.md) before using other assets. |
+| 2. Reflector | **VERIFIED** for [live quote diagnostics](evidence/testnet-review/blend.json). XLM and USDC returned 0. An absent ticker returned 5, zero maximum age returned 8, a halved anchor returned 12 and an oversized minimum pool balance returned 10. These were read-only calls with changed thresholds. No actual feed spike or liquidity crisis was observed. Pool cash does not measure market depth. The vault bootstraps XLM from the same feed for one day. |
+| 3. Blend V2 | **VERIFIED** for the [vault position](evidence/testnet-review/blend.json). Depositing 100 XLM, borrowing 1 USDC and withdrawing 1 XLM succeeded. Borrowing another 4 USDC and withdrawing 80 XLM each failed at the 40% LTV limit (error 15, `limitBorrow` and `limitWithdraw`). Direct calls using the vault as owner failed authorization. Shares stayed unchanged. Earlier failed attempts do not count as limit tests. **BLOCKED** for protocol-wide enforcement. Other accounts can open their own positions. Mandatory coverage requires Blend to enforce the policy at its entry points. |
+| 4. Historical state | **BLOCKED** for an exact reconstruction. [The scan](tools/recover-history.js) used Horizon footprints and public ledger changes from 61,340,352 through 61,340,408 in transaction order. It recovered [8 of 22 and 9 of 26 contract entries](evidence/testnet-review/history.json). An archive with the unresolved keys at each transaction boundary or an earlier complete snapshot plus intervening changes is needed. The incident replay is a **simulation**. |
+| 5. Fresh deployment | **VERIFIED** with [110 local tests](evidence/testnet-review/test_report.json), [33 scenario comparisons and 174 assertions](evidence/testnet-review/testnet_e2e.json). The runner resumed after 41 settled setup transactions. The 112 base transactions, 14 Blend receipts and 5 review receipts total 131 distinct hashes, including expected failures. The [original evidence](evidence/testnet-review/original-verification.json) separately passed 141/141 checks. |
+| 6. Documentation and publication | Review branch `verification/testnet-review-20261226`. The submitted contracts and dashboard remain separate. |
+
+The new firewall is `CDSKE44UWQ7P5WQGE434RLMIY6I3CQND7RTY5WZA7BASAY6PY2NOM5LK`. The vault is `CDC2M4EJUOIRTXKC4ZJ4GDH6RQPYLX7IH4IV7S6S3NA23LMPVAUBIBKZ`. Contract IDs, hashes and ledger numbers are in the linked JSON files.
+
+Run from the repository root with Node 24. The last command requires the public testnet RPC to retain the transactions.
+
+```sh
+npm ci --prefix tools
+node tools/check-testnet-review.js
+node tools/check-testnet-review.js --live
+```
+
 ## Evidence at a glance
 
 **Version note.** The badges, dashboard and archived transactions describe the original deployment. The [follow-up audit](docs/FOLLOW_UP.md) covers a liquidation rounding fix in the current source. Use `node tools/e2e-testnet.js --fresh-build` after rebuilding all three contracts to test this version separately.
@@ -444,7 +467,7 @@ Error codes: 1-25 are `RiskError` (`1 ZeroAmount`, `2 NonPositivePrice`, `3 Unsu
 
 Operational notes: `set_policy` is immediate (no timelock); `set_paused(true)` blocks risk operations while `repay` stays open; registry maintenance produces `OracleUnavailable` and recovers automatically when fresh data returns; `borrow_checked` attests policy rejections only - pool-level failures (`PoolRejected` 105) revert; `liquidate` and `health` use policy parameters without requiring the enable flags (wind-down friendly).
 
-**Blend integration (design, not built).** Blend pools call a single immutable SEP-40 oracle fixed at pool creation. A production integration would wrap the firewall logic in a Blend-compatible oracle adapter or route the pool's risk operations through the firewall. This repository does not ship that adapter and did not call or modify any Blend pool. Steps, Rust and JavaScript examples, event topics and the production checklist are in [`docs/INTEGRATION.md`](docs/INTEGRATION.md); the verified reference implementation of every call is `tools/e2e-testnet.js`.
+**Blend integration.** The [testnet vault](tools/blend-testnet.js) calls Blend directly for its own position. A pool-wide oracle adapter remains future work. See the [integration guide](docs/INTEGRATION.md).
 
 ## 11. Limitations
 
@@ -452,11 +475,11 @@ Operational notes: `set_policy` is immediate (no timelock); `set_paused(true)` b
 
 ### Limitations and things this does not claim
 
-Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones that matter most:
+Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The following limits describe the submitted deployment with review disabled.
 
 1. **Single admin key.** One key controls registry, firewall policy/oracle/pause and pool guard. No multisig, role separation or timelock. High risk for production.
 2. **First observation has no breaker baseline.** If the first-ever accepted price is already manipulated, only quorum, depth floor and LTV constrain it (`limitation_first_observation_has_no_circuit_breaker`).
-3. **Gradual inflation passes the single-step breaker.** 26 steps of +20% reach about 100x; the borrow is accepted unless the exposure cap stops it (`limitation_sustained_gradual_inflation_passes_step_circuit_breaker`). No TWAP or cumulative-drift limit exists yet.
+3. **Gradual inflation passes the single-step breaker.** 26 steps of +20% reach about 100x; the borrow is accepted unless the exposure cap stops it (`limitation_sustained_gradual_inflation_passes_step_circuit_breaker`). Optional review adds a fixed reference band. There is no TWAP.
 4. **A colluding quorum can agree on any price** that passes the breaker and depth floor. Three publishers are not three independent oracles.
 5. **Liquidity depth is self-reported** by publishers; a publisher can overstate it.
 6. **The breaker has a real false-positive cost.** On 721 daily real XLM closes the 25% breaker rejected 9 days (1.248%) of genuine large moves. Intraday syncing changes which moves are compared.

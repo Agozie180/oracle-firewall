@@ -79,6 +79,7 @@ pub enum Error {
     PoolRejected = 105,
     InvalidConfig = 106,
     Paused = 107,
+    ReferenceUnavailable = 108,
 }
 
 impl From<RiskError> for Error {
@@ -123,7 +124,10 @@ impl Error {
         code <= 25
             || matches!(
                 self,
-                Error::Paused | Error::OracleUnavailable | Error::InvalidOracleResponse
+                Error::Paused
+                    | Error::ReferenceUnavailable
+                    | Error::OracleUnavailable
+                    | Error::InvalidOracleResponse
             )
     }
 }
@@ -235,6 +239,8 @@ pub struct Health {
 
 #[contracttype]
 enum DataKey {
+    Reviewer,
+    Reference(Address),
     Admin,
     Oracle,
     Paused,
@@ -248,6 +254,25 @@ pub struct OracleFirewall;
 
 #[contractimpl]
 impl OracleFirewall {
+    /// One-way opt-in. Verify both keys before enabling, as losing either
+    /// signer prevents subsequent configuration changes.
+    pub fn enable_review(env: Env, reviewer: Address) -> Result<(), Error> {
+        let admin = Self::admin(env.clone());
+        admin.require_auth();
+        if admin == reviewer || Self::reviewer(env.clone()).is_some() {
+            return Err(Error::InvalidConfig);
+        }
+        reviewer.require_auth();
+        env.storage().instance().set(&DataKey::Reviewer, &reviewer);
+        Self::bump_instance(&env);
+        env.events().publish((symbol_short!("review"),), reviewer);
+        Ok(())
+    }
+
+    pub fn reviewer(env: Env) -> Option<Address> {
+        env.storage().instance().get(&DataKey::Reviewer)
+    }
+
     pub fn initialize(env: Env, admin: Address, oracle: Address) -> Result<(), Error> {
         admin.require_auth();
         if env.storage().instance().has(&DataKey::Admin) {
@@ -277,9 +302,41 @@ impl OracleFirewall {
     // Admin
     // ------------------------------------------------------------------
 
+    /// A separately sourced price in e7, with an exclusive expiry.
+    /// Syncs and settlements never move this reference.
+    pub fn set_reference(
+        env: Env,
+        asset: Address,
+        price_e7: i128,
+        expires: u64,
+    ) -> Result<(), Error> {
+        Self::admin(env.clone()).require_auth();
+        Self::reviewer(env.clone())
+            .ok_or(Error::InvalidConfig)?
+            .require_auth();
+        Self::load_policy(&env, &asset)?;
+        if price_e7 <= 0 || expires <= env.ledger().timestamp() {
+            return Err(Error::InvalidConfig);
+        }
+        env.storage()
+            .instance()
+            .set(&DataKey::Reference(asset.clone()), &(price_e7, expires));
+        Self::bump_instance(&env);
+        env.events()
+            .publish((symbol_short!("reference"), asset), (price_e7, expires));
+        Ok(())
+    }
+
+    pub fn reference(env: Env, asset: Address) -> Option<(i128, u64)> {
+        env.storage().instance().get(&DataKey::Reference(asset))
+    }
+
     pub fn set_policy(env: Env, asset: Address, policy: AssetPolicy) -> Result<(), Error> {
         let admin = Self::admin(env.clone());
         admin.require_auth();
+        if let Some(reviewer) = Self::reviewer(env.clone()) {
+            reviewer.require_auth();
+        }
         let core_policy = policy.core_policy();
         guard::validate_policy(&core_policy).map_err(Error::from)?;
         if policy.collateral_enabled
@@ -307,6 +364,9 @@ impl OracleFirewall {
     pub fn set_oracle(env: Env, oracle: Address) -> Result<(), Error> {
         let admin = Self::admin(env.clone());
         admin.require_auth();
+        if let Some(reviewer) = Self::reviewer(env.clone()) {
+            reviewer.require_auth();
+        }
         env.storage().instance().set(&DataKey::Oracle, &oracle);
         Self::bump_instance(&env);
         env.events()
@@ -317,6 +377,11 @@ impl OracleFirewall {
     pub fn set_paused(env: Env, paused: bool) -> Result<(), Error> {
         let admin = Self::admin(env.clone());
         admin.require_auth();
+        if !paused {
+            if let Some(reviewer) = Self::reviewer(env.clone()) {
+                reviewer.require_auth();
+            }
+        }
         env.storage().instance().set(&DataKey::Paused, &paused);
         Self::bump_instance(&env);
         env.events()
@@ -913,6 +978,23 @@ impl OracleFirewall {
         };
         let now = env.ledger().timestamp();
         let agg = guard::aggregate_price(&buf[..n], &policy.core_policy(), &core_state, now)?;
+        if Self::reviewer(env.clone()).is_some() {
+            let (reference, expires) =
+                Self::reference(env.clone(), asset.clone()).ok_or(Error::ReferenceUnavailable)?;
+            if now >= expires {
+                return Err(Error::ReferenceUnavailable);
+            }
+            let movement = (agg.median_e7 - reference)
+                .abs()
+                .checked_mul(guard::BPS_DENOM)
+                .ok_or(Error::Overflow)?;
+            let limit = reference
+                .checked_mul(policy.max_price_change_bps as i128)
+                .ok_or(Error::Overflow)?;
+            if movement > limit {
+                return Err(Error::CircuitBreaker);
+            }
+        }
         Ok(agg)
     }
 

@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/blend-vault",
     "crates/guard-core",
     "crates/oracle-registry",
     "crates/lending-pool",

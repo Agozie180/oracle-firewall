@@ -61,10 +61,12 @@ pub enum PoolError {
     InsufficientDebt = 8,
     SeizeTooLarge = 9,
     Overflow = 10,
+    InvalidReviewer = 11,
 }
 
 #[contracttype]
 enum DataKey {
+    Reviewer,
     Admin,
     Guard,
     Liquidity(Address),
@@ -78,6 +80,25 @@ pub struct LendingPool;
 
 #[contractimpl]
 impl LendingPool {
+    /// One-way opt-in. Verify both keys before enabling, as losing either
+    /// signer prevents subsequent configuration changes.
+    pub fn enable_review(env: Env, reviewer: Address) -> Result<(), PoolError> {
+        let admin = Self::admin(env.clone());
+        admin.require_auth();
+        if admin == reviewer || Self::reviewer(env.clone()).is_some() {
+            return Err(PoolError::InvalidReviewer);
+        }
+        reviewer.require_auth();
+        env.storage().instance().set(&DataKey::Reviewer, &reviewer);
+        Self::bump_instance(&env);
+        env.events().publish((symbol_short!("review"),), reviewer);
+        Ok(())
+    }
+
+    pub fn reviewer(env: Env) -> Option<Address> {
+        env.storage().instance().get(&DataKey::Reviewer)
+    }
+
     pub fn initialize(env: Env, admin: Address, guard: Address) -> Result<(), PoolError> {
         admin.require_auth();
         if env.storage().instance().has(&DataKey::Admin) {
@@ -98,6 +119,9 @@ impl LendingPool {
     pub fn set_guard(env: Env, new_guard: Address) -> Result<(), PoolError> {
         let admin = Self::admin(env.clone());
         admin.require_auth();
+        if let Some(reviewer) = Self::reviewer(env.clone()) {
+            reviewer.require_auth();
+        }
         env.storage().instance().set(&DataKey::Guard, &new_guard);
         Self::bump_instance(&env);
         env.events()

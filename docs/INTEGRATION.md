@@ -2,6 +2,15 @@
 
 How to put Oracle firewall between a lending pool and its price sources, how to call it, and what a real production integration would still need. This guide describes the contracts in this repository; the tested reference implementation of every call is `tools/e2e-testnet.js`.
 
+## Optional two-signer configuration
+
+The published demo and existing runner use the original single-admin configuration. The following opt-in changes are covered by [local tests](../crates/oracle-firewall/tests/review.rs). The [isolated testnet receipts](../evidence/testnet-review/review.json) cover enrollment and single-signer rejections.
+
+1. Before funding a new pool, verify the guard address, registry and policies. Call `enable_review(reviewer)` separately on the firewall and the pool with both signatures. Read back both `reviewer()` values. Enrollment is permanent. Use distinct, independently controlled accounts with recovery arrangements. Losing a signer can halt updates.
+2. Both signers must call `set_reference(asset, price_e7, expires)` together for every priced asset. Use an independent price scaled by 10 million and an exclusive expiry in Unix seconds. Choose a short validity period and renew before expiry. The contract cannot prove source independence or enforce a maximum lifetime.
+3. Check `reference(asset)` and sync each price. The existing step limit also applies against the fixed reference, including on the first observation. Syncs never move the reference. Out-of-band prices return code 12. Missing or expired references return 108 for otherwise valid data. Expiry can block liquidations. Renewing a reference does not reset accepted history or clear the step limit.
+4. The reviewer must also authorize guard rotation on the enrolled pool and policy changes, oracle replacement and unpausing on the enrolled firewall. The admin can still pause alone. Registry administration remains separate.
+
 ## 1. Two integration shapes
 
 ### A. Guard pattern (implemented and tested here)
@@ -198,6 +207,6 @@ Events to index:
 ## 9. Non-goals and honest boundaries
 
 - The firewall is **not** an oracle and does not fetch market data itself.
-- It does **not** prevent a colluding quorum, a manipulated first observation, or gradual inflation in steps under the breaker from passing (subject to the exposure cap and manual pause).
+- With review disabled, it does **not** prevent a colluding quorum, a manipulated first observation, or gradual inflation in steps under the breaker from passing (subject to the exposure cap and manual pause).
 - It does **not** make the reference pool production-ready: the pool has no interest model, no bTokens, no flash loans and one collateral/one debt asset per position.
-- It does **not** modify or target Blend V2 or any third-party protocol. Any real integration must be built and audited by the integrating protocol.
+- The separate [Blend vault](../crates/blend-vault/src/lib.rs) calls a testnet pool without modifying it. Its checks apply only to the vault position.
