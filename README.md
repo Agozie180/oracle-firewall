@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://stellar.org"><img alt="Stellar Testnet" src="https://img.shields.io/badge/Stellar-Testnet-6366F1?style=for-the-badge&logo=stellar&logoColor=white"></a>
   <img alt="Soroban SDK 30.1.0" src="https://img.shields.io/badge/Soroban_SDK-30.1.0-0EA5E9?style=for-the-badge">
-  <img alt="Tests: 110 passing, 25,410 cases" src="https://img.shields.io/badge/tests-110_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
+  <img alt="Tests: 116 passing, 25,410 cases" src="https://img.shields.io/badge/tests-116_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
   <img alt="Live verification: 141 of 141 checks" src="https://img.shields.io/badge/live_verification-141%2F141-2563EB?style=for-the-badge">
   <img alt="Replay: YieldBlox 2026-02-22" src="https://img.shields.io/badge/replay-YieldBlox_%C2%B7_2026--02--22-DC2626?style=for-the-badge">
   <img alt="Unaudited prototype" src="https://img.shields.io/badge/status-unaudited_prototype-F59E0B?style=for-the-badge">
@@ -21,6 +21,10 @@
 **[Watch the demo on YouTube](https://youtu.be/h2cJSEkttzU)** &nbsp; | &nbsp; **[Open the dashboard](https://oracle-firewall.vercel.app/)**
 
 Follow the 150,000 USDC loan request through the price spike, then compare two local pools with different price histories.
+
+## Renewable vault build
+
+The [new vault](crates/blend-vault/src/lib.rs) allows its owner to extend the fixed XLM anchor by calling `renew`. Six [native tests](crates/blend-vault/src/tests.rs) exercise expiry, authorization, renewal, exits and rounding. See the [build and operating instructions](docs/VAULT.md). The historical vault has no renewal method. Its recorded expiry is 28 December at 12:05 UTC. The review firewall's USDC reference has a separate recorded expiry of 12:12:14 UTC that day.
 
 ## Isolated testnet review - 27 December 2026
 
@@ -53,7 +57,7 @@ node tools/check-testnet-review.js --live
 
 | What to verify | Result | Records |
 |---|---|---|
-| Current Rust workspace | 110 tests passed, 0 failed. The suite includes the liquidation rounding regression and five optional review tests. | [Test report](evidence/testnet-review/test_report.json) and [raw log](evidence/testnet-review/test_run.log) |
+| Current Rust workspace | 116 tests passed, 0 failed. The suite includes six native vault tests, the liquidation rounding regression and five optional review tests. | [Test report](evidence/renewal/test_report.json) and [raw log](evidence/renewal/test_run.log) |
 | Local price-history comparison | Both pools rejected 150,000 USDC at the honest price. After the jump, the pool with price history paid 0 USDC (code 12). The other paid 150,000 USDC. | [Balances and decisions](evidence/review/records.json) and [test code](crates/oracle-firewall/tests/incident.rs) |
 | Market replay | The stateful breaker rejected 9 of 721 days. The 25,410 case executions include repeated inputs and synthetic scenarios. | [Dataset evaluation](evidence/review/dataset_eval.json) |
 | Recorded Stellar testnet deployment | 141/141 checks passed in the 26 December 2026 recheck of the 22 December deployment. The protected borrow returned code 12. An operator authorized the baseline transfer directly. | [Verification report](evidence/review/verification_report.json) and [transaction receipts](evidence/testnet_e2e.json) |
@@ -99,7 +103,7 @@ Captures from the 22 December 2026 version of the local dashboard (`node apps/we
 | **See the product** | `node apps/web/server.js` then open <http://127.0.0.1:4173> (zero npm dependencies, Node >= 20) |
 | **See the product without running it** | [Screenshots](#screenshots) and the [incident lab GIF](#incident-lab-gif) - real captures of the local dashboard |
 | **Verify the on-chain claims myself** | `node tools/verify-evidence.js` - recorded run: **141 / 141 checks passed** against live Stellar testnet RPC/Horizon and mainnet Horizon (`evidence/verification_report.json`) |
-| **Check the dashboard offline** | `node scripts/check-web.js` - **71 checks passed** (static id cross-check, HTTP smoke, manifest/verifier parity and fake-fetch live-coalescing checks, no network) |
+| **Check the dashboard offline** | `node scripts/check-web.js` - **73 checks passed** (static id cross-check, HTTP smoke, manifest/verifier parity and fake-fetch live-coalescing checks, no network) |
 | **Check this README against the evidence** | `node scripts/check-readme.js` - every id, hash and headline number below is checked against `evidence/` |
 | **See the testnet contracts** | [Contracts and WASM](#contracts-and-wasm) - 4 contracts, 3 test SACs, 112 submitted transactions |
 | **Watch a 3-minute walkthrough script** | [`docs/DEMO.md`](docs/DEMO.md) |
@@ -282,7 +286,7 @@ Firewall final stats: `accepted 7`, `rejected 4`, `price_syncs 3`, `last_reject_
 
 ### 7.1 Tests and generated/replayed cases
 
-- **Current workspace** - [110 tests passed](evidence/testnet-review/test_report.json), 0 failed, 0 ignored.
+- **Current workspace** - [116 tests passed](evidence/renewal/test_report.json), 0 failed, 0 ignored.
 - **Historical review, 26 December** - [104 tests passed](evidence/review/test_report.json) before the [rounding regression](docs/FOLLOW_UP.md) and [five review tests](crates/oracle-firewall/tests/review.rs).
 - **Earlier dashboard run** - **100 Rust test functions passed, 0 failed, 0 ignored** (`evidence/test_report.json`): guard-core properties 13, guard-core unit 41, adversarial 4, auth 4, flow 8, incident 5, liquidation 6, policy 17, replay 2.
 - **25,410 generated or replayed cases** (`evidence/test_report.json` `case_accounting`):
@@ -451,7 +455,7 @@ What the page shows, top to bottom:
 - **Evidence** - the verifier summary by group, the live chain read panel, the lifetime panel (60-day TTL extension, archive pin, 20 extended ledger entries) and the evidence-file SHA-256 table. A failed live read is displayed as an error, never replaced with recorded values.
 - **Metrics and integration** - tests and case accounting, dataset evaluation (including the 11,536 synthetic unsafe cases), local host benchmarks with caveats, the testnet run and the developer integration steps.
 
-`node scripts/check-web.js` starts the real server on an ephemeral port with `LIVE_CHECKS=0` and checks static element ids, routes, headers (GET and HEAD), canonical static paths, traversal probes, malformed URLs, method handling, JSON shapes, parity between `/api/report` and the manifest/verifier, and (against a fake `fetch`, no network) single-flight and forced-refresh cooldown in `/api/live`. It currently passes 71 checks.
+`node scripts/check-web.js` starts the real server on an ephemeral port with `LIVE_CHECKS=0` and checks static element ids, routes, headers (GET and HEAD), canonical static paths, traversal probes, malformed URLs, method handling, JSON shapes, parity between `/api/report` and the manifest/verifier, and (against a fake `fetch`, no network) single-flight and forced-refresh cooldown in `/api/live`. It currently passes 73 checks.
 
 ## 10. Developer integration
 
@@ -510,7 +514,7 @@ The 2026-12-21 project notes list these weights, which this review could not ind
 | **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 original contracts recorded on testnet; `node tools/verify-evidence.js` -> 141/141; 112 submitted testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
 | **Innovation (25)** | In-path economic firewall with combined quorum/freshness/spread/breaker/depth/LTV/exposure/liquidation policy; strict vs attestable borrow with on-chain rejection receipts; hash-pinned live evidence pipeline with 60-day TTL; incident-lab replay separated from synthetic faults |
 | **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends related controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; local benchmarks measured separately from the E2E run, which recorded 28,229.052088 XLM in fees across 102 Soroban transactions |
-| **Code quality (20)** | 110 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check, CI workflows, 5-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
+| **Code quality (20)** | 116 passing test functions, 25,410 cases, 73 offline dashboard checks, README consistency check, CI workflows, 5-crate workspace with a pure `no_std` core and zero-dependency web app |
 
 ## 13. Repository map
 
@@ -541,6 +545,7 @@ docs/DEMO.md                 YouTube demo and 3-minute live presentation script
 docs/REVIEW.md               review findings and verification commands
 tools/check-history.js       read-only mainnet archive and Horizon checks
 evidence/testnet-review/     110-test run, isolated deployment, Blend and enrollment receipts
+evidence/renewal/            116-test run and renewable vault build hash
 evidence/review/             Historical 104-test run, dataset evaluation, live checks and hashes
 docs/assets/logo.svg         logo used by README and dashboard
 docs/assets/screenshots/     real 1440 x 1000 PNG captures of the local dashboard
@@ -568,7 +573,7 @@ SECURITY.md                  security policy and disclosure
 node apps/web/server.js
 
 # Offline checks
-node scripts/check-web.js          # 71 checks, ephemeral port, LIVE_CHECKS=0, fake-fetch live checks
+node scripts/check-web.js          # 73 checks, ephemeral port, LIVE_CHECKS=0, fake-fetch live checks
 node scripts/check-readme.js       # README claims vs evidence files
 for f in tools/*.js scripts/*.js apps/web/server.js apps/web/lib/*.js apps/web/public/app.js; do node --check "$f"; done
 

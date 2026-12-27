@@ -321,7 +321,7 @@
     el.innerHTML = R()
       .lab.scenarios.map(
         (s) => `<button class="tab" role="tab" type="button" id="tab-${esc(s.id)}" data-scenario="${esc(s.id)}" aria-selected="${s.id === state.scenarioId}">
-          ${esc(s.label)} <span class="tab-count">${s.steps.length} steps</span>
+          ${esc(s.label)} <span class="tab-count">${visibleSteps(s).length} steps</span>
         </button>`,
       )
       .join('');
@@ -1410,6 +1410,7 @@
         const next = pathBtn.dataset.path;
         if (next && next !== state.path) {
           state.path = next;
+          renderLabTabs();
           renderLabPath();
           renderLabBody();
           scrollLabIntoView();
