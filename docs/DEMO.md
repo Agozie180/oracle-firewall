@@ -53,7 +53,7 @@ If those four things land, the rest of the demo is confirmation.
   - The inflated-price borrow is rejected **code 12 (`CircuitBreaker`)**; the transaction exists on testnet and links to the explorer. Decoded from the hash-pinned raw RPC response: `accepted=false, code=12`, event `(fw, rejected)` with `data[3]=12`, zero events from the protected pool.
   - Honest prices restored: a 50,000 USDC borrow inside capacity is accepted, then repaid.
   - Final **Compare** step: the protected pool keeps its USDC; the attacker gets nothing from it.
-- Switch the toggle to **Without firewall** on the same tab: the baseline pool pays out **150,000 USDC** to the operator/attacker with no oracle, LTV or access gate in the path; the pool's USDC falls from 200,000 to 50,000.
+- Switch the toggle to **Without firewall** on the same tab: the baseline pool pays out **150,000 USDC** to the attacker with operator authorization and no oracle or LTV checks; the pool's USDC falls from 200,000 to 50,000. For a controlled comparison, show [matched_price_history_control](../crates/oracle-firewall/tests/incident.rs).
 - Briefly open the other two tabs:
   - **Forced liquidation**: a healthy position cannot be liquidated (rejected at simulation, code 17 `NotLiquidatable`); after XLM drops 24% to $0.1223104, a 20 USDC repayment seizes **171.6943122 XLM** (ceil formula), and the liquidator's XLM goes from 10,000 to 10,171.6943122.
   - **Outage, staleness & bypass**: registry maintenance -> rejected **code 103 (`OracleUnavailable`)**; recovery -> accepted; 301-second-old XLM against a 300 s testnet policy -> rejected **code 8 (`StaleObservation`)**; a direct call to the protected pool without the firewall -> transaction landed **FAILED** on-chain (authorisation); final firewall stats.
@@ -73,13 +73,13 @@ If those four things land, the rest of the demo is confirmation.
 ### 2:30-3:00 - Developer adoption and limits
 
 - Scroll to **Integrate** (`#integrate`): guard pattern (pool risk functions callable only by the firewall), `borrow_checked` returns a Decision and emits `fw,rejected` with no funds moved, strict `borrow` reverts. Mention `docs/INTEGRATION.md` for the full guide and the Blend adapter sketch (design only, not built).
-- Open [README section 11](../README.md#11-limitations) and name the big ones: single admin key, first observation has no breaker baseline, gradual inflation passes the single-step breaker, self-reported depth, colluding quorum, no audit, testnet only, replay not fork. Say: "This is an unaudited testnet prototype. It is not production-ready and we do not claim it would have prevented the original exploit."
+- Open [README section 11](../README.md#11-limitations) and describe the original deployment: single admin key, first observation has no breaker baseline, gradual inflation passes the single-step breaker, self-reported depth, colluding quorum, no audit, testnet only, replay not fork. Say: "This is an unaudited testnet prototype. It is not production-ready and we do not claim it would have prevented the original exploit."
 
 ## Fallback: offline or RPC trouble
 
 - If the live panel shows an error, say so: the dashboard is designed to show the error rather than substitute recorded values. The recorded evidence, the lab, the incident section and the verifier's last report still render.
 - Run `LIVE_CHECKS=0 node apps/web/server.js` to demonstrate offline mode: `/api/live` reports `disabled: true` and the live panel says so.
-- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (71 dashboard checks, 233 README checks).
+- `node scripts/check-web.js` and `node scripts/check-readme.js` are network-free and show the offline checks passing (dashboard behavior and README consistency).
 - If the verifier fails because the evidence TTL is close to 30 days, run `node tools/extend-evidence-ttl.js` first (the recorded extension charged 25,012,362,111 stroops) and then re-run the verifier. If the testnet RPC is down, report that honestly; do not edit evidence by hand.
 
 ## Optional 2-4 minute recording outline
@@ -103,4 +103,4 @@ Keep the recording to the real UI and the real command output. Do not add simula
 | Did you prevent the 2026 exploit? | No. We demonstrate that the same price trace is rejected before value moves when the firewall is in path. That is a mechanism replay, not a prevention claim. |
 | Why not just use RedStone/Chainlink/Reflector? | They deliver prices; they do not decide whether a price is safe to lend against, and a quorum-wide bad print defeats outlier filters. See `docs/COMPETITIVE_ANALYSIS.md`. |
 | Is it audited? | No. It is pre-audit and not production-ready. `docs/AUDIT.md` and `docs/FINAL_AUDIT.md` list the known risks. |
-| Does the verifier still work after RPC prunes the transactions? | Yes, within the evidence lifetime: outcomes come from `evidence/rpc_archive.json` (hash-pinned, checked against Horizon), balances and TTLs are read live, and the verifier requires at least 30 days of TTL remaining. TTL was extended to 60 days on 2026-12-21. |
+| Does the verifier still work after RPC prunes the transactions? | Yes, within the evidence lifetime: outcomes come from `evidence/rpc_archive.json` (hash-pinned, checked against Horizon), balances and TTLs are read live, and the verifier requires at least 30 days of TTL remaining. TTL was extended to 60 days of ledgers on 2026-12-22. |

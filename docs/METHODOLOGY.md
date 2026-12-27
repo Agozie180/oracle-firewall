@@ -6,7 +6,7 @@ This document explains how every number in this repository was produced, what is
 node tools/verify-evidence.js
 ```
 
-It re-reads live Stellar testnet RPC and Horizon state and compares it with `evidence/manifest.json`, overwriting `evidence/verification_report.json` and exiting non-zero on any mismatch. Details are in section 8. To preserve the original report, use a separate output path as shown in the [review guide](REVIEW.md#evidence-and-reproduction). The original dashboard run contains 100 Rust tests. The [review run](../evidence/review/test_report.json) contains 104. See the [archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for the separate mainnet research.
+It re-reads live Stellar testnet RPC and Horizon state and compares it with `evidence/manifest.json`, overwriting `evidence/verification_report.json` and exiting non-zero on any mismatch. Details are in section 8. To preserve the original report, use a separate output path as shown in the [review guide](REVIEW.md#evidence-and-reproduction). The original dashboard run contains 100 Rust tests. The [26 December review](../evidence/review/test_report.json) recorded 104. The [27 December workspace report](../evidence/testnet-review/test_report.json) records 110 passing tests and 25,410 generated or replayed cases. See the [archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) for the separate mainnet research.
 
 ## 1. Evidence map
 

@@ -28,7 +28,7 @@
         <a href="#metrics">Measured</a>
         <a href="#integrate">Integrate</a>
       </nav>
-      <span class="pill pill-amber" title="All project transactions are on Stellar testnet, against our own contracts and test assets.">Testnet prototype</span>
+      <span class="pill pill-amber" title="This replay uses our own contracts and test assets on Stellar testnet.">Testnet prototype</span>
     </div>
   </header>
 
@@ -45,10 +45,9 @@
             rejects prices that fail hard risk checks, and refuses to let the pool be called around it.
           </p>
           <p class="lead lead-sub">
-            We rebuilt the failure that drained a YieldBlox / Blend V2 pool on Stellar in February 2026 as a
-            repeatable incident lab: the same 100,000 USTRY collateral, the same 150,000 USDC borrow attempt,
-            with and without the firewall. Every number on this page is a recorded testnet transaction or a
-            read-only chain read.
+            We simulated the February 2026 YieldBlox price spike on two testnet pools. Each scenario pairs
+            100,000 USTRY of collateral with a 150,000 USDC loan request. The baseline operator authorized the payout without price or LTV checks.
+            For a fairer comparison, the local <code>matched_price_history_control</code> test varies only price history.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="#lab">Open the incident lab</a>
@@ -63,7 +62,7 @@
           </div>
           <div id="hero-stats" class="hero-stats" aria-live="polite"></div>
           <p class="hero-panel-foot">
-            Our own contracts, our own test assets, no third-party protocol touched.
+            This replay uses our own contracts and test assets.
             <a href="#honesty">What is real and what is replayed →</a>
           </p>
         </div>
@@ -79,7 +78,7 @@
       <div class="legend-grid">
         <div class="legend-card">
           <span class="tag tag-recorded">Recorded</span>
-          <p><strong>Testnet run, 20 Dec 2026.</strong> Real Stellar testnet transactions against contracts we deployed. Committed in <code>evidence/</code> and re-checked by the verifier. Not real funds.</p>
+          <p><strong>Testnet run, 22 Dec 2026.</strong> Real Stellar testnet transactions against contracts we deployed. Committed in <code>evidence/</code> and re-checked by the verifier. Not real funds.</p>
         </div>
         <div class="legend-card">
           <span class="tag tag-fixture">Historical fixture</span>
@@ -91,7 +90,7 @@
         </div>
         <div class="legend-card">
           <span class="tag tag-not">Not claimed</span>
-          <p><strong>No live oracle, no production readiness, no prevention of the original exploit.</strong> Not affiliated with or endorsed by YieldBlox, Blend, Reflector or any oracle provider. Contracts are unaudited.</p>
+          <p><strong>The replay uses scripted prices. It cannot establish production readiness or prevention of the original incident.</strong> Not affiliated with or endorsed by YieldBlox, Blend, Reflector or any oracle provider. Contracts are unaudited.</p>
         </div>
       </div>
     </section>
@@ -134,7 +133,7 @@
               fail-closed oracle outage handling, and LTV / liquidation math enforced before any pool call.
               The protected pool only accepts its guard — the firewall — as caller.
             </p>
-            <p class="fine">Soroban contract in Rust. 100 test functions, 25,410 cases, plus the live testnet run.</p>
+            <p class="fine">Historical dashboard evidence covers 100 Rust tests and 25,410 cases. The 22 December 2026 testnet deployment used single-admin controls.</p>
           </article>
         </div>
 
@@ -147,7 +146,7 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow"><span class="tag tag-recorded">Recorded</span> Testnet run · 2026-12-20</p>
+            <p class="eyebrow"><span class="tag tag-recorded">Recorded</span> Testnet run · 2026-12-22</p>
             <h2 id="lab-title">Incident lab</h2>
             <p class="section-sub">
               Step through what actually happened on Stellar testnet. Each step names the transactions that were

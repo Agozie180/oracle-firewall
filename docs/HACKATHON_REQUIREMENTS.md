@@ -42,9 +42,9 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 | Demo video | Available | [YouTube demo](https://youtu.be/h2cJSEkttzU) and [presentation guide](DEMO.md) |
 | Work inside submission window | **MET** | Commit dates above; no earlier history in the repository. |
 | No secrets committed | **MET (checked)** | `testnet-keys/` and `.env*` are gitignored (`.env.example` has no secrets); `scripts/check-web.js` asserts `/api/report` leaks no key material. Keys are testnet-only and have no value. |
-| No borrowed/fake on-chain evidence | **MET** | Every testnet transaction is our own, from our own testnet keys and test SACs; the historical mainnet transactions are verified read-only on Horizon and explicitly labelled as third-party incident transactions with an attribution caveat. |
+| No borrowed/fake on-chain evidence | **MET** | The original deployment used our own testnet keys and test SACs; the historical mainnet transactions are verified read-only on Horizon and explicitly labelled as third-party incident transactions with an attribution caveat. |
 | No misleading judging content | **MET** | UI uses a four-state honesty legend (Recorded / Historical fixture / Live read / Not claimed); synthetic data is separated from real data in README, docs and the dataset evidence; limitations are prominent. |
-| No third-party protocol targeting | **MET** | No mainnet transaction was submitted; no third-party contract was called; mainnet research used read-only public records. |
+| No third-party protocol targeting | **MET** | Mainnet research used read-only records. The original replay used our contracts. The [separate vault](../evidence/testnet-review/blend.json) called Blend and Reflector on testnet. |
 | No production-readiness claim | **MET** | README, `SECURITY.md`, `LIMITATIONS.md`, dashboard testnet disclosures, `FINAL_AUDIT.md` state it is an unaudited testnet prototype. |
 
 ## 3. Judging rubric - where the evidence lives
@@ -53,7 +53,7 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | What judges likely check | Where to confirm it |
 |---|---|
-| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks 233 README claims (ids, hashes, numbers, links) against the evidence files. |
+| Does it actually run? | `node apps/web/server.js` -> <http://127.0.0.1:4173> (zero dependencies, Node >= 20). `node scripts/check-web.js` runs 71 offline checks; `node scripts/check-readme.js` checks README claims (ids, hashes, numbers, links) against the evidence files. |
 | Does it exist on Stellar testnet? | 4 deployed contracts, 3 test SACs, 112 landed transactions; `node tools/verify-evidence.js` re-reads them live (recorded run: **141/141 checks**). |
 | Does the core intervention work on-chain? | The protected pool rejected the 150,000 USDC request at the honest price (code 15) and after the spike (code 12). The baseline payout was authorized by an operator. The [local comparison](../evidence/review/records.json) isolates the effect of price history. |
 | Can the claim be confirmed independently? | `node tools/verify-evidence.js` re-hashes WASM against chain, re-reads every recorded tx on RPC/Horizon, decodes key return values/events, re-reads SAC balances, firewall stats, pool liquidity, TTLs and mainnet historical transactions. |
@@ -82,8 +82,8 @@ A further commit dated 2026-12-22 adds README screenshots and the incident-lab G
 
 | What judges likely check | Where to confirm it |
 |---|---|
-| Tests | 104 test functions, 0 failed in the [review run](../evidence/review/test_report.json); 25,410 generated/replayed cases; 112 landed testnet transactions; 141 live verifier checks. |
-| Structure and readability | 4-crate Rust workspace with pure `no_std` core; zero-dependency dashboard and pinned Stellar SDK for evidence tools; pinned lockfiles. |
+| Tests | 110 passing tests, 0 failed in the [27 December workspace run](../evidence/testnet-review/test_report.json); 25,410 generated/replayed cases; 112 landed testnet transactions; 141 live verifier checks. |
+| Structure and readability | 5-crate Rust workspace with pure `no_std` core; zero-dependency dashboard and pinned Stellar SDK for evidence tools; pinned lockfiles. |
 | Docs and honesty | `docs/RESEARCH.md`, `HACKATHON_REQUIREMENTS.md`, `INCIDENT_ANALYSIS.md`, `COMPETITIVE_ANALYSIS.md`, `THREAT_MODEL.md`, `ARCHITECTURE.md`, `INVARIANTS.md`, `IMPLEMENTATION_PLAN.md`, `METHODOLOGY.md`, `LIMITATIONS.md`, `AUDIT.md`, `FINAL_AUDIT.md`, `INTEGRATION.md`, `DEMO.md`, `SECURITY.md`, README. |
 | CI and reproducibility | `.github/workflows/ci.yml` (offline tests, WASM builds, web and README checks), `.github/workflows/verify-evidence.yml` (manual/scheduled live verification). On GitHub: `ci` run 51030733883 on `9f15c2b` passed all three jobs on 2026-12-22 (after `ci` runs 50817212235 and 50818956743 passed on 2026-12-21); `verify-evidence` run 50817361156 passed 141/141 live checks from GitHub's runner on 2026-12-21. Each later push triggers its own `ci` run; confirm it on the current HEAD. |
 

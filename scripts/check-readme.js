@@ -40,6 +40,7 @@ const dataset = readJson('evidence/dataset_eval.json');
 const bench = readJson('evidence/benchmarks/local_bench.json');
 const testReport = readJson('evidence/test_report.json');
 const review = readJson('evidence/review/records.json');
+const current = readJson('evidence/testnet-review/test_report.json');
 const e2e = readJson('evidence/testnet_e2e.json');
 const ttl = readJson('evidence/ttl_extension.json');
 
@@ -118,6 +119,11 @@ ok(broken.length === 0, 'every relative link and image target in README exists',
 
 // 6. Contracts, WASM hashes, deploy txs, test assets.
 for (const [name, c] of Object.entries(manifest.deployed_contracts)) {
+  const deployed = e2e.contracts[name];
+  ok(deployed.contract_id === c.address && deployed.deploy_tx_hash === c.deploy_tx_hash &&
+    deployed.wasm_sha256 === c.wasm_sha256, `${name} matches the recorded deployment`);
+  ok(readme.split(/\r?\n/).some(line => line.includes(c.address) && line.includes(c.deploy_tx_hash)),
+    `${name} address and deployment hash share a row`);
   has(c.address, `README contains ${name} contract address`);
   has(c.wasm_sha256, `README contains ${name} wasm sha256`);
   has(c.deploy_tx_hash, `README contains ${name} deploy tx`);
@@ -127,6 +133,13 @@ for (const [name, w] of Object.entries(manifest.wasm_artifacts)) {
   has(w.upload_tx_hash, `README contains ${name} upload tx`);
 }
 for (const [name, a] of Object.entries(manifest.test_assets)) {
+  const asset = e2e.contracts.assets[name];
+  ok(asset.asset_code === a.asset_code && asset.sac === a.sac_address &&
+    asset.issuer === a.issuer && asset.deploy_tx_hash === a.deploy_tx_hash, `${name} matches the E2E asset`);
+  has([`Test ${name.toUpperCase()}`, ...[a.asset_code, a.sac_address, a.deploy_tx_hash].map(x => '`' + x + '`')].join(' | '),
+    `${name} table row matches the manifest`);
+  const mentions = readme.match(new RegExp('\\b[A-Z][A-Z0-9]{4}' + name.toUpperCase() + '\\b', 'g')) || [];
+  ok(mentions.length >= 2 && mentions.every(code => code === a.asset_code), `${name} asset code is consistent throughout README`);
   has(a.sac_address, `README contains ${name} SAC address`);
   has(a.asset_code, `README contains ${name} asset code`);
   has(a.deploy_tx_hash, `README contains ${name} SAC deploy tx`);
@@ -134,6 +147,9 @@ for (const [name, a] of Object.entries(manifest.test_assets)) {
 
 // 7. Key testnet transactions, bypass txs, incident txs, TTL tx, archive hash.
 for (const [label, t] of Object.entries(manifest.key_transactions)) {
+  const tx = e2e.transactions.find(row => row.label === label);
+  ok(tx && tx.tx_hash === t.tx_hash && readme.includes(t.tx_hash + '` | ' + fmt(tx.ledger) + ' |'),
+    `${label} hash and ledger match the original run`);
   has(t.tx_hash, `README contains key tx ${label}`);
 }
 for (const p of ['direct_protected_pool_borrow_bypass', 'direct_protected_pool_withdraw_bypass']) {
@@ -153,8 +169,27 @@ has(verification.verified_at_utc, 'README contains the verifier timestamp of the
 has(`${s.checks_passed} / ${s.checks_total}`, 'README contains the verifier pass ratio');
 ok(s.checks_failed === 0, 'verification report has zero failed checks', s);
 has(`${testReport.totals.passed} Rust test functions passed`, 'README contains the earlier test-function count');
-has(`tests-${review.local.passed}_passing_`, 'Current test badge matches review records');
-has(`| Current Rust workspace | ${review.local.passed} tests passed, 0 failed.`, 'Current test summary matches review records');
+has(`[${review.local.passed} tests passed](evidence/review/test_report.json)`, 'Historical review count matches review records');
+ok(current.cargo_exit_code === 0 && current.totals.failed === 0 && current.totals.ignored === 0,
+  'Current Rust report is successful with no ignored tests');
+has(`tests-${current.totals.passed}_passing_`, 'Current test badge matches review records');
+has(`| Current Rust workspace | ${current.totals.passed} tests passed, 0 failed.`, 'Current test summary matches review records');
+has(`Tests: ${current.totals.passed} passing, ${fmt(current.case_accounting.total_meaningful_generated_or_replayed_cases)} cases`,
+  'Test badge text matches workspace report');
+const utcTime = iso => iso.slice(11, 19);
+const utcDay = iso => new Date(iso).toLocaleDateString('en-GB', {day:'numeric', month:'long', timeZone:'UTC'});
+has(`Original deployment, ${utcDay(e2e.started_at_utc)} ${e2e.started_at_utc.slice(0,4)}`);
+has(`from ${utcTime(e2e.started_at_utc)} to ${utcTime(e2e.finished_at_utc)} UTC`);
+for (const file of ['evidence/verification_report.json', 'evidence/review/verification_report.json',
+  'evidence/testnet-review/original-verification.json']) {
+  const r = readJson(file);
+  ok(r.manifest_generated_at_utc === manifest.generated_at_utc && r.all_passed &&
+    r.summary.checks_passed === review.historical_deployment.checks && r.summary.checks_failed === 0,
+    `${file} verifies the original manifest`);
+  const label = file === 'evidence/verification_report.json' ? 'original verifier' : utcDay(r.verified_at_utc) + ' recheck';
+  const result = file === 'evidence/verification_report.json' ? ' passed ' + r.summary.checks_passed + '/' + r.summary.checks_total : '';
+  has(`[${label}](${file})${result} at ${utcTime(r.verified_at_utc)} UTC`);
+}
 has(`The ${fmt(review.local.case_executions)} case executions`, 'Review case count matches the evidence table');
 const checks = review.historical_deployment.checks;
 has(`| Recorded Stellar testnet deployment | ${checks}/${checks} checks passed`, 'Live review count matches the evidence table');

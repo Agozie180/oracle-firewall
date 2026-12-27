@@ -267,7 +267,7 @@ function buildReport() {
         eyebrow: 'Baseline · no firewall in the path',
         title: 'The baseline pool pays out 150,000 USDC with no price or LTV check',
         body:
-          'The baseline pool has the same bytecode, but its guard is an operator key and it never reads the oracle. The operator’s 150,000 USDC borrow against 100,000 USTRY succeeds: the pool emits (pool, borrow) for 150,000 USDC and the transaction lands SUCCESS. The baseline does not depend on the manipulated price at all — it models a pool with no risk gate, which is the counterfactual the firewall is meant to remove.',
+          'The baseline pool has the same bytecode, but its guard is an operator key and it never reads the oracle. The operator authorizes a 150,000 USDC loan to the attacker against 100,000 USTRY: the pool emits (pool, borrow) for 150,000 USDC and the transaction lands SUCCESS. The payout did not depend on the spike. The local matched_price_history_control test compares two guarded pools with different price histories.',
         txs: txRefs([['operator_borrow_150000_usdc_against_100000_ustry_baseline', 'Baseline pool · unchecked borrow']]),
         keyOutcome: 'operator_borrow_150000_usdc_against_100000_ustry_baseline',
         outcome: {
@@ -574,7 +574,7 @@ function buildReport() {
       max_ms: latencies.length ? latencies[latencies.length - 1] : null,
     },
     note:
-      'Charged fees and latency are from the 2026-12-20 Stellar testnet run. Latency is wall-clock from submission to the first SDK poll that sees a ledger (SDK polling loop included), not validator execution time and not a mainnet claim.',
+      'Charged fees and latency are from the 2026-12-22 Stellar testnet run. Latency is wall-clock from submission to the first SDK poll that sees a ledger (SDK polling loop included), not validator execution time and not a mainnet claim.',
   };
 
   const benchComparisons = (bench.comparisons || []).map((c) => ({

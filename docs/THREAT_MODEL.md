@@ -1,5 +1,7 @@
 # Threat Model
 
+This analysis describes the original reference deployment. The [isolated review](LIMITATIONS.md) added optional two-signer controls and a fixed reference band. A separate Blend vault protects only its own position.
+
 This document states what the oracle firewall is designed to stop, what it assumes, and what it explicitly does **not** defend against. It is written for a reviewer who wants to know whether the controls match the incident they are meant to address.
 
 ## 1. System under protection
@@ -116,5 +118,5 @@ Prices arrive with per-source `decimals` and are normalised to 7 decimals inside
 ## 6. Safety boundary for this project's own testing
 
 - All transactions submitted by this project are on **Stellar testnet**, against contracts and test SACs deployed by this project from friendbot-funded keys.
-- The YieldBlox / Blend V2 incident is a third-party mainnet event. This project never calls, modifies, or transacts against that protocol or any third-party protocol, and never manipulates a real market.
+- The YieldBlox / Blend V2 incident is a third-party mainnet event. The historical replay uses synthetic positions. The separate vault interacts with Blend and Reflector on testnet only.
 - Mainnet access is read-only: Stellar history, AWS ledger metadata, Horizon queries for the historical incident transactions and public exchange candle downloads for XLM.

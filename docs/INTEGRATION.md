@@ -4,7 +4,7 @@ How to put Oracle firewall between a lending pool and its price sources, how to 
 
 ## Optional two-signer configuration
 
-The published demo and existing runner use the original single-admin configuration. The following opt-in changes are covered by [local tests](../crates/oracle-firewall/tests/review.rs). The [isolated testnet receipts](../evidence/testnet-review/review.json) cover enrollment and single-signer rejections.
+The published demo and existing runner use the original single-admin configuration. The following opt-in changes are covered by [local tests](../crates/oracle-firewall/tests/review.rs). The [isolated testnet receipts](../evidence/testnet-review/review.json) cover enrollment on both contracts after the base run, a USDC reference and single-signer rejections. The full two-asset reference check was exercised locally.
 
 1. Before funding a new pool, verify the guard address, registry and policies. Call `enable_review(reviewer)` separately on the firewall and the pool with both signatures. Read back both `reviewer()` values. Enrollment is permanent. Use distinct, independently controlled accounts with recovery arrangements. Losing a signer can halt updates.
 2. Both signers must call `set_reference(asset, price_e7, expires)` together for every priced asset. Use an independent price scaled by 10 million and an exclusive expiry in Unix seconds. Choose a short validity period and renew before expiry. The contract cannot prove source independence or enforce a maximum lifetime.
@@ -29,7 +29,7 @@ user / liquidator ──signed call──▶ oracle-firewall ──get_snapshot�
 
 ### B. Blend-compatible adapter (design sketch, not built)
 
-Blend pools call a single, immutable SEP-40 oracle for every asset; the oracle contract address is fixed when the pool is created ([Blend docs](https://docs.blend.capital/pool-creators/selecting-an-oracle.md)). A Blend integration would therefore wrap the firewall logic in an adapter that the pool calls as its oracle, or create the pool with an adapter that routes risk checks through the firewall. SEP-40 explicitly recommends a proxy oracle contract for non-upgradeable consumers. This repository does **not** ship that adapter, and no Blend pool was modified or called. See `COMPETITIVE_ANALYSIS.md` and `IMPLEMENTATION_PLAN.md` §4.
+Blend pools call a single, immutable SEP-40 oracle for every asset; the oracle contract address is fixed when the pool is created ([Blend docs](https://docs.blend.capital/pool-creators/selecting-an-oracle.md)). A Blend integration would therefore wrap the firewall logic in an adapter that the pool calls as its oracle, or create the pool with an adapter that routes risk checks through the firewall. SEP-40 explicitly recommends a proxy oracle contract for non-upgradeable consumers. The [separate testnet vault](../crates/blend-vault/src/lib.rs) calls Blend for its own position. It does not implement a pool-wide adapter or modify Blend. See `COMPETITIVE_ANALYSIS.md` and `IMPLEMENTATION_PLAN.md` §4.
 
 ## 2. Prerequisites
 
@@ -170,7 +170,7 @@ const decision = scValToNative(sent.getTransactionResponse.returnValue);
 | Transaction `Err(PoolRejected 105)` from `borrow_checked` | Structural/pool failure (e.g. insufficient pool liquidity, wrong position asset) - **not** attested; reverts | Treat as a hard failure; check pool liquidity/position |
 | Transaction abort / host trap from oracle | Fail-closed; no state change | Retry after oracle is healthy; alert |
 
-Error codes (full table in `ARCHITECTURE.md`): 1-25 `RiskError` (2 NonPositivePrice, 3 UnsupportedDecimals, 4 AssetMismatch, 5 NoObservations, 6 TooManySources, 7 InsufficientSources, 8 StaleObservation, 9 FutureTimestamp, 10 InsufficientLiquidity, 11 ConflictingSources, 12 CircuitBreaker, 13 Overflow, 14 InvalidPolicy, 15 InsufficientCollateral, 16 ExposureExceeded, 17 NotLiquidatable, 18 SeizeExceedsCollateral, 19 UnsupportedAsset, 20 CollateralDisabled, 21 BorrowDisabled, 22 PriceTooSmall, 23 PositionAssetMismatch, 24 RepayExceedsDebt, 25 InvalidTimestamp); 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused.
+Error codes (full table in `ARCHITECTURE.md`): 1-25 `RiskError` (2 NonPositivePrice, 3 UnsupportedDecimals, 4 AssetMismatch, 5 NoObservations, 6 TooManySources, 7 InsufficientSources, 8 StaleObservation, 9 FutureTimestamp, 10 InsufficientLiquidity, 11 ConflictingSources, 12 CircuitBreaker, 13 Overflow, 14 InvalidPolicy, 15 InsufficientCollateral, 16 ExposureExceeded, 17 NotLiquidatable, 18 SeizeExceedsCollateral, 19 UnsupportedAsset, 20 CollateralDisabled, 21 BorrowDisabled, 22 PriceTooSmall, 23 PositionAssetMismatch, 24 RepayExceedsDebt, 25 InvalidTimestamp); 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused, 108 ReferenceUnavailable (optional review).
 
 Events to index:
 

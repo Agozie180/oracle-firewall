@@ -265,7 +265,7 @@
           tone: 'diff-bad',
           label: 'Baseline pool \u00b7 USDC left after the attack',
           value: rawToUnits(bEnd),
-          note: `Started ${rawToUnits(bStart)}. Paid ${rawToUnits(baselineDelta)} to the attacker with no oracle, LTV or access gate in the path.`,
+          note: `Started ${rawToUnits(bStart)}. The operator authorized ${rawToUnits(baselineDelta)} USDC without oracle or LTV checks.`,
         },
         {
           tone: 'diff-neutral',
@@ -639,7 +639,7 @@
           holder: 'pool_baseline',
           asset: 'ustry',
           tone: 'baseline',
-          read: 'Attacker collateral sits in the baseline pool, accepted at the manipulated price.',
+          read: 'The baseline pool held the collateral without reading a price.',
         },
         { holder: 'pool_baseline', asset: 'xlm', tone: 'baseline', read: 'Untouched; the baseline pool lent only USDC.' },
         {
@@ -1021,7 +1021,7 @@
 
     $('#metrics-tests').innerHTML = `
       <div class="big-number-row">
-        <div class="big-number"><div class="bn bn-good">${fmtInt(totals.passed)}</div><div class="bl">test functions passed \u00b7 ${fmtInt(totals.failed)} failed \u00b7 ${fmtInt(totals.ignored)} ignored</div></div>
+        <div class="big-number"><div class="bn bn-good">${fmtInt(totals.passed)}</div><div class="bl">historical test functions passed \u00b7 ${fmtInt(totals.failed)} failed \u00b7 ${fmtInt(totals.ignored)} ignored</div></div>
         <div class="big-number"><div class="bn">${fmtInt(ca.total_meaningful_generated_or_replayed_cases)}</div><div class="bl">meaningful generated or replayed cases (layered, not independent samples)</div></div>
         <div class="big-number"><div class="bn bn-cyan">${esc(replay.days_replayed)} days</div><div class="bl">real XLM daily closes replayed through the contracts (${fmtInt(replay.cases)} cases)</div></div>
       </div>
