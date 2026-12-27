@@ -9,6 +9,10 @@ const git = (...args) => execFileSync('git', args, { cwd: root });
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function checkSource(commit) {
+  const dataset = require('../evidence/manifest.json').datasets_and_evaluation;
+  if (hash(fs.readFileSync(path.join(root, 'data/observations.json'))) !== dataset.source_data_sha256) {
+    throw Error('Market observations differ from the manifest. Check checkout line endings.');
+  }
   if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('Expected a full source commit hash');
   git('cat-file', '-e', commit + '^{commit}');
   for (const name of ['lending_pool', 'oracle_registry', 'oracle_firewall']) {

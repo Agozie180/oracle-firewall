@@ -4,7 +4,8 @@ const networkPassphrase=Networks.TESTNET,rpcUrl='https://soroban-testnet.stellar
 const pool='CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF',feed='CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63',xlm=Asset.native().contractId(networkPassphrase),usdc='CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU';
 const read=async(id,m,a={})=>(await s.queryContract(id,m,a,networkPassphrase)).result;
 const last=t=>read(feed,'lastprice',{asset:{tag:'Other',values:[t]}});
-const dir='evidence/testnet-review/', file=dir+'blend.json', secret='testnet-keys/blend.secret';
+// Never append new calls to the historical review or reuse its owner.
+const dir='evidence/renewal/', file=dir+'blend.json', secret='testnet-keys/renewal.secret';
 const stringify=x=>JSON.stringify(x,(_,a)=>typeof a==='bigint'?a.toString():a,2)+'\n';
 const log=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{networkPassphrase,pool,feed,xlm,usdc,receipts:{}};
 const save=()=>fs.writeFileSync(file,stringify(log));
@@ -12,6 +13,12 @@ const wasm=fs.readFileSync('target/wasm32v1-none/release/blend_vault.wasm');
 const hash=crypto.createHash('sha256').update(wasm).digest();
 const addr=x=>new Address(x).toScVal(), num=(x,type='i128')=>v(BigInt(x),{type});
 async function main(){
+ const mode=process.argv[2];
+ assert(['--deploy','--renew','--scenarios'].includes(mode),'Choose --deploy, --renew or --scenarios');
+ assert.equal(hash.toString('hex'),fs.readFileSync(dir+'vault.sha256','utf8').split(/\s+/)[0]);
+ if(mode!=='--deploy')assert(log.receipts.deploy && fs.existsSync(secret),'Deploy the renewable vault first');
+ fs.mkdirSync('testnet-keys',{recursive:true});
+ if(log.owner)assert(fs.existsSync(secret),'Missing renewal owner');
  if(!fs.existsSync(secret))fs.writeFileSync(secret,Keypair.random().secret(),{flag:'wx'});
  const key=Keypair.fromSecret(fs.readFileSync(secret,'utf8')), owner=key.publicKey();
  if(log.owner)assert.equal(log.owner,owner);
@@ -45,6 +52,7 @@ async function main(){
  assert.equal(token.contractId(networkPassphrase),usdc);
  await send('trust',Operation.changeTrust({asset:token}),true);
  await send('upload',Operation.uploadContractWasm({wasm}));
+ assert.equal(Buffer.from(Object.values(log.receipts.upload.result)).toString('hex'),log.sha256);
  if(!log.config){
   const q=await last('XLM');
   assert.equal(await read(feed,'decimals'),14);
@@ -55,6 +63,20 @@ async function main(){
  const config=xdr.ScVal.scvMap(Object.entries({owner:addr(owner),pool:addr(pool),feed:addr(feed),xlm:addr(xlm),usdc:addr(usdc),anchor:num(c.anchor),expires:num(c.expires,'u64')}).sort(([a],[b])=>a.localeCompare(b)).map(([k,val])=>new xdr.ScMapEntry({key:xdr.ScVal.scvSymbol(k),val})));
  await send('deploy',Operation.createCustomContract({address:new Address(owner),wasmHash:hash,salt:crypto.randomBytes(32),constructorArgs:[config]}));
  const vault=log.receipts.deploy.result;
+ const reference=async()=>Array.from(await read(vault,'reference'),String);
+ const before=await reference();
+ assert.equal(before[0],c.anchor);
+ if(mode==='--deploy'){
+  console.log('Vault',vault,'reference',before);
+  return;
+ }
+ if(mode==='--renew'){
+  const expires=Number((await last('XLM')).timestamp)+86400;
+  assert(Number.isSafeInteger(expires) && expires>Number(before[1]),'Expiry must advance');
+  await send('renew_'+expires,new Contract(vault).call('renew',num(expires,'u64')));
+  assert.deepEqual(await reference(),[c.anchor,String(expires)]);
+  return;
+ }
  const execute=(a,b)=>new Contract(vault).call('execute',v(a,{type:'u32'}),num(b));
  await send('collateral',execute(2,1000000000));
  await send('borrow',execute(4,10000000));

@@ -1,9 +1,11 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {xdr,rpc,Address}=require('@stellar/stellar-sdk');
+const {xdr,rpc,Address,scValToNative}=require('@stellar/stellar-sdk');
 const dir='evidence/testnet-review/';
 const load=name=>JSON.parse(fs.readFileSync(dir+name+'.json'));
 const run=load('testnet_e2e'),blend=load('blend'),review=load('review');
+const uploaded=Buffer.from(Object.values(blend.receipts.upload.result)).toString('hex');
+assert.equal(uploaded,blend.sha256,'historical Blend upload hash');
 const {firewall,pool_protected:pool}=run.contracts;
 assert.deepEqual(load('test_report').totals,{passed:110,failed:0,ignored:0});
 assert.equal(load('original-verification').all_passed,true);
@@ -62,6 +64,8 @@ async function live(){
   const t=await s.getTransaction(r.hash);
   assert.equal(t.status,r.status,r.label);
   assert.equal(t.ledger,r.ledger,r.label);
+  if(r.hash===blend.receipts.upload.hash)
+   assert.equal(Buffer.from(scValToNative(t.returnValue)).toString('hex'),uploaded,'live Blend upload hash');
   if(/^(limit|direct[A-Z]|single[A-Z])/.test(r.label))checkFailure(r.label,t.diagnosticEventsXdr.map(e=>e.toXDR('base64')));
  }));
  console.log('Verified',rows.length,'unique testnet transactions');

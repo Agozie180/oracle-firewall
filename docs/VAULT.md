@@ -1,0 +1,30 @@
+# Renewable Blend vault
+
+The recorded 27 December vault has a fixed expiry and no upgrade entry point. Its upload hash starts with `bf7ac3a7`. The original workstation binary matches that upload. A direct Cargo rebuild of the earlier source produced a different binary. The exact historical build process remains unconfirmed. Keep its receipts separate from new builds.
+
+## Build and verify
+
+Run from the repository root with Rust 1.100.1, Node 24 and the committed lockfiles. On PowerShell use the following commands.
+
+```powershell
+rustup target add wasm32v1-none
+$env:STELLAR_CLI_VERSION='30.1.0'
+cargo rustc --locked -p blend-vault --target wasm32v1-none --release --crate-type cdylib
+Get-FileHash target/wasm32v1-none/release/blend_vault.wasm
+Get-Content evidence/renewal/vault.sha256
+cargo test --locked -p blend-vault
+npm ci --prefix tools --ignore-scripts
+node tools/check-testnet-review.js
+```
+
+This records the raw Cargo artifact before any CLI optimization. Changing the toolchain, feature set or postprocessing can affect the hash. The deployment tool checks both the input file and the upload result against the recorded digest. CI builds all four contracts and checks the new vault hash.
+
+## Testnet operations
+
+The following commands submit public testnet transactions. Each uses the dedicated owner in `testnet-keys/renewal.secret` and a separate journal at `evidence/renewal/blend.json`. Keep the owner file private. Check the journal before retrying after a network interruption.
+
+* `node tools/blend-testnet.js --deploy` creates a new test account and trustline, uploads the vault and deploys it. Existing positions stay with their original owner. The initial anchor comes from Reflector and expires one day after the feed timestamp.
+* `node tools/blend-testnet.js --renew` submits an owner-authorized expiry extension and verifies the stored reference. The XLM observation must be fresh, within 15% of the original anchor and meet the pool cash threshold. Renewal never changes the price. A new expiry must advance and be at most 24 hours from the ledger time. A fresh quote can allow renewal after expiry. There is no automatic scheduler.
+* `node tools/blend-testnet.js --scenarios` runs the separate position demo with test funds. Use only for an intended test position. This deposits collateral, opens debt and exercises withdrawals.
+
+Expiry blocks borrowing and withdrawals with remaining debt. Repayment and debt-free exit remain available subject to Blend's own checks. If the anchor is no longer suitable, repay and exit before opening a different position. The separate review firewall requires both signers for each reference renewal. Follow [the integration guide](INTEGRATION.md) and verify the reference independently.

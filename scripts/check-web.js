@@ -34,6 +34,15 @@ function ok(cond, label, detail) {
 function staticIdCheck() {
   const js = fs.readFileSync(path.join(ROOT, 'apps/web/public/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'apps/web/public/index.html'), 'utf8');
+  const review = require('../evidence/testnet-review/testnet_e2e.json');
+  const tests = require('../evidence/testnet-review/test_report.json');
+  ok(html.includes(`${tests.totals.passed} tests passed`) &&
+    html.includes(`${require('../evidence/renewal/test_report.json').totals.passed} passing tests`) &&
+    html.includes(`${review.assertions.length} assertions passed`) &&
+    html.includes(`${review.expected_vs_actual.length} scenario comparisons`),
+    'review section reflects the separate testnet build');
+  ok(js.includes('visibleSteps(s).length') && /state\.path = next;\s*renderLabTabs\(\)/.test(js),
+    'tab counts use the visible path and refresh on path changes');
   const htmlIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
   const jsIds = new Set([...js.matchAll(/\$\('#([A-Za-z0-9_-]+)'\)/g)].map((m) => m[1]));
   for (const m of js.matchAll(/getElementById\('([A-Za-z0-9_-]+)'\)/g)) jsIds.add(m[1]);

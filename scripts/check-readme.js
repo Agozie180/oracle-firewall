@@ -40,7 +40,7 @@ const dataset = readJson('evidence/dataset_eval.json');
 const bench = readJson('evidence/benchmarks/local_bench.json');
 const testReport = readJson('evidence/test_report.json');
 const review = readJson('evidence/review/records.json');
-const current = readJson('evidence/testnet-review/test_report.json');
+const current = readJson('evidence/renewal/test_report.json');
 const e2e = readJson('evidence/testnet_e2e.json');
 const ttl = readJson('evidence/ttl_extension.json');
 

@@ -11,5 +11,8 @@
   "license": "ISC",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "overrides": {
+    "axios": "1.23.0"
   }
 }

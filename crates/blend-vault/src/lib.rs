@@ -162,12 +162,63 @@ fn validate(q: &Quote) -> Result<(), Error> {
     }
 }
 const SCALE: i128 = 1_000_000_000_000;
+const DAY: u64 = 86_400;
+fn valid_window(e: &Env, expires: u64) -> bool {
+    let now = e.ledger().timestamp();
+    expires > now && expires - now <= DAY
+}
+
+fn check_limit(
+    collateral: i128,
+    shares: i128,
+    b_rate: i128,
+    d_rate: i128,
+    x: i128,
+    u: i128,
+) -> Result<(), Error> {
+    let supply = collateral.checked_mul(b_rate).ok_or(Error::Invalid)? / SCALE;
+    let debt = shares
+        .checked_mul(d_rate)
+        .and_then(|v| v.checked_add(SCALE - 1))
+        .ok_or(Error::Invalid)?
+        / SCALE;
+    let cv = value_e7_floor(supply, x, 7).map_err(|_| Error::Invalid)?;
+    let dv = value_e7_ceil(debt, u, 7).map_err(|_| Error::Invalid)?;
+    if dv.checked_mul(5).ok_or(Error::Invalid)? > cv.checked_mul(2).ok_or(Error::Invalid)? {
+        return Err(Error::Ltv);
+    }
+    Ok(())
+}
 #[contractimpl]
 impl Vault {
     pub fn __constructor(e: Env, c: Config) {
         c.owner.require_auth();
-        assert!(c.anchor > 0 && c.expires > e.ledger().timestamp() && c.xlm != c.usdc);
+        assert!(c.anchor > 0 && valid_window(&e, c.expires) && c.xlm != c.usdc);
         e.storage().instance().set(&symbol_short!("config"), &c);
+    }
+    pub fn reference(e: Env) -> (i128, u64) {
+        let c = config(&e);
+        (c.anchor, c.expires)
+    }
+    /// Extend the fixed anchor only. Renewal cannot ratchet the price.
+    pub fn renew(e: Env, expires: u64) -> Result<(), Error> {
+        let mut c = config(&e);
+        c.owner.require_auth();
+        if !valid_window(&e, expires) || expires <= c.expires {
+            return Err(Error::Invalid);
+        }
+        validate(&quote(
+            &e,
+            &c,
+            symbol_short!("XLM"),
+            c.anchor,
+            900,
+            100_0000000,
+        ))?;
+        c.expires = expires;
+        e.storage().instance().set(&symbol_short!("config"), &c);
+        e.storage().instance().extend_ttl(17280, 172800);
+        Ok(())
     }
     /// Diagnostic only. Never stores a price or authorizes a position change.
     pub fn inspect(e: Env, ticker: Symbol, anchor: i128, max_age: u64, min_cash: i128) -> Quote {
@@ -209,19 +260,20 @@ impl Vault {
                 let u = quote(&e, &c, symbol_short!("USDC"), 10_000_000, 900, 100_0000000);
                 validate(&x)?;
                 validate(&u)?;
-                let collateral = pos.collateral.get(0).unwrap_or(0)
-                    * rate(&e, &p, &c.xlm, symbol_short!("b_rate"), 0)
-                    / SCALE;
-                let debt = (shares * rate(&e, &p, &c.usdc, symbol_short!("d_rate"), 3) + SCALE - 1)
-                    / SCALE;
-                let cv = value_e7_floor(collateral, x.price, 7).map_err(|_| Error::Invalid)?;
-                let dv = value_e7_ceil(debt, u.price, 7).map_err(|_| Error::Invalid)?;
-                if dv * 10000 > cv * 4000 {
-                    return Err(Error::Ltv);
-                }
+                check_limit(
+                    pos.collateral.get(0).unwrap_or(0),
+                    shares,
+                    rate(&e, &p, &c.xlm, symbol_short!("b_rate"), 0),
+                    rate(&e, &p, &c.usdc, symbol_short!("d_rate"), 3),
+                    x.price,
+                    u.price,
+                )?;
             }
         }
         e.storage().instance().extend_ttl(17280, 172800);
         Ok(pos)
     }
 }
+
+#[cfg(test)]
+mod tests;

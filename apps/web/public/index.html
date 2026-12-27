@@ -54,6 +54,7 @@
             <a class="btn btn-ghost" href="#evidence">Verify the evidence</a>
           </div>
           <p class="hero-fine" id="hero-source">Loading recorded evidence…</p>
+          <p class="hero-fine"><a href="#review">27 Dec review · 174 assertions and a separate Blend vault ↓</a></p>
         </div>
         <div class="hero-panel" aria-label="Key measured results">
           <div class="hero-panel-head">
@@ -66,6 +67,24 @@
             <a href="#honesty">What is real and what is replayed →</a>
           </p>
         </div>
+      </div>
+    </section>
+
+    <section class="wrap honesty" id="review" aria-labelledby="review-title">
+      <div class="honesty-head">
+        <h2 id="review-title">Separate testnet review · 27 Dec 2026</h2>
+        <p class="muted">The incident lab below replays the original 22 Dec deployment. These later results use different contracts.</p>
+      </div>
+      <div class="legend-grid">
+        <div class="legend-card"><span class="tag tag-recorded">Local tests</span>
+          <p><strong>110 tests passed</strong> in the review build. Six more vault tests bring the latest local build to <strong>116 passing tests</strong>.</p></div>
+        <div class="legend-card"><span class="tag tag-recorded">Testnet</span>
+          <p><strong>174 assertions passed</strong> across 33 scenario comparisons. The review includes 131 distinct transactions, including expected failures.</p></div>
+        <div class="legend-card"><span class="tag tag-recorded">Dual approval</span>
+          <p>Two keys controlled by one operator enrolled after the scenarios. Only USDC received a reference price.</p></div>
+        <div class="legend-card"><span class="tag tag-recorded">Blend V2</span>
+          <p>A separate single-owner vault borrowed 1 USDC against 100 XLM. Its 40% limit applies only to that position.</p>
+          <a href="https://github.com/Agozie180/oracle-firewall/tree/d6186a0e08c233780b800fc3afe0166ca8d47173/evidence/testnet-review">Review receipts and logs →</a></div>
       </div>
     </section>
 
@@ -301,7 +320,7 @@
               <button class="btn btn-small btn-ghost" type="button" id="live-refresh">Refresh</button>
             </div>
             <p class="muted small">
-              Fetched at request time by the local demo server from public endpoints. Read-only; no keys are used.
+              The dashboard reads public endpoints on request. No keys are used.
               These are the same sources the verifier uses, not an on-chain monitoring product.
             </p>
             <div id="live-body" aria-live="polite"><div class="skeleton">Reading chain state…</div></div>
