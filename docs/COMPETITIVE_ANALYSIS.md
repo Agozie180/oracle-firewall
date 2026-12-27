@@ -1,5 +1,7 @@
 # Competitive and Prior-Art Analysis
 
+This analysis describes the original reference deployment. The [isolated review](LIMITATIONS.md) added optional two-signer controls and a fixed reference band. A separate Blend vault protects only its own position.
+
 What already exists to stop the 2026-02-22 failure mode, what each approach does and does not cover, and where an in-path economic firewall fits. Labels follow [`RESEARCH.md`](RESEARCH.md). Sources were read on 2026-12-21; provider features change, so treat provider details as a snapshot of that date.
 
 ## 1. The failure mode being compared against

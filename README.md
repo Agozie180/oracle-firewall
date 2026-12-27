@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://stellar.org"><img alt="Stellar Testnet" src="https://img.shields.io/badge/Stellar-Testnet-6366F1?style=for-the-badge&logo=stellar&logoColor=white"></a>
   <img alt="Soroban SDK 30.1.0" src="https://img.shields.io/badge/Soroban_SDK-30.1.0-0EA5E9?style=for-the-badge">
-  <img alt="Tests: 104 passing, 25,410 cases" src="https://img.shields.io/badge/tests-104_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
+  <img alt="Tests: 110 passing, 25,410 cases" src="https://img.shields.io/badge/tests-110_passing_%C2%B7_25%2C410_cases-16A34A?style=for-the-badge">
   <img alt="Live verification: 141 of 141 checks" src="https://img.shields.io/badge/live_verification-141%2F141-2563EB?style=for-the-badge">
   <img alt="Replay: YieldBlox 2026-02-22" src="https://img.shields.io/badge/replay-YieldBlox_%C2%B7_2026--02--22-DC2626?style=for-the-badge">
   <img alt="Unaudited prototype" src="https://img.shields.io/badge/status-unaudited_prototype-F59E0B?style=for-the-badge">
@@ -22,16 +22,41 @@
 
 Follow the 150,000 USDC loan request through the price spike, then compare two local pools with different price histories.
 
+## Isolated testnet review - 27 December 2026
+
+The test badge tracks this branch. The dashboard and live verification badge refer to the original deployment. This branch adds optional two-signer controls to the reference pool and firewall, plus a separate [single-owner Blend vault](crates/blend-vault/src/lib.rs). The vault uses its own policy. It does not route through the reference firewall.
+
+| Scope | Result and evidence |
+|---|---|
+| 1. Reference price and authorization | **VERIFIED** in [local tests](crates/oracle-firewall/tests/review.rs). A fixed reference bounds both the first reading and cumulative movement until expiry. Missing or expired references fail closed. With review off, a bad first price and compounding moves can pass. [Testnet receipts](evidence/testnet-review/review.json) show both contracts enrolled, a USDC reference set and single-signer changes to that reference and the guard rejected. The two keys were controlled by one test operator. Only USDC was anchored after the scenarios. See [enrollment and renewal](docs/INTEGRATION.md) before using other assets. |
+| 2. Reflector | **VERIFIED** for [live quote diagnostics](evidence/testnet-review/blend.json). XLM and USDC returned 0. An absent ticker returned 5, zero maximum age returned 8, a halved anchor returned 12 and an oversized minimum pool balance returned 10. These were read-only calls with changed thresholds. No actual feed spike or liquidity crisis was observed. Pool cash does not measure market depth. The vault bootstraps XLM from the same feed for one day. |
+| 3. Blend V2 | **VERIFIED** for the [vault position](evidence/testnet-review/blend.json). Depositing 100 XLM, borrowing 1 USDC and withdrawing 1 XLM succeeded. Borrowing another 4 USDC and withdrawing 80 XLM each failed at the 40% LTV limit (error 15, `limitBorrow` and `limitWithdraw`). Direct calls using the vault as owner failed authorization. Shares stayed unchanged. Earlier failed attempts do not count as limit tests. **BLOCKED** for protocol-wide enforcement. Other accounts can open their own positions. Mandatory coverage requires Blend to enforce the policy at its entry points. |
+| 4. Historical state | **BLOCKED** for an exact reconstruction. [The scan](tools/recover-history.js) used Horizon footprints and public ledger changes from 61,340,352 through 61,340,408 in transaction order. It recovered [8 of 22 and 9 of 26 contract entries](evidence/testnet-review/history.json). An archive with the unresolved keys at each transaction boundary or an earlier complete snapshot plus intervening changes is needed. The incident replay is a **simulation**. |
+| 5. Fresh deployment | **VERIFIED** with [110 local tests](evidence/testnet-review/test_report.json), [33 scenario comparisons and 174 assertions](evidence/testnet-review/testnet_e2e.json). The runner resumed after 41 settled setup transactions. The 112 base transactions, 14 Blend receipts and 5 review receipts total 131 distinct hashes, including expected failures. The [original evidence](evidence/testnet-review/original-verification.json) separately passed 141/141 checks. |
+| 6. Documentation and publication | Review branch `verification/testnet-review-20261226`. The submitted contracts and dashboard remain separate. |
+
+The isolated review firewall is `CDSKE44UWQ7P5WQGE434RLMIY6I3CQND7RTY5WZA7BASAY6PY2NOM5LK`. The vault is `CDC2M4EJUOIRTXKC4ZJ4GDH6RQPYLX7IH4IV7S6S3NA23LMPVAUBIBKZ`. Contract IDs, hashes and ledger numbers are in the linked JSON files.
+
+Run from the repository root with Node 24. The last command requires the public testnet RPC to retain the transactions.
+
+```sh
+npm ci --prefix tools
+node tools/check-testnet-review.js
+node tools/check-testnet-review.js --live
+```
+
 ## Evidence at a glance
 
-**Version note.** The badges, dashboard and archived transactions describe the original deployment. The [follow-up audit](docs/FOLLOW_UP.md) covers a liquidation rounding fix in the current source. Use `node tools/e2e-testnet.js --fresh-build` after rebuilding all three contracts to test this version separately.
+**Original deployment, 22 December 2026.** The [testnet run](evidence/testnet_e2e.json) ran from 17:14:32 to 17:25:55 UTC. The [original verifier](evidence/verification_report.json) passed 141/141 at 18:46:39 UTC. The [26 December recheck](evidence/review/verification_report.json) at 16:54:50 UTC and [27 December recheck](evidence/testnet-review/original-verification.json) at 12:12:44 UTC each passed 141/141 against the same deployment.
+
+**Separate builds.** The [26 December build](docs/FOLLOW_UP.md) tested liquidation rounding. The 27 December run above tested a different build before enrollment. Use `node tools/e2e-testnet.js --fresh-build` after rebuilding all three contracts to test this version separately.
 
 | What to verify | Result | Records |
 |---|---|---|
-| Current Rust workspace | 104 tests passed, 0 failed. The four added tests cover duplicate and zero source IDs, a debt-free withdrawal and a price-history comparison. | [Test report](evidence/review/test_report.json) and [raw log](evidence/review/test_run.log) |
+| Current Rust workspace | 110 tests passed, 0 failed. The suite includes the liquidation rounding regression and five optional review tests. | [Test report](evidence/testnet-review/test_report.json) and [raw log](evidence/testnet-review/test_run.log) |
 | Local price-history comparison | Both pools rejected 150,000 USDC at the honest price. After the jump, the pool with price history paid 0 USDC (code 12). The other paid 150,000 USDC. | [Balances and decisions](evidence/review/records.json) and [test code](crates/oracle-firewall/tests/incident.rs) |
 | Market replay | The stateful breaker rejected 9 of 721 days. The 25,410 case executions include repeated inputs and synthetic scenarios. | [Dataset evaluation](evidence/review/dataset_eval.json) |
-| Recorded Stellar testnet deployment | 141/141 checks passed on 26 December 2026. The protected borrow returned code 12. An operator authorized the baseline transfer directly. | [Verification report](evidence/review/verification_report.json) and [transaction receipts](evidence/testnet_e2e.json) |
+| Recorded Stellar testnet deployment | 141/141 checks passed in the 26 December 2026 recheck of the 22 December deployment. The protected borrow returned code 12. An operator authorized the baseline transfer directly. | [Verification report](evidence/review/verification_report.json) and [transaction receipts](evidence/testnet_e2e.json) |
 
 The recorded deployment predates the source-ID and withdrawal fixes. The dashboard screenshots show the earlier 100-test run. The local comparison isolates the effect of price history. The operator transfer alone cannot establish that effect.
 
@@ -55,13 +80,13 @@ Captures from the 22 December 2026 version of the local dashboard (`node apps/we
 
 *Evidence: verification checks by group beside the live read-only chain panel. The live value shown is the capture-time reading, not a fixed claim.*
 
-![Measured results: 100 Rust test functions, 25,410 layered cases, 721 real XLM days, and dataset evaluation counts with 9 stateful breaker rejections out of 721 disclosed](docs/assets/screenshots/04-measured-results.png)
+![Historical dashboard results: 100 Rust test functions, 25,410 layered cases, 721 real XLM days, and dataset evaluation counts with 9 stateful breaker rejections out of 721 disclosed](docs/assets/screenshots/04-measured-results.png)
 
 *Measured: tests, case accounting and the real-market dataset evaluation, including the 9 genuine daily moves rejected by the 25% breaker (1.248% false-positive cost at daily cadence).*
 
 ### Incident lab GIF
 
-![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the unprotected baseline pool pays out 150,000 USDC, and the the animation rounds the protected balance to about 300,000 USDC vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
+![Animated incident lab: all three sources print the manipulated USTRY price, the firewall rejects the borrow with code 12, the operator-authorized baseline pool pays out 150,000 USDC, and the animation rounds the protected balance to about 300,000 USDC vs 50,000 in the baseline pool](docs/assets/incident-lab.gif)
 
 *Attack path in recorded order: manipulation -> With firewall rejects (code 12) -> Without firewall pays 150,000 USDC -> final balances. The exact recorded closing balances were 299,907.34564 and 50,000 USDC. These are synthetic project contracts and test assets, not a reconstruction of the victim pool.*
 
@@ -85,9 +110,9 @@ Captures from the 22 December 2026 version of the local dashboard (`node apps/we
 
 ### Read this first (honesty box)
 
-- **Testnet only.** The four contracts are deployed on Stellar **testnet** using our own test asset contracts (`XBGB0XLM`, `UBGB0USDC`, `SBGB0USTRY`). No real XLM, USDC or USTRY is involved, and no mainnet transaction was ever sent by this project.
+- **Testnet only.** The four original contracts were deployed on Stellar **testnet** using our own test asset contracts (`XSQH4XLM`, `USQH4USDC`, `SSQH4USTRY`). No real XLM, USDC or USTRY is involved, and no mainnet transaction was ever sent by this project.
 - **Unaudited prototype, not production-ready.** There has been no external audit or formal verification. The README, `SECURITY.md`, the dashboard and `docs/LIMITATIONS.md` say so.
-- **Mechanism replay, not a fork.** The 2026-02-22 incident is replayed with the published USTRY price trace on our own contracts. We do not claim the original exploit would have been prevented, and we did not touch any third-party protocol.
+- **Mechanism replay, not a fork.** The 2026-02-22 incident is replayed with the published USTRY price trace on our own contracts. We do not claim the original exploit would have been prevented, and the later Blend testnet vault is separate from this simulation.
 - **Third-party figures are labelled.** Borrowed amounts, loss estimates and the incident transaction attribution come from public analyses and Horizon queries; `docs/RESEARCH.md` labels every claim VERIFIED FACT, REASONABLE INFERENCE, UNVERIFIED CLAIM, DESIGN ASSUMPTION or OPEN QUESTION.
 
 ---
@@ -141,7 +166,7 @@ user / liquidator (signed)
         v
 +---------------------+   SAC transfers   +---------------------------+
 |    lending-pool     | ----------------> | test assets (SAC)         |
-| accounting + tokens |                   | XBGB0XLM / UBGB0USDC / .. |
+| accounting + tokens |                   | XSQH4XLM / USQH4USDC / .. |
 +---------------------+                   +---------------------------+
 ```
 
@@ -155,7 +180,7 @@ user / liquidator (signed)
 | `tools/` | `e2e-testnet.js`, `build-manifest.js`, `verify-evidence.js`, `archive-rpc-evidence.js`, `extend-evidence-ttl.js` (Node, pinned `@stellar/stellar-sdk` 17.5.0). |
 | `scripts/` | `fetch-market-data.js`, `run-tests-and-collect.js`, `check-web.js`, `check-readme.js`. |
 
-**Trust boundary.** The pool trusts its `guard` address; the firewall trusts the registry's snapshot shape and validates every value; publishers are trusted only up to the quorum and policy caps. The admin is a single key in this prototype (see [Limitations](#11-limitations)).
+**Trust boundary.** The pool trusts its `guard` address; the firewall trusts the registry's snapshot shape and validates every value; publishers are trusted only up to the quorum and policy caps. The original deployment uses a single admin key (see [Limitations](#11-limitations)).
 
 **Testnet policy used in the E2E run** (oracle/LTV fields from `evidence/manifest.json` `testnet_e2e.testnet_policy`; `max_total_debt_e7` from `tools/e2e-testnet.js` `DEBT_CAP`. The contract and unit-test default staleness is 60 s; testnet uses 300 s so three sequential publisher transactions do not expire mid-scenario):
 
@@ -211,7 +236,7 @@ The five recorded tests below are joined by `matched_price_history_control`. Wit
 | Test | What it shows |
 |---|---|
 | `trace_fixture_matches_documented_provenance` | The hard-coded trace equals the published raw values and timestamps |
-| `incident_replay_protected_rejects_while_baseline_pool_is_drained` | Protected `borrow_checked` rejects the inflated borrow (code 12); the unprotected baseline pool pays out 150,000 USDC; honest restore works |
+| `incident_replay_protected_rejects_while_baseline_pool_is_drained` | Protected `borrow_checked` rejects the inflated borrow (code 12); the operator-authorized baseline pool pays out 150,000 USDC; honest restore works |
 | `single_compromised_source_is_rejected_by_median_deviation_and_spread` | One lying source is rejected (code 11) while the others stay honest |
 | `limitation_first_observation_has_no_circuit_breaker` | If the first-ever observation is already inflated, the breaker has no baseline |
 | `limitation_sustained_gradual_inflation_passes_step_circuit_breaker` | 26 steps of +20% pass the 25% breaker and reach the inflated price |
@@ -219,7 +244,7 @@ The five recorded tests below are joined by `matched_price_history_control`. Wit
 ### 5.4 Live testnet replay (2026-12-22, 682.6 s, our own testnet contracts)
 
 1. Attacker deposits 100,000 USTRY in the protected pool and tries to borrow 150,000 USDC at the **honest** price -> rejected **code 15** (`InsufficientCollateral`, 70% LTV cap).
-2. All three sources publish **$106.7372830** -> the protected borrow is rejected **code 12** (`CircuitBreaker`); the baseline pool pays out 150,000 USDC.
+2. All three sources publish **$106.7372830** -> the protected borrow is rejected **code 12** (`CircuitBreaker`); the operator authorizes a 150,000 USDC baseline payout without a price check.
 3. Honest prices are restored -> a 50,000 USDC borrow inside capacity is **accepted** (code 0), then repaid.
 4. In the original deployment, XLM is crashed 24% to $0.1223104 -> liquidation of 20 USDC succeeds; seize = `ceil(ceil(20 x 1.05) x 10^7 / 1,223,104)` = **171.6943122 XLM** (re-derived independently by `tools/build-manifest.js` and checked by the verifier).
 5. Registry maintenance -> protected borrow rejected **code 103** (`OracleUnavailable`); after recovery it is accepted.
@@ -227,6 +252,8 @@ The five recorded tests below are joined by `matched_price_history_control`. Wit
 7. Two direct bypass attempts (the attacker calling `pool.borrow` and `pool.withdraw_collateral` directly without the firewall) landed **FAILED** with no state change.
 
 ## 6. Protected vs baseline
+
+The testnet baseline requires operator authorization and skips all price, LTV and exposure checks. The operator could authorize the same payout at the honest price. The fairer comparison is the local [`matched_price_history_control`](crates/oracle-firewall/tests/incident.rs), which holds the loan terms and firewall code constant and varies only accepted price history.
 
 Same trace, same attacker, two pools on testnet. Final balances read live from the SACs (tokens):
 
@@ -255,7 +282,8 @@ Firewall final stats: `accepted 7`, `rejected 4`, `price_syncs 3`, `last_reject_
 
 ### 7.1 Tests and generated/replayed cases
 
-- **Current workspace** - [104 tests passed](evidence/review/test_report.json), including the four added tests listed above.
+- **Current workspace** - [110 tests passed](evidence/testnet-review/test_report.json), 0 failed, 0 ignored.
+- **Historical review, 26 December** - [104 tests passed](evidence/review/test_report.json) before the [rounding regression](docs/FOLLOW_UP.md) and [five review tests](crates/oracle-firewall/tests/review.rs).
 - **Earlier dashboard run** - **100 Rust test functions passed, 0 failed, 0 ignored** (`evidence/test_report.json`): guard-core properties 13, guard-core unit 41, adversarial 4, auth 4, flow 8, incident 5, liquidation 6, policy 17, replay 2.
 - **25,410 generated or replayed cases** (`evidence/test_report.json` `case_accounting`):
 
@@ -368,7 +396,7 @@ Explorer links use `https://stellar.expert/explorer/testnet/tx/<hash>`.
 | Protected 150,000 USDC borrow attempt at honest USTRY ($1.0574264) | `8a44e998b8d1a629aec679a032aa2f4188a398eb70a8e7c08b0fdd4c9e7f0e9c` | 6,387,275 | Rejected by contract, code 15 (`InsufficientCollateral`) |
 | Protected 150,000 USDC borrow after all sources print $106.7372830 | `9aaec4c23f593a12bddfdd183266edf4310ea9077c9c7b4d92c140c2def6a2c8` | 6,387,282 | Rejected by contract, code 12 (`CircuitBreaker`) |
 | Protected 50,000 USDC borrow after honest prices restored | `bad62f8d8c2b3c5536368a9f1378d043b95cd5d156ad2a4a967fc3a962a5864e` | 6,387,291 | Accepted, code 0 (repaid in the next tx) |
-| Baseline pool pays 150,000 USDC against 100,000 USTRY (no guard checks) | `0fa063ef9a6756c2c94310fbc0b93b7ae92f998245db7efaf90b0978b9dc4ede` | 6,387,294 | Accepted on baseline pool |
+| Baseline pool pays 150,000 USDC against 100,000 USTRY (operator-authorized, no price or LTV checks) | `0fa063ef9a6756c2c94310fbc0b93b7ae92f998245db7efaf90b0978b9dc4ede` | 6,387,294 | Accepted on baseline pool |
 | Liquidation of 20 USDC after a 24% XLM drop; seizes 171.6943122 XLM | `fcd4b759d45b07b07bc969a498cc4b3db6cc9b38187b2649137fd251ff6d7474` | 6,387,306 | Accepted, code 0 |
 | Protected borrow during registry maintenance | `15d04bd8755ed371885326a36d38e50e04134bc608a0ca878ec1a0d5e6739337` | 6,387,310 | Rejected, code 103 (`OracleUnavailable`) |
 | Protected borrow after oracle recovery | `0d32559e1898da19d430a3137998f13b1ef09f9031bea98cb1c95c1844e00e48` | 6,387,321 | Accepted, code 0 |
@@ -440,11 +468,11 @@ The tested pattern is the **guard pattern**: the pool's risk-moving functions re
 | 7. User flows | `firewall.deposit`, `firewall.borrow` (strict) or `firewall.borrow_checked` (attestable), `firewall.withdraw`, `pool.repay` directly, `firewall.liquidate` |
 | 8. Read-only | `firewall.quote_borrow`, `firewall.health`, `firewall.stats` |
 
-Error codes: 1-25 are `RiskError` (`1 ZeroAmount`, `2 NonPositivePrice`, `3 UnsupportedDecimals`, `4 AssetMismatch`, `5 NoObservations`, `6 TooManySources`, `7 InsufficientSources`, `8 StaleObservation`, `9 FutureTimestamp`, `10 InsufficientLiquidity`, `11 ConflictingSources`, `12 CircuitBreaker`, `13 Overflow`, `14 InvalidPolicy`, `15 InsufficientCollateral`, `16 ExposureExceeded`, `17 NotLiquidatable`, `18 SeizeExceedsCollateral`, `19 UnsupportedAsset`, `20 CollateralDisabled`, `21 BorrowDisabled`, `22 PriceTooSmall`, `23 PositionAssetMismatch`, `24 RepayExceedsDebt`, `25 InvalidTimestamp`); firewall codes are `100 NotInitialized`, `101 AlreadyInitialized`, `102 Unauthorized`, `103 OracleUnavailable`, `104 InvalidOracleResponse`, `105 PoolRejected`, `106 InvalidConfig`, `107 Paused`.
+Error codes: 1-25 are `RiskError` (`1 ZeroAmount`, `2 NonPositivePrice`, `3 UnsupportedDecimals`, `4 AssetMismatch`, `5 NoObservations`, `6 TooManySources`, `7 InsufficientSources`, `8 StaleObservation`, `9 FutureTimestamp`, `10 InsufficientLiquidity`, `11 ConflictingSources`, `12 CircuitBreaker`, `13 Overflow`, `14 InvalidPolicy`, `15 InsufficientCollateral`, `16 ExposureExceeded`, `17 NotLiquidatable`, `18 SeizeExceedsCollateral`, `19 UnsupportedAsset`, `20 CollateralDisabled`, `21 BorrowDisabled`, `22 PriceTooSmall`, `23 PositionAssetMismatch`, `24 RepayExceedsDebt`, `25 InvalidTimestamp`); firewall codes are `100 NotInitialized`, `101 AlreadyInitialized`, `102 Unauthorized`, `103 OracleUnavailable`, `104 InvalidOracleResponse`, `105 PoolRejected`, `106 InvalidConfig`, `107 Paused`, and, in review-enabled builds, `108 ReferenceUnavailable`.
 
 Operational notes: `set_policy` is immediate (no timelock); `set_paused(true)` blocks risk operations while `repay` stays open; registry maintenance produces `OracleUnavailable` and recovers automatically when fresh data returns; `borrow_checked` attests policy rejections only - pool-level failures (`PoolRejected` 105) revert; `liquidate` and `health` use policy parameters without requiring the enable flags (wind-down friendly).
 
-**Blend integration (design, not built).** Blend pools call a single immutable SEP-40 oracle fixed at pool creation. A production integration would wrap the firewall logic in a Blend-compatible oracle adapter or route the pool's risk operations through the firewall. This repository does not ship that adapter and did not call or modify any Blend pool. Steps, Rust and JavaScript examples, event topics and the production checklist are in [`docs/INTEGRATION.md`](docs/INTEGRATION.md); the verified reference implementation of every call is `tools/e2e-testnet.js`.
+**Blend integration.** The [testnet vault](tools/blend-testnet.js) calls Blend directly for its own position. A pool-wide oracle adapter remains future work. See the [integration guide](docs/INTEGRATION.md).
 
 ## 11. Limitations
 
@@ -452,11 +480,11 @@ Operational notes: `set_policy` is immediate (no timelock); `set_paused(true)` b
 
 ### Limitations and things this does not claim
 
-Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The ones that matter most:
+Full list with tests: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The following limits describe the submitted deployment with review disabled.
 
 1. **Single admin key.** One key controls registry, firewall policy/oracle/pause and pool guard. No multisig, role separation or timelock. High risk for production.
 2. **First observation has no breaker baseline.** If the first-ever accepted price is already manipulated, only quorum, depth floor and LTV constrain it (`limitation_first_observation_has_no_circuit_breaker`).
-3. **Gradual inflation passes the single-step breaker.** 26 steps of +20% reach about 100x; the borrow is accepted unless the exposure cap stops it (`limitation_sustained_gradual_inflation_passes_step_circuit_breaker`). No TWAP or cumulative-drift limit exists yet.
+3. **Gradual inflation passes the single-step breaker.** 26 steps of +20% reach about 100x; the borrow is accepted unless the exposure cap stops it (`limitation_sustained_gradual_inflation_passes_step_circuit_breaker`). Optional review adds a fixed reference band. There is no TWAP.
 4. **A colluding quorum can agree on any price** that passes the breaker and depth floor. Three publishers are not three independent oracles.
 5. **Liquidity depth is self-reported** by publishers; a publisher can overstate it.
 6. **The breaker has a real false-positive cost.** On 721 daily real XLM closes the 25% breaker rejected 9 days (1.248%) of genuine large moves. Intraday syncing changes which moves are compared.
@@ -479,16 +507,17 @@ The 2026-12-21 project notes list these weights, which this review could not ind
 
 | Criterion | Where to confirm it |
 |---|---|
-| **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 contracts live on testnet; `node tools/verify-evidence.js` -> 141/141; 112 submitted testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
+| **Working product (30)** | `node apps/web/server.js` (dashboard, incident lab, live panel); 4 original contracts recorded on testnet; `node tools/verify-evidence.js` -> 141/141; 112 submitted testnet txs; protected borrow rejected code 12 while baseline pays 150,000 USDC; attacker gained 0 from the protected pool |
 | **Innovation (25)** | In-path economic firewall with combined quorum/freshness/spread/breaker/depth/LTV/exposure/liquidation policy; strict vs attestable borrow with on-chain rejection receipts; hash-pinned live evidence pipeline with 60-day TTL; incident-lab replay separated from synthetic faults |
 | **Market fit (25)** | Real 2026-02-22 incident (~$10M+ public estimates, SLP-0006 Final); SDF guidance recommends related controls; targets Stellar lending pools and oracle adapters; guard-pattern integration tested; local benchmarks measured separately from the E2E run, which recorded 28,229.052088 XLM in fees across 102 Soroban transactions |
-| **Code quality (20)** | 104 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check, CI workflows, 4-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
+| **Code quality (20)** | 110 passing test functions, 25,410 cases, 71 offline dashboard checks, README consistency check, CI workflows, 5-crate workspace with a pure `no_std` core, zero-dependency web app, full docs set, honest limitations, hostile final audit and re-audit (9 further dashboard/server defects found and fixed) |
 
 ## 13. Repository map
 
 ```
 apps/web/                    zero-dependency dashboard (server.js, lib/report.js, lib/live.js, public/)
 artifacts/wasm/              built WASM pinned by the manifest (oracle_registry, lending_pool, oracle_firewall)
+crates/blend-vault/          separate testnet Blend position with Reflector checks
 crates/guard-core/           pure no_std risk engine + property and unit tests
 crates/oracle-registry/      on-chain publisher registry (get_snapshot)
 crates/lending-pool/         reference guarded lending pool
@@ -511,7 +540,8 @@ docs/INTEGRATION.md          developer integration guide
 docs/DEMO.md                 YouTube demo and 3-minute live presentation script
 docs/REVIEW.md               review findings and verification commands
 tools/check-history.js       read-only mainnet archive and Horizon checks
-evidence/review/             104-test run, dataset evaluation, live checks and hashes
+evidence/testnet-review/     110-test run, isolated deployment, Blend and enrollment receipts
+evidence/review/             Historical 104-test run, dataset evaluation, live checks and hashes
 docs/assets/logo.svg         logo used by README and dashboard
 docs/assets/screenshots/     real 1440 x 1000 PNG captures of the local dashboard
 docs/assets/incident-lab.gif real dashboard capture: incident lab, protected vs baseline
@@ -521,8 +551,8 @@ evidence/dataset_eval.json   dataset evaluation results
 evidence/benchmarks/local_bench.json  host benchmark results
 evidence/rpc_archive.json    hash-pinned raw RPC outcomes for the 10 key transactions
 evidence/ttl_extension.json  TTL extension transaction and 20 entries
-evidence/test_report.json    100-test summary and case accounting
-evidence/verification_report.json  last live verifier run (141/141)
+evidence/test_report.json    Historical 100-test summary and case accounting
+evidence/verification_report.json  original verifier run (141/141)
 evidence/test_run.log        recorded test output
 scripts/                     fetch-market-data.js, run-tests-and-collect.js, check-web.js, check-readme.js
 tools/                       e2e-testnet.js, build-manifest.js, verify-evidence.js, archive-rpc-evidence.js, extend-evidence-ttl.js
@@ -560,12 +590,12 @@ CI: `.github/workflows/ci.yml` runs the Rust workspace tests, WASM builds, JS sy
 
 ## 15. Safety, scope and owner decisions
 
-- **No mainnet transactions.** No third-party protocol was called, modified or targeted. Mainnet research uses read-only Horizon queries, Stellar history files and public ledger metadata.
-- **No real assets.** All test assets are our own testnet SACs. Testnet keys are testnet-only and gitignored.
+- **No mainnet transactions.** The original replay used our own contracts. The separate vault called Blend and Reflector on testnet. Mainnet research uses read-only Horizon queries, Stellar history files and public ledger metadata.
+- **No real assets.** The original deployment used our test SACs. The separate vault used testnet XLM and testnet USDC. Testnet keys are testnet-only and gitignored.
 - **No production-readiness or prevention claim.** This is an unaudited prototype. It does not claim the original exploit would have been prevented.
 - **Disclosure.** See [`SECURITY.md`](SECURITY.md).
 
-**Project status on 26 December 2026**
+**Historical project status on 26 December 2026**
 
 | ID | Decision | Status / default |
 |---|---|---|

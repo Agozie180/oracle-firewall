@@ -2,6 +2,15 @@
 
 How to put Oracle firewall between a lending pool and its price sources, how to call it, and what a real production integration would still need. This guide describes the contracts in this repository; the tested reference implementation of every call is `tools/e2e-testnet.js`.
 
+## Optional two-signer configuration
+
+The published demo and existing runner use the original single-admin configuration. The following opt-in changes are covered by [local tests](../crates/oracle-firewall/tests/review.rs). The [isolated testnet receipts](../evidence/testnet-review/review.json) cover enrollment on both contracts after the base run, a USDC reference and single-signer rejections. The full two-asset reference check was exercised locally.
+
+1. Before funding a new pool, verify the guard address, registry and policies. Call `enable_review(reviewer)` separately on the firewall and the pool with both signatures. Read back both `reviewer()` values. Enrollment is permanent. Use distinct, independently controlled accounts with recovery arrangements. Losing a signer can halt updates.
+2. Both signers must call `set_reference(asset, price_e7, expires)` together for every priced asset. Use an independent price scaled by 10 million and an exclusive expiry in Unix seconds. Choose a short validity period and renew before expiry. The contract cannot prove source independence or enforce a maximum lifetime.
+3. Check `reference(asset)` and sync each price. The existing step limit also applies against the fixed reference, including on the first observation. Syncs never move the reference. Out-of-band prices return code 12. Missing or expired references return 108 for otherwise valid data. Expiry can block liquidations. Renewing a reference does not reset accepted history or clear the step limit.
+4. The reviewer must also authorize guard rotation on the enrolled pool and policy changes, oracle replacement and unpausing on the enrolled firewall. The admin can still pause alone. Registry administration remains separate.
+
 ## 1. Two integration shapes
 
 ### A. Guard pattern (implemented and tested here)
@@ -20,7 +29,7 @@ user / liquidator ──signed call──▶ oracle-firewall ──get_snapshot�
 
 ### B. Blend-compatible adapter (design sketch, not built)
 
-Blend pools call a single, immutable SEP-40 oracle for every asset; the oracle contract address is fixed when the pool is created ([Blend docs](https://docs.blend.capital/pool-creators/selecting-an-oracle.md)). A Blend integration would therefore wrap the firewall logic in an adapter that the pool calls as its oracle, or create the pool with an adapter that routes risk checks through the firewall. SEP-40 explicitly recommends a proxy oracle contract for non-upgradeable consumers. This repository does **not** ship that adapter, and no Blend pool was modified or called. See `COMPETITIVE_ANALYSIS.md` and `IMPLEMENTATION_PLAN.md` §4.
+Blend pools call a single, immutable SEP-40 oracle for every asset; the oracle contract address is fixed when the pool is created ([Blend docs](https://docs.blend.capital/pool-creators/selecting-an-oracle.md)). A Blend integration would therefore wrap the firewall logic in an adapter that the pool calls as its oracle, or create the pool with an adapter that routes risk checks through the firewall. SEP-40 explicitly recommends a proxy oracle contract for non-upgradeable consumers. The [separate testnet vault](../crates/blend-vault/src/lib.rs) calls Blend for its own position. It does not implement a pool-wide adapter or modify Blend. See `COMPETITIVE_ANALYSIS.md` and `IMPLEMENTATION_PLAN.md` §4.
 
 ## 2. Prerequisites
 
@@ -161,7 +170,7 @@ const decision = scValToNative(sent.getTransactionResponse.returnValue);
 | Transaction `Err(PoolRejected 105)` from `borrow_checked` | Structural/pool failure (e.g. insufficient pool liquidity, wrong position asset) - **not** attested; reverts | Treat as a hard failure; check pool liquidity/position |
 | Transaction abort / host trap from oracle | Fail-closed; no state change | Retry after oracle is healthy; alert |
 
-Error codes (full table in `ARCHITECTURE.md`): 1-25 `RiskError` (2 NonPositivePrice, 3 UnsupportedDecimals, 4 AssetMismatch, 5 NoObservations, 6 TooManySources, 7 InsufficientSources, 8 StaleObservation, 9 FutureTimestamp, 10 InsufficientLiquidity, 11 ConflictingSources, 12 CircuitBreaker, 13 Overflow, 14 InvalidPolicy, 15 InsufficientCollateral, 16 ExposureExceeded, 17 NotLiquidatable, 18 SeizeExceedsCollateral, 19 UnsupportedAsset, 20 CollateralDisabled, 21 BorrowDisabled, 22 PriceTooSmall, 23 PositionAssetMismatch, 24 RepayExceedsDebt, 25 InvalidTimestamp); 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused.
+Error codes (full table in `ARCHITECTURE.md`): 1-25 `RiskError` (2 NonPositivePrice, 3 UnsupportedDecimals, 4 AssetMismatch, 5 NoObservations, 6 TooManySources, 7 InsufficientSources, 8 StaleObservation, 9 FutureTimestamp, 10 InsufficientLiquidity, 11 ConflictingSources, 12 CircuitBreaker, 13 Overflow, 14 InvalidPolicy, 15 InsufficientCollateral, 16 ExposureExceeded, 17 NotLiquidatable, 18 SeizeExceedsCollateral, 19 UnsupportedAsset, 20 CollateralDisabled, 21 BorrowDisabled, 22 PriceTooSmall, 23 PositionAssetMismatch, 24 RepayExceedsDebt, 25 InvalidTimestamp); 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused, 108 ReferenceUnavailable (optional review).
 
 Events to index:
 
@@ -198,6 +207,6 @@ Events to index:
 ## 9. Non-goals and honest boundaries
 
 - The firewall is **not** an oracle and does not fetch market data itself.
-- It does **not** prevent a colluding quorum, a manipulated first observation, or gradual inflation in steps under the breaker from passing (subject to the exposure cap and manual pause).
+- With review disabled, it does **not** prevent a colluding quorum, a manipulated first observation, or gradual inflation in steps under the breaker from passing (subject to the exposure cap and manual pause).
 - It does **not** make the reference pool production-ready: the pool has no interest model, no bTokens, no flash loans and one collateral/one debt asset per position.
-- It does **not** modify or target Blend V2 or any third-party protocol. Any real integration must be built and audited by the integrating protocol.
+- The separate [Blend vault](../crates/blend-vault/src/lib.rs) calls a testnet pool without modifying it. Its checks apply only to the vault position.

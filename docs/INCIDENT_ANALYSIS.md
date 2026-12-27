@@ -100,15 +100,17 @@ Fixture: the four Reflector USTRY observations are hard-coded in `crates/oracle-
 
 ### 6.2 Testnet replay (`evidence/testnet_e2e.json`)
 
-Executed 2026-12-20 on our own freshly deployed testnet contracts and test SACs (3 oracle sources, 300 s staleness policy, $1,000,000 reported depth):
+Executed 2026-12-22 on our own freshly deployed testnet contracts and test SACs (3 oracle sources, 300 s staleness policy, $1,000,000 reported depth):
 
 | Step | Protected pool | Baseline pool (guard = operator key, no oracle/LTV checks) |
 |---|---|---|
 | Attacker deposits 100,000 USTRY; tries to borrow 150,000 USDC at the honest price | Rejected **code 15** (InsufficientCollateral: 70% LTV cap) | - |
-| All 3 sources publish **$106.7372830** | Borrow rejected **code 12** (CircuitBreaker) | Inflated borrow of 150,000 USDC **succeeds** |
+| All 3 sources publish **$106.7372830** | Borrow rejected **code 12** (CircuitBreaker) | Operator authorizes 150,000 USDC without reading the price |
 | Honest prices restored ($1.0574264 / $1.0574237) | 50,000 USDC borrow within capacity **accepted**, then repaid | - |
 
-End state read live from the SACs: baseline pool USDC **200,000 -> 50,000**; attacker USDC **200,000 -> 350,000** (+150,000 only from the baseline pool); protected pool USDC **300,000 -> 299,907.3456400** (the only reduction is a separate legitimate borrow in the liquidation scenario, of which 20 was repaid). See `docs/LIMITATIONS.md` §4.1 and §5.
+The local [matched_price_history_control](../crates/oracle-firewall/tests/incident.rs) is the fairer comparison. It varies accepted history while keeping the code, liquidity and loan terms identical. The operator could approve the baseline payout at either price.
+
+Recorded SAC balances: baseline pool USDC **200,000 -> 50,000**; attacker USDC **200,000 -> 350,000** (+150,000 only from the baseline pool); protected pool USDC **300,000 -> 299,907.3456400** (the only reduction is a separate legitimate borrow in the liquidation scenario, of which 20 was repaid). See `docs/LIMITATIONS.md` §4.1 and §5.
 
 ## 7. Reconstruction vs original
 
@@ -119,7 +121,7 @@ End state read live from the SACs: baseline pool USDC **200,000 -> 50,000**; att
 | Price trace | Four published USTRY observations, $1.0574 -> $106.7373 | Same four values/timestamps, hard-coded and provenance-checked |
 | Collateral / borrow | Real attacker position, ~61.25M XLM + 1.0M USDC borrowed | 100,000 USTRY collateral; 150,000 USDC borrow attempt |
 | Victim balances | Complete balances not reconstructed | Synthetic test SAC balances (1,000,000-scale testnet) |
-| Assets | Real XLM, USDC, USTRY | Our own test SACs `XBGB0XLM`, `UBGB0USDC`, `SBGB0USTRY` |
+| Assets | Real XLM, USDC, USTRY | Our own test SACs `XSQH4XLM`, `USQH4USDC`, `SSQH4USTRY` |
 | Baseline | The victim pool as configured | Our own `lending-pool` with guard = operator key (no oracle/LTV checks) |
 | What it demonstrates | - | The same price trace that drained an unchecked pool is rejected before any value moves when the firewall is in path |
 

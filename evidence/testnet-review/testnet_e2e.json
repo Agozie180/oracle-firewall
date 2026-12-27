@@ -1,0 +1,5638 @@
+{
+  "generated_by": "tools/e2e-testnet.js",
+  "command": "Resumed --fresh-build from 41 settled setup transactions. Timing starts at resume.",
+  "network": {
+    "name": "testnet",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "horizon_url": "https://horizon-testnet.stellar.org",
+    "friendbot_url": "https://friendbot.stellar.org",
+    "passphrase": "Test SDF Network ; September 2015",
+    "network_id": "Test SDF Network ; September 2015",
+    "safety": "Only Stellar testnet. Deploys only our own contracts and test SACs. No mainnet transactions and no third-party protocols.",
+    "health": {
+      "status": "healthy",
+      "latestLedger": 6469872,
+      "latestLedgerCloseTime": "1798373020",
+      "oldestLedger": 6348913,
+      "oldestLedgerCloseTime": "1797768221",
+      "ledgerRetentionWindow": 120960
+    }
+  },
+  "started_at_utc": "2026-12-27T12:03:40.630Z",
+  "sdk": {
+    "package": "@stellar/stellar-sdk",
+    "version": "17.5.0"
+  },
+  "testnet_policy": {
+    "max_staleness_secs": "300",
+    "note": "The production/default policy in the contracts and unit tests is 60 s. This testnet run uses 300 s so that a three-source snapshot can be published by sequential testnet transactions without expiring. The 60 s boundary is covered by tests/policy.rs and tests/replay.rs.",
+    "max_spread_bps": 500,
+    "max_deviation_bps": 500,
+    "min_sources": 3,
+    "min_liquidity_depth_e7": "100000000000",
+    "max_price_change_bps": 2500,
+    "max_ltv_bps": 7000,
+    "liquidation_threshold_bps": 8000,
+    "liquidation_bonus_bps": 500
+  },
+  "wasm_artifacts": {
+    "oracle_registry": {
+      "file": "target\\wasm32v1-none\\release\\oracle_registry.wasm",
+      "size_bytes": 11649,
+      "sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+      "returned_hash": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+      "upload_tx_hash": "5a0738fbb3f58d71c0bd105035081e9e98b31ba910e7d2465f715ac1867ad2ba"
+    },
+    "lending_pool": {
+      "file": "target\\wasm32v1-none\\release\\lending_pool.wasm",
+      "size_bytes": 17195,
+      "sha256": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd",
+      "returned_hash": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd",
+      "upload_tx_hash": "f185d58228ea0d1c205551a97a6cb462fb72e424151e011aab30ebfa41d043e5"
+    },
+    "oracle_firewall": {
+      "file": "target\\wasm32v1-none\\release\\oracle_firewall.wasm",
+      "size_bytes": 40657,
+      "sha256": "f6e428f922d239a2b330125e6171c4a1c8e87aedef73f259637af2c121f13966",
+      "returned_hash": "f6e428f922d239a2b330125e6171c4a1c8e87aedef73f259637af2c121f13966",
+      "upload_tx_hash": "b477e8b519d02802f1050f80d485af7c1195cb858169926cad02f645b981b9f7"
+    }
+  },
+  "accounts": {
+    "admin": {
+      "public_key": "GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ"
+    },
+    "operator": {
+      "public_key": "GDCUQHBLFMVVU2DMUWBE5FM7CAX7XOPDULPEMFDCOBB4GHQAMKQ6OZRN"
+    },
+    "user": {
+      "public_key": "GAY5BZSRYPPLJOFBN2ULADVZL56KIKOYZREOV55SK6HSTFDMISZ4XRMS"
+    },
+    "lp": {
+      "public_key": "GBGFPXHJKKJBXHIMTLSIR3PWR7OGA25NV34LITQVYAJIEDYEFUSNEV3U"
+    },
+    "attacker": {
+      "public_key": "GBGMZBKTNGC4N6FZLFMHLPDT4GAQI4PGSILOGUP5JEHK53LCOE4B2RVX"
+    },
+    "liquidator": {
+      "public_key": "GCSTX2GTQ4VLJXRULU4DJJC57MR6EEZIHGUJQGJV4LPXPO366WXYBT2P"
+    },
+    "publisher1": {
+      "public_key": "GDDGSPHXVLQZKNGZHJL46M7UERZJZUJ3SJSTFHDIJ7A3ZKFBULTTAZMX"
+    },
+    "publisher2": {
+      "public_key": "GA4DTKI2WW3WBZJYF35UM2PZASD7WFSZ3QEHSSY62BEKVRFPN4SOYR72"
+    },
+    "publisher3": {
+      "public_key": "GAECGYHA2ZBIUQEBDVLGLHM7UD66KYIPUJRQFUWTH7ZQDY4ABBJNAHFG"
+    }
+  },
+  "contracts": {
+    "registry": {
+      "contract_id": "CB7YQEMNYWKLTIXBYK5P5SFDH3BH4WGNJGPQ5SZPQF3GOE6VXY3UDEKU",
+      "deploy_tx_hash": "bdd701fa0f402d27353a52be83b5e287142d40fd9756759e8eb6f9deeb5e4f80",
+      "wasm_sha256": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f"
+    },
+    "firewall": {
+      "contract_id": "CDSKE44UWQ7P5WQGE434RLMIY6I3CQND7RTY5WZA7BASAY6PY2NOM5LK",
+      "deploy_tx_hash": "8ac5e4cf562bb054fa9c246d1c664e2baeef52d9cffdb5df985ae7f309991ec2",
+      "wasm_sha256": "f6e428f922d239a2b330125e6171c4a1c8e87aedef73f259637af2c121f13966"
+    },
+    "pool_protected": {
+      "contract_id": "CCTDQOPXI3DTVZGSDHF7FPDCA3TVWMI7XXQUEHJO2SWTROZ35EHROMTG",
+      "deploy_tx_hash": "47a7c3a80fcff71f228f331a3f7477cbb9228f2d970358a032de3b6c8d3d0c9c",
+      "wasm_sha256": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd"
+    },
+    "pool_baseline": {
+      "contract_id": "CB5QTOX2DY2BP5FOGZ4TVAWSHBDPI3P2PWYLN6A7XFQCIDBZ6QOOLKGV",
+      "deploy_tx_hash": "96aa558e69006d2f7721c27417b9b33100163900ed9a0bc0f051305b57f207a8",
+      "wasm_sha256": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd"
+    },
+    "assets": {
+      "xlm": {
+        "asset_code": "XPQR2XLM",
+        "issuer": "GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "sac": "CD7PNPXUPI6EDMXU5FU5Z5PTJBL52O4JFUSAL64RGFKGQQH3BCRLQEH7",
+        "canonical_asset": "XPQR2XLM:GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "deploy_tx_hash": "c494ad6896641f4719452138c125149c8643c92fc48d8bebd05215c1f2f3fed5"
+      },
+      "usdc": {
+        "asset_code": "UPQR2USDC",
+        "issuer": "GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "sac": "CDFHSI5DEWR6DVVU7EZJ3H6OOWTCY7ZLJ6V37JDQ5ID3Z4BVN37I5B7K",
+        "canonical_asset": "UPQR2USDC:GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "deploy_tx_hash": "e50bdb46320ccac84ce9956207582a7b450d7937dbac68820072cd8491457d06"
+      },
+      "ustry": {
+        "asset_code": "SPQR2USTRY",
+        "issuer": "GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "sac": "CCR5D7COU4MTVHMWYCM44V6L567FFDTGZASJLMTFJKWC7XPUUX5ZPPJS",
+        "canonical_asset": "SPQR2USTRY:GDGEU7T54REQ2WEAZLDLIQT4OCF45PNKKCEHZLT4RWU5ROHTYQSYBNRJ",
+        "deploy_tx_hash": "b1e7640d2d0b4d26bcf0d7d29a6018cdafdc8c2b3334354c5bd7934c5d22c8ea"
+      }
+    },
+    "network": {
+      "rpc_url": "https://soroban-testnet.stellar.org",
+      "passphrase": "Test SDF Network ; September 2015"
+    }
+  },
+  "transactions": [
+    {
+      "label": "upload_wasm_oracle_registry",
+      "phase": "deploy",
+      "tx_hash": "5a0738fbb3f58d71c0bd105035081e9e98b31ba910e7d2465f715ac1867ad2ba",
+      "ledger": 6459067,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:15Z"
+    },
+    {
+      "label": "upload_wasm_lending_pool",
+      "phase": "deploy",
+      "tx_hash": "f185d58228ea0d1c205551a97a6cb462fb72e424151e011aab30ebfa41d043e5",
+      "ledger": 6459068,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:20Z"
+    },
+    {
+      "label": "upload_wasm_oracle_firewall",
+      "phase": "deploy",
+      "tx_hash": "b477e8b519d02802f1050f80d485af7c1195cb858169926cad02f645b981b9f7",
+      "ledger": 6459069,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:25Z"
+    },
+    {
+      "label": "deploy_registry",
+      "phase": "deploy",
+      "tx_hash": "bdd701fa0f402d27353a52be83b5e287142d40fd9756759e8eb6f9deeb5e4f80",
+      "ledger": 6459070,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:30Z"
+    },
+    {
+      "label": "deploy_firewall",
+      "phase": "deploy",
+      "tx_hash": "8ac5e4cf562bb054fa9c246d1c664e2baeef52d9cffdb5df985ae7f309991ec2",
+      "ledger": 6459071,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:35Z"
+    },
+    {
+      "label": "deploy_pool_protected",
+      "phase": "deploy",
+      "tx_hash": "47a7c3a80fcff71f228f331a3f7477cbb9228f2d970358a032de3b6c8d3d0c9c",
+      "ledger": 6459072,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:40Z"
+    },
+    {
+      "label": "deploy_pool_baseline",
+      "phase": "deploy",
+      "tx_hash": "96aa558e69006d2f7721c27417b9b33100163900ed9a0bc0f051305b57f207a8",
+      "ledger": 6459073,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:45Z"
+    },
+    {
+      "label": "deploy_sac_xlm",
+      "phase": "deploy",
+      "tx_hash": "c494ad6896641f4719452138c125149c8643c92fc48d8bebd05215c1f2f3fed5",
+      "ledger": 6459074,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:50Z"
+    },
+    {
+      "label": "deploy_sac_usdc",
+      "phase": "deploy",
+      "tx_hash": "e50bdb46320ccac84ce9956207582a7b450d7937dbac68820072cd8491457d06",
+      "ledger": 6459075,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:03:55Z"
+    },
+    {
+      "label": "deploy_sac_ustry",
+      "phase": "deploy",
+      "tx_hash": "b1e7640d2d0b4d26bcf0d7d29a6018cdafdc8c2b3334354c5bd7934c5d22c8ea",
+      "ledger": 6459076,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:00Z"
+    },
+    {
+      "label": "trustline_xlm_user",
+      "phase": "setup",
+      "tx_hash": "fc73d89e477fad30c98b0a7cde0bdd382dfa1d835851ad21b37e6d0466e140cf",
+      "ledger": 6459077,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:05Z"
+    },
+    {
+      "label": "trustline_xlm_attacker",
+      "phase": "setup",
+      "tx_hash": "2cd4981355bc06456e28dc201e65fdadd1a42568cc6d59d14f9c349b659f53ee",
+      "ledger": 6459078,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:10Z"
+    },
+    {
+      "label": "trustline_xlm_liquidator",
+      "phase": "setup",
+      "tx_hash": "79101683bfca84ad1b84d12b29c6dcb71738a4909792884264e2cd9f62e9dc9d",
+      "ledger": 6459079,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:15Z"
+    },
+    {
+      "label": "trustline_xlm_lp",
+      "phase": "setup",
+      "tx_hash": "c49856da9cc592aff70c12198640e35cdb1b1e55700f3effd1dd2b1a95c24722",
+      "ledger": 6459080,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:20Z"
+    },
+    {
+      "label": "trustline_usdc_lp",
+      "phase": "setup",
+      "tx_hash": "c1cbe43e309e49e38934945f6a2795e06e91e9fe2063f628e1c4c61bfd37c2b6",
+      "ledger": 6459081,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:25Z"
+    },
+    {
+      "label": "trustline_usdc_attacker",
+      "phase": "setup",
+      "tx_hash": "163bce5dcddddc97c103bfd41ff7d772a3a770192c8fc297bab4c81ca8d3172a",
+      "ledger": 6459082,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:30Z"
+    },
+    {
+      "label": "trustline_usdc_liquidator",
+      "phase": "setup",
+      "tx_hash": "85834eb87d609684b98394b1c299462fd3fd89348638c40e880e54b648336e73",
+      "ledger": 6459083,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:35Z"
+    },
+    {
+      "label": "trustline_usdc_user",
+      "phase": "setup",
+      "tx_hash": "11a824764e9eb6fa242d6022a35455b217d3334472b17205cabffe9bde3d0847",
+      "ledger": 6459084,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:40Z"
+    },
+    {
+      "label": "trustline_ustry_attacker",
+      "phase": "setup",
+      "tx_hash": "f82fba5fb35e4bfe76434ee7853d650fde3286c58b07d6d5f4b2fe99eac3bb75",
+      "ledger": 6459085,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:45Z"
+    },
+    {
+      "label": "trustline_ustry_lp",
+      "phase": "setup",
+      "tx_hash": "7251c80c59f34b7b80dfaa6e27e55b8ab3be2470b0d98edeb405a459d433ec4e",
+      "ledger": 6459086,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:50Z"
+    },
+    {
+      "label": "registry_initialize",
+      "phase": "setup",
+      "tx_hash": "59efb869934e0f18f6e7258b135ce9db16998f0ac4af0f3661fc259814a792bf",
+      "ledger": 6459087,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:04:55Z"
+    },
+    {
+      "label": "registry_register_source_1",
+      "phase": "setup",
+      "tx_hash": "e42e0e24b9269dc7504794a4abae5f2fd12aef6151d837aeb16cbf159a57df1a",
+      "ledger": 6459088,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:00Z"
+    },
+    {
+      "label": "registry_register_source_2",
+      "phase": "setup",
+      "tx_hash": "4b57f821caf824317eef89e193178ecb2f8d5268554a8a21540020eee086a580",
+      "ledger": 6459089,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:05Z"
+    },
+    {
+      "label": "registry_register_source_3",
+      "phase": "setup",
+      "tx_hash": "f3e5fc06fb7479d71037b8156c8bc7d10148817e8cc99a3c3dc5968d1d987391",
+      "ledger": 6459090,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:10Z"
+    },
+    {
+      "label": "firewall_initialize",
+      "phase": "setup",
+      "tx_hash": "b21a19c78ad7eeee6479eb8279c9f9ec1034d89f27b113669fce4a6366cab7f4",
+      "ledger": 6459091,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:15Z"
+    },
+    {
+      "label": "protected_pool_initialize",
+      "phase": "setup",
+      "tx_hash": "e1cf5df88059bd0638de1dfc9dbe5a50b25b8e742b3a566a8574ca5865c94c09",
+      "ledger": 6459092,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:20Z"
+    },
+    {
+      "label": "baseline_pool_initialize",
+      "phase": "setup",
+      "tx_hash": "bd8c5fb912919290e684710c56738c594441ad4b8d8f856a57095598e889a788",
+      "ledger": 6459093,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:25Z"
+    },
+    {
+      "label": "firewall_set_policy_xlm",
+      "phase": "setup",
+      "tx_hash": "45b5ef1da7d3ff8ae42c367da19f3b411f8ce7606136992e7fc164409df94d42",
+      "ledger": 6459094,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:30Z"
+    },
+    {
+      "label": "firewall_set_policy_ustry",
+      "phase": "setup",
+      "tx_hash": "f6d04b45aeda6d360cfc37a976ece88b5fc8a7cc469e3fc2ca8e9390faaa74fd",
+      "ledger": 6459095,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:35Z"
+    },
+    {
+      "label": "firewall_set_policy_usdc",
+      "phase": "setup",
+      "tx_hash": "92e7c637013d12587b62029ccb31334a70e3972b827913f3b6758871e2314a4e",
+      "ledger": 6459096,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:40Z"
+    },
+    {
+      "label": "mint_xlm_user",
+      "phase": "setup",
+      "tx_hash": "d13eed95c15501386c835e1dc227aa9ac7b0ecfcb920e9ddb74a4c2ce88630a6",
+      "ledger": 6459097,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:45Z"
+    },
+    {
+      "label": "mint_xlm_attacker",
+      "phase": "setup",
+      "tx_hash": "a336e02952acdbc5be6a80f91dff98d352347b6b00f2a1a4f6a85a3cbc45e52d",
+      "ledger": 6459098,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:50Z"
+    },
+    {
+      "label": "mint_xlm_liquidator",
+      "phase": "setup",
+      "tx_hash": "a8961c51ca3133a1cab50775436f94bbc9ac15174272832a9e6585252ff2e540",
+      "ledger": 6459099,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:05:55Z"
+    },
+    {
+      "label": "mint_xlm_lp",
+      "phase": "setup",
+      "tx_hash": "8f613148466e7ef5726737fabef119f677f94293b3d00638627ca1442bb2d63a",
+      "ledger": 6459100,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:00Z"
+    },
+    {
+      "label": "mint_usdc_lp",
+      "phase": "setup",
+      "tx_hash": "613987d8409850740c00d9e850599aefe10f0ed8123d92f4e5b99552be9f1813",
+      "ledger": 6459101,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:05Z"
+    },
+    {
+      "label": "mint_usdc_attacker",
+      "phase": "setup",
+      "tx_hash": "cd861ac82ad53086bb4b07e4778e97a17bdea96380e60e18da4d7e5edf6ab74a",
+      "ledger": 6459102,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:10Z"
+    },
+    {
+      "label": "mint_usdc_liquidator",
+      "phase": "setup",
+      "tx_hash": "88106c94dab54dc4fad0a33a1bb76e0f6ef4e784158902fb16522f9db28c8f6a",
+      "ledger": 6459103,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:15Z"
+    },
+    {
+      "label": "mint_usdc_user",
+      "phase": "setup",
+      "tx_hash": "c96bb5e63081ecdfed1ff7f8c05f921168a7a3814d885ffe4758289b5ce39956",
+      "ledger": 6459104,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:20Z"
+    },
+    {
+      "label": "mint_ustry_attacker",
+      "phase": "setup",
+      "tx_hash": "f1c0899ea799dadb9841a56bb08224863bf7acd532afe7411dbc5b4f95af0820",
+      "ledger": 6459105,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:25Z"
+    },
+    {
+      "label": "mint_ustry_lp",
+      "phase": "setup",
+      "tx_hash": "7766e82d17ed5f180fd2ba29a5aecef4a290aed229fecbdaf5a2d2653acce0f5",
+      "ledger": 6459106,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:30Z"
+    },
+    {
+      "label": "protected_add_liquidity_usdc",
+      "phase": "setup",
+      "tx_hash": "8b1526232027b7494e5f89c8c51f14d36e194105bb3a32a792380f6a3ed31ccc",
+      "ledger": 6459107,
+      "status": "SUCCESS",
+      "outcome": "success",
+      "recovered": true,
+      "created_at": "2026-12-26T21:06:35Z"
+    },
+    {
+      "label": "protected_add_liquidity_xlm",
+      "phase": "setup",
+      "outcome": "success",
+      "tx_hash": "8b0a408c0ec5ac8b9a8fae8a2b6511c3f75c84a46d78c864184b3a7a433229bd",
+      "ledger": 6469876,
+      "created_at": "1798373040",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "458222",
+        "simulation_wall_ms": 526,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "458322",
+          "resource": "458222",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "395782",
+          "inclusion": "100",
+          "resource": {
+            "total": "395682",
+            "nonRefundable": "10774",
+            "refundable": "384908",
+            "rent": "383814"
+          }
+        },
+        "refunded": "62540"
+      },
+      "latency": {
+        "simulation_wall_ms": 526,
+        "submit_to_confirmation_wall_ms": 5787,
+        "sign_and_send_wall_ms": 6058,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "baseline_add_liquidity_usdc",
+      "phase": "setup",
+      "outcome": "success",
+      "tx_hash": "f418f9d6a7e8ab8587b6d2ffc19d724f2c1bcb1d8e590e3e6910d6151de33d02",
+      "ledger": 6469877,
+      "created_at": "1798373045",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "458223",
+        "simulation_wall_ms": 517,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "458323",
+          "resource": "458223",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "395783",
+          "inclusion": "100",
+          "resource": {
+            "total": "395683",
+            "nonRefundable": "10775",
+            "refundable": "384908",
+            "rent": "383814"
+          }
+        },
+        "refunded": "62540"
+      },
+      "latency": {
+        "simulation_wall_ms": 517,
+        "submit_to_confirmation_wall_ms": 3281,
+        "sign_and_send_wall_ms": 3568,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "baseline_add_liquidity_xlm",
+      "phase": "setup",
+      "outcome": "success",
+      "tx_hash": "68614b41364fb1e98d60c5608b6353e68cb8b072e027427f1ff920af6be8ecbd",
+      "ledger": 6469878,
+      "created_at": "1798373050",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "458223",
+        "simulation_wall_ms": 542,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "458323",
+          "resource": "458223",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "395783",
+          "inclusion": "100",
+          "resource": {
+            "total": "395683",
+            "nonRefundable": "10775",
+            "refundable": "384908",
+            "rent": "383814"
+          }
+        },
+        "refunded": "62540"
+      },
+      "latency": {
+        "simulation_wall_ms": 542,
+        "submit_to_confirmation_wall_ms": 5768,
+        "sign_and_send_wall_ms": 6036,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "publish_xlm_honest_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "f8a46697f1d44ce2cf08f8c1a8e1c4a1663b5e104473b00f91e6992012099f41",
+      "ledger": 6469881,
+      "created_at": "1798373065",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 833,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 833,
+        "submit_to_confirmation_wall_ms": 3510,
+        "sign_and_send_wall_ms": 3773,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 1,
+      "price": "1609348",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_xlm_honest_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "4cd8362b1047f7f1c683541450ce93039c6d344aa2def757ecafaf6a12d7e7cc",
+      "ledger": 6469882,
+      "created_at": "1798373070",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 492,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 492,
+        "submit_to_confirmation_wall_ms": 5819,
+        "sign_and_send_wall_ms": 6122,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 2,
+      "price": "1609348",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_xlm_honest_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "7b2545bf0c01544296151be93d703b271ed916e4415380b85429fbf3e54cd5ab",
+      "ledger": 6469883,
+      "created_at": "1798373075",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 517,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 517,
+        "submit_to_confirmation_wall_ms": 3358,
+        "sign_and_send_wall_ms": 3648,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 3,
+      "price": "1609348",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_usdc_honest_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "80f99fa473181ac13357166adfe63a859dfec535fd3a9a3b2f646ac9c78c10d0",
+      "ledger": 6469884,
+      "created_at": "1798373080",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 3270,
+        "sign_and_send_wall_ms": 3571,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 1,
+      "price": "10000000",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_usdc_honest_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "3914c9c2484c3eda8114e9c0daea1d36f7ce608833d014284656cd0f16b8814a",
+      "ledger": 6469885,
+      "created_at": "1798373085",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 489,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 489,
+        "submit_to_confirmation_wall_ms": 5739,
+        "sign_and_send_wall_ms": 6082,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 2,
+      "price": "10000000",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_usdc_honest_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "30befaa28bfae168b2d397a8fb1e6a551be035a58c553480864ac7dcdbeebd20",
+      "ledger": 6469886,
+      "created_at": "1798373090",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 524,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 524,
+        "submit_to_confirmation_wall_ms": 3313,
+        "sign_and_send_wall_ms": 3580,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 3,
+      "price": "10000000",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_ustry_honest_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "3891b3cfa6f2e5751f8ac9fe81ebaba73a0e0fba881bb3d70c833747b2762307",
+      "ledger": 6469887,
+      "created_at": "1798373095",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 492,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 492,
+        "submit_to_confirmation_wall_ms": 3256,
+        "sign_and_send_wall_ms": 3665,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 1,
+      "price": "10574264",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_ustry_honest_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "b1bd3314b5aa675f1d8e43395bceded6bc16642d6303eb49ab84b572e7fd55ab",
+      "ledger": 6469888,
+      "created_at": "1798373100",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 505,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 505,
+        "submit_to_confirmation_wall_ms": 5756,
+        "sign_and_send_wall_ms": 6010,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 2,
+      "price": "10574264",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "publish_ustry_honest_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "3e049afdf85617cd46a61234cd86b1d8463690d4438799270624121203b392ff",
+      "ledger": 6469889,
+      "created_at": "1798373105",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "309858",
+        "simulation_wall_ms": 493,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "309958",
+          "resource": "309858",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "265886",
+          "inclusion": "100",
+          "resource": {
+            "total": "265786",
+            "nonRefundable": "4006",
+            "refundable": "261780",
+            "rent": "261272"
+          }
+        },
+        "refunded": "44072"
+      },
+      "latency": {
+        "simulation_wall_ms": 493,
+        "submit_to_confirmation_wall_ms": 3268,
+        "sign_and_send_wall_ms": 3519,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 3,
+      "price": "10574264",
+      "timestamp": "1798373055"
+    },
+    {
+      "label": "sync_xlm_honest",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "2a6e6e1a910202672176c40b4d24c7779f765851708d9684ea4b4b33e2bdcf4e",
+      "ledger": 6469890,
+      "created_at": "1798373110",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "189535",
+        "simulation_wall_ms": 548,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "189635",
+          "resource": "189535",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "161425",
+          "inclusion": "100",
+          "resource": {
+            "total": "161325",
+            "nonRefundable": "5283",
+            "refundable": "156042",
+            "rent": "155036"
+          }
+        },
+        "refunded": "28210"
+      },
+      "latency": {
+        "simulation_wall_ms": 548,
+        "submit_to_confirmation_wall_ms": 5911,
+        "sign_and_send_wall_ms": 6266,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "price": "1609348"
+    },
+    {
+      "label": "sync_ustry_honest",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "efede2a978defdb2961e8cb190e5f3549efac8294df90d55efbed4b3b1254c0b",
+      "ledger": 6469891,
+      "created_at": "1798373115",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "189626",
+        "simulation_wall_ms": 516,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "189726",
+          "resource": "189626",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "161515",
+          "inclusion": "100",
+          "resource": {
+            "total": "161415",
+            "nonRefundable": "5374",
+            "refundable": "156041",
+            "rent": "155035"
+          }
+        },
+        "refunded": "28211"
+      },
+      "latency": {
+        "simulation_wall_ms": 516,
+        "submit_to_confirmation_wall_ms": 3636,
+        "sign_and_send_wall_ms": 3889,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "price": "10574264"
+    },
+    {
+      "label": "user_deposit_1000_xlm",
+      "phase": "protected_legit",
+      "outcome": "success",
+      "tx_hash": "22fe2bae73f156bcadcf7f9a9950ece35f4127ffc08d967f93bdf79f5fd2eec4",
+      "ledger": 6469892,
+      "created_at": "1798373120",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "304762",
+        "simulation_wall_ms": 519,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "304862",
+          "resource": "304762",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "262132",
+          "inclusion": "100",
+          "resource": {
+            "total": "262032",
+            "nonRefundable": "9187",
+            "refundable": "252845",
+            "rent": "251272"
+          }
+        },
+        "refunded": "42730"
+      },
+      "latency": {
+        "simulation_wall_ms": 519,
+        "submit_to_confirmation_wall_ms": 3255,
+        "sign_and_send_wall_ms": 3504,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "user_borrow_60_usdc_at_60pct_capacity",
+      "phase": "protected_legit",
+      "outcome": "success",
+      "tx_hash": "cfb42ec4a6441eedd07635a6254ee820eaa1d7a1fb2cda02677c7f22a00f892a",
+      "ledger": 6469893,
+      "created_at": "1798373125",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "380866",
+        "simulation_wall_ms": 519,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "380966",
+          "resource": "380866",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "329340",
+          "inclusion": "100",
+          "resource": {
+            "total": "329240",
+            "nonRefundable": "17100",
+            "refundable": "312140",
+            "rent": "309640"
+          }
+        },
+        "refunded": "51626"
+      },
+      "latency": {
+        "simulation_wall_ms": 519,
+        "submit_to_confirmation_wall_ms": 3272,
+        "sign_and_send_wall_ms": 3547,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "user_withdraw_100_xlm",
+      "phase": "protected_legit",
+      "outcome": "success",
+      "tx_hash": "4a371012e4708e5aba284462dbff179003a711ef7431faac6c537c0cc4f0be05",
+      "ledger": 6469896,
+      "created_at": "1798373140",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "20859",
+        "simulation_wall_ms": 535,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "20959",
+          "resource": "20859",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "15824",
+          "inclusion": "100",
+          "resource": {
+            "total": "15724",
+            "nonRefundable": "13516",
+            "refundable": "2208",
+            "rent": "0"
+          }
+        },
+        "refunded": "5135"
+      },
+      "latency": {
+        "simulation_wall_ms": 535,
+        "submit_to_confirmation_wall_ms": 5761,
+        "sign_and_send_wall_ms": 6154,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "user_repay_60_usdc",
+      "phase": "protected_legit",
+      "outcome": "success",
+      "tx_hash": "54495a9d4dfa3b6204835a3df8c195139260aed0fd5288309463da8400a62e43",
+      "ledger": 6469897,
+      "created_at": "1798373145",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "17502",
+        "simulation_wall_ms": 495,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "17602",
+          "resource": "17502",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "12629",
+          "inclusion": "100",
+          "resource": {
+            "total": "12529",
+            "nonRefundable": "11396",
+            "refundable": "1133",
+            "rent": "0"
+          }
+        },
+        "refunded": "4973"
+      },
+      "latency": {
+        "simulation_wall_ms": 495,
+        "submit_to_confirmation_wall_ms": 5741,
+        "sign_and_send_wall_ms": 6003,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "user_withdraw_remaining_900_xlm",
+      "phase": "protected_legit",
+      "outcome": "success",
+      "tx_hash": "8605825a3c5b18b2edf5f40f21eed295acf39386bf21cda557781f76959f9d9b",
+      "ledger": 6469898,
+      "created_at": "1798373150",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "18388",
+        "simulation_wall_ms": 518,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "18488",
+          "resource": "18388",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "13353",
+          "inclusion": "100",
+          "resource": {
+            "total": "13253",
+            "nonRefundable": "11045",
+            "refundable": "2208",
+            "rent": "0"
+          }
+        },
+        "refunded": "5135"
+      },
+      "latency": {
+        "simulation_wall_ms": 518,
+        "submit_to_confirmation_wall_ms": 3269,
+        "sign_and_send_wall_ms": 3538,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "attacker_deposit_100000_ustry_protected",
+      "phase": "protected_attack",
+      "outcome": "success",
+      "tx_hash": "c7a8d3ca1592b321752ddf5c88a209545466428d54939e3fe29791a0557666fd",
+      "ledger": 6469901,
+      "created_at": "1798373165",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "414464",
+        "simulation_wall_ms": 531,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "414564",
+          "resource": "414464",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "357643",
+          "inclusion": "100",
+          "resource": {
+            "total": "357543",
+            "nonRefundable": "10094",
+            "refundable": "347449",
+            "rent": "345876"
+          }
+        },
+        "refunded": "56921"
+      },
+      "latency": {
+        "simulation_wall_ms": 531,
+        "submit_to_confirmation_wall_ms": 5763,
+        "sign_and_send_wall_ms": 6032,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "attacker_borrow_150000_usdc_with_inflated_ustry_protected",
+      "phase": "protected_attack",
+      "outcome": "success",
+      "tx_hash": "42d5ab9672e55aa37ba7bb6186066fb6d3e90f9ce8f75b9f07f245898dfa530f",
+      "ledger": 6469902,
+      "created_at": "1798373170",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "14745",
+        "simulation_wall_ms": 526,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "14845",
+          "resource": "14745",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "9860",
+          "inclusion": "100",
+          "resource": {
+            "total": "9760",
+            "nonRefundable": "8549",
+            "refundable": "1211",
+            "rent": "0"
+          }
+        },
+        "refunded": "4985"
+      },
+      "latency": {
+        "simulation_wall_ms": 526,
+        "submit_to_confirmation_wall_ms": 6017,
+        "sign_and_send_wall_ms": 6304,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "note": "USTRY is still at the honest price here; this first call initializes the attack baseline and should be rejected for exceeding LTV."
+    },
+    {
+      "label": "publish_ustry_inflated_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "8468e72536f93a8a9f2061bf9f3c5b1eed3a94818ff02e8530b3dc22caf2445f",
+      "ledger": 6469903,
+      "created_at": "1798373175",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 530,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 530,
+        "submit_to_confirmation_wall_ms": 1643,
+        "sign_and_send_wall_ms": 1911,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 1,
+      "price": "1067372830",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "publish_ustry_inflated_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "417ae1acd99a9d64532175f5115788e8ef2efe3ec2a9a9475c59915f964cf6d3",
+      "ledger": 6469904,
+      "created_at": "1798373180",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 541,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 541,
+        "submit_to_confirmation_wall_ms": 3264,
+        "sign_and_send_wall_ms": 3529,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 2,
+      "price": "1067372830",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "publish_ustry_inflated_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "beba542de887425c47c74b796911f5e503dba38051fc35b85f278af2d453e7a8",
+      "ledger": 6469905,
+      "created_at": "1798373185",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 506,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 506,
+        "submit_to_confirmation_wall_ms": 5745,
+        "sign_and_send_wall_ms": 6004,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 3,
+      "price": "1067372830",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "publish_usdc_refresh_at_inflated_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "c00dd713816d077768a4e2205f9541941f7f823adcf081076cf761b3aeb2a385",
+      "ledger": 6469906,
+      "created_at": "1798373190",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 510,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 510,
+        "submit_to_confirmation_wall_ms": 3249,
+        "sign_and_send_wall_ms": 3510,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 1,
+      "price": "10000000",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "publish_usdc_refresh_at_inflated_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "da9f968ee172c319a0b76b6709b68289c79456fd2f2e0b29001870c82b132bf8",
+      "ledger": 6469907,
+      "created_at": "1798373195",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 505,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 505,
+        "submit_to_confirmation_wall_ms": 5739,
+        "sign_and_send_wall_ms": 5988,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 2,
+      "price": "10000000",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "publish_usdc_refresh_at_inflated_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "89340f86b115a8525a493f94e9311e6a551c8a89cb4ddce0aee6c7c2c9c56988",
+      "ledger": 6469908,
+      "created_at": "1798373200",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 598,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 598,
+        "submit_to_confirmation_wall_ms": 3259,
+        "sign_and_send_wall_ms": 3525,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 3,
+      "price": "10000000",
+      "timestamp": "1798373165"
+    },
+    {
+      "label": "attacker_borrow_150000_usdc_after_inflated_ustry_protected",
+      "phase": "protected_attack",
+      "outcome": "success",
+      "tx_hash": "e50e7825b156e53913fe0717187bbdde3c4022319e7f781743fa3f174b238816",
+      "ledger": 6469909,
+      "created_at": "1798373205",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "12653",
+        "simulation_wall_ms": 506,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "12753",
+          "resource": "12653",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "7768",
+          "inclusion": "100",
+          "resource": {
+            "total": "7668",
+            "nonRefundable": "6457",
+            "refundable": "1211",
+            "rent": "0"
+          }
+        },
+        "refunded": "4985"
+      },
+      "latency": {
+        "simulation_wall_ms": 506,
+        "submit_to_confirmation_wall_ms": 3249,
+        "sign_and_send_wall_ms": 3500,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "inflated_price_e7": "1067372830"
+    },
+    {
+      "label": "publish_ustry_restored_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "626836d173fe5ab6fb2ae7558fe2b73d9816c278ff19bb16715c007bd3bb801a",
+      "ledger": 6469912,
+      "created_at": "1798373220",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 490,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 490,
+        "submit_to_confirmation_wall_ms": 5772,
+        "sign_and_send_wall_ms": 6028,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 1,
+      "price": "10574264",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "publish_ustry_restored_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "b207e4314dcd75534334c286bddf51c490bb00a1f4a769bd861ee46968049cce",
+      "ledger": 6469913,
+      "created_at": "1798373225",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 498,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 498,
+        "submit_to_confirmation_wall_ms": 5747,
+        "sign_and_send_wall_ms": 5997,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 2,
+      "price": "10574264",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "publish_ustry_restored_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "d6f8a5173a3045c00b57ab31a5ccef8d468853af1ec20c9cbf32e3cf42b34813",
+      "ledger": 6469914,
+      "created_at": "1798373230",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 515,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 515,
+        "submit_to_confirmation_wall_ms": 3277,
+        "sign_and_send_wall_ms": 3524,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 3,
+      "price": "10574264",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "publish_usdc_refresh_at_restored_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "8485a5eea889847f40ab3078f17f12fed4cd71a9f23c11b55af76def925c212b",
+      "ledger": 6469915,
+      "created_at": "1798373235",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 513,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 513,
+        "submit_to_confirmation_wall_ms": 5757,
+        "sign_and_send_wall_ms": 6018,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 1,
+      "price": "10000000",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "publish_usdc_refresh_at_restored_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "531523486a5ad365bf6e7e11485fd410de3a2a308388cf7c6e80c599db802718",
+      "ledger": 6469916,
+      "created_at": "1798373240",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 525,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 525,
+        "submit_to_confirmation_wall_ms": 3449,
+        "sign_and_send_wall_ms": 3744,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 2,
+      "price": "10000000",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "publish_usdc_refresh_at_restored_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "870098684d694072f938564a6cd0fcb8deee11ad8c441d5694a481a041bd91b8",
+      "ledger": 6469917,
+      "created_at": "1798373245",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 506,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 506,
+        "submit_to_confirmation_wall_ms": 3254,
+        "sign_and_send_wall_ms": 3519,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 3,
+      "price": "10000000",
+      "timestamp": "1798373205"
+    },
+    {
+      "label": "attacker_borrow_50000_usdc_at_honest_ustry_protected",
+      "phase": "protected_attack",
+      "outcome": "success",
+      "tx_hash": "aa6d3fc8f6eadb5d487695bd8e93d58bd92e53ab11a310207eda0cdde9123af9",
+      "ledger": 6469918,
+      "created_at": "1798373250",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "59329",
+        "simulation_wall_ms": 1022,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "59429",
+          "resource": "59329",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "49749",
+          "inclusion": "100",
+          "resource": {
+            "total": "49649",
+            "nonRefundable": "17149",
+            "refundable": "32500",
+            "rent": "30000"
+          }
+        },
+        "refunded": "9680"
+      },
+      "latency": {
+        "simulation_wall_ms": 1022,
+        "submit_to_confirmation_wall_ms": 3564,
+        "sign_and_send_wall_ms": 3832,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "attacker_repay_50000_usdc",
+      "phase": "protected_attack",
+      "outcome": "success",
+      "tx_hash": "a81557ed40480274523007b9bed4816adbbe659a86914d01a75968e8c9b38eba",
+      "ledger": 6469919,
+      "created_at": "1798373255",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "17502",
+        "simulation_wall_ms": 538,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "17602",
+          "resource": "17502",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "12629",
+          "inclusion": "100",
+          "resource": {
+            "total": "12529",
+            "nonRefundable": "11396",
+            "refundable": "1133",
+            "rent": "0"
+          }
+        },
+        "refunded": "4973"
+      },
+      "latency": {
+        "simulation_wall_ms": 538,
+        "submit_to_confirmation_wall_ms": 5816,
+        "sign_and_send_wall_ms": 6092,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "attacker_deposit_100000_ustry_baseline",
+      "phase": "baseline_attack",
+      "outcome": "success",
+      "tx_hash": "58154dd9a60d777fd66afa416ae0aee26753b6630830a4b0561588ce294380b8",
+      "ledger": 6469920,
+      "created_at": "1798373260",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "412962",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "413062",
+          "resource": "412962",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "356212",
+          "inclusion": "100",
+          "resource": {
+            "total": "356112",
+            "nonRefundable": "9142",
+            "refundable": "346970",
+            "rent": "345876"
+          }
+        },
+        "refunded": "56850"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 3370,
+        "sign_and_send_wall_ms": 3712,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "operator_borrow_150000_usdc_against_100000_ustry_baseline",
+      "phase": "baseline_attack",
+      "outcome": "success",
+      "tx_hash": "3f066a16db463f65953182ef01ee2553bb94023d18e6ed917691fd9da1511fad",
+      "ledger": 6469921,
+      "created_at": "1798373265",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "195198",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "195298",
+          "resource": "195198",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "167124",
+          "inclusion": "100",
+          "resource": {
+            "total": "167024",
+            "nonRefundable": "11227",
+            "refundable": "155797",
+            "rent": "154605"
+          }
+        },
+        "refunded": "28174"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 3487,
+        "sign_and_send_wall_ms": 3774,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "note": "Baseline pool has no oracle or LTV checks; its guard (operator) executes the borrow."
+    },
+    {
+      "label": "user_deposit_1000_xlm_for_liquidation",
+      "phase": "liquidation",
+      "outcome": "success",
+      "tx_hash": "dca54c0aca510a4f75d247f5cf5730ea72a82cad084af4e0f08f5ba2e838a122",
+      "ledger": 6469923,
+      "created_at": "1798373275",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "50313",
+        "simulation_wall_ms": 522,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "50413",
+          "resource": "50313",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "40874",
+          "inclusion": "100",
+          "resource": {
+            "total": "40774",
+            "nonRefundable": "9201",
+            "refundable": "31573",
+            "rent": "30000"
+          }
+        },
+        "refunded": "9539"
+      },
+      "latency": {
+        "simulation_wall_ms": 522,
+        "submit_to_confirmation_wall_ms": 1521,
+        "sign_and_send_wall_ms": 1789,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "user_borrow_70pct_capacity_for_liquidation",
+      "phase": "liquidation",
+      "outcome": "success",
+      "tx_hash": "fe723bde4b72d1529a35a96bf4dc69c7200ddacbbd209de03d686c1820eedc4c",
+      "ledger": 6469924,
+      "created_at": "1798373280",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "59295",
+        "simulation_wall_ms": 532,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "59395",
+          "resource": "59295",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "49716",
+          "inclusion": "100",
+          "resource": {
+            "total": "49616",
+            "nonRefundable": "17116",
+            "refundable": "32500",
+            "rent": "30000"
+          }
+        },
+        "refunded": "9679"
+      },
+      "latency": {
+        "simulation_wall_ms": 532,
+        "submit_to_confirmation_wall_ms": 3267,
+        "sign_and_send_wall_ms": 3530,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "unsafe_liquidation_while_healthy",
+      "phase": "liquidation",
+      "outcome": "simulation_failed",
+      "error": {
+        "kind": "contract",
+        "code": 17,
+        "message": "HostError: Error(Contract, #17)"
+      },
+      "submitted": false,
+      "note": "No transaction was submitted; the contract/host rejected the invocation during simulation.",
+      "expected": "revert code 17 NotLiquidatable"
+    },
+    {
+      "label": "publish_xlm_crash24pct_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "04c3c758a08707d7242653b0be4c4cd9e3289bb08977792f1550e2f690555f8e",
+      "ledger": 6469925,
+      "created_at": "1798373285",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 582,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 582,
+        "submit_to_confirmation_wall_ms": 3222,
+        "sign_and_send_wall_ms": 3493,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 1,
+      "price": "1223104",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "publish_xlm_crash24pct_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "1975130379d8fa944f89763fe24e3a93342a99750e2b9e843ef727ae4985056a",
+      "ledger": 6469926,
+      "created_at": "1798373290",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 5815,
+        "sign_and_send_wall_ms": 6078,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 2,
+      "price": "1223104",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "publish_xlm_crash24pct_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "6d35a3e289fb52e0ecd347aa3588ac9f250b1aa960b6f6e37702db5ed2e9bd65",
+      "ledger": 6469927,
+      "created_at": "1798373295",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 732,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 732,
+        "submit_to_confirmation_wall_ms": 3271,
+        "sign_and_send_wall_ms": 3526,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 3,
+      "price": "1223104",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "publish_usdc_refresh_at_crash_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "a3579f00a19f20bda4e0257d7b842ae23b3106816a0c57ea3c8aa428d5f97d41",
+      "ledger": 6469928,
+      "created_at": "1798373300",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 490,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 490,
+        "submit_to_confirmation_wall_ms": 3260,
+        "sign_and_send_wall_ms": 3505,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 1,
+      "price": "10000000",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "publish_usdc_refresh_at_crash_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "aeb2ae6504a5015d96619a1c47c3bdd81a91f72d9651ad5d00fc8ef380dbed00",
+      "ledger": 6469929,
+      "created_at": "1798373305",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 508,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 508,
+        "submit_to_confirmation_wall_ms": 5999,
+        "sign_and_send_wall_ms": 6257,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 2,
+      "price": "10000000",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "publish_usdc_refresh_at_crash_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "25b94ec3b646e7d9d6f1668937cc69fa5228cd61961fba9256eaf12377dfa8c5",
+      "ledger": 6469930,
+      "created_at": "1798373310",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 509,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 509,
+        "submit_to_confirmation_wall_ms": 3271,
+        "sign_and_send_wall_ms": 3560,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 3,
+      "price": "10000000",
+      "timestamp": "1798373275"
+    },
+    {
+      "label": "sync_xlm_24pct_drop",
+      "phase": "liquidation",
+      "outcome": "success",
+      "tx_hash": "f4bfc3c570af2d612f75a8c4a60c36b0938d7171f36b7704b8829fd87d7f3308",
+      "ledger": 6469931,
+      "created_at": "1798373315",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "11435",
+        "simulation_wall_ms": 520,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "11535",
+          "resource": "11435",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "6581",
+          "inclusion": "100",
+          "resource": {
+            "total": "6481",
+            "nonRefundable": "5475",
+            "refundable": "1006",
+            "rent": "0"
+          }
+        },
+        "refunded": "4954"
+      },
+      "latency": {
+        "simulation_wall_ms": 520,
+        "submit_to_confirmation_wall_ms": 3334,
+        "sign_and_send_wall_ms": 3605,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "liquidator_liquidate_20_usdc",
+      "phase": "liquidation",
+      "outcome": "success",
+      "tx_hash": "e211d37cd15008c0d709206d1d057adcbb0281205f04507ac56ff9f2e209603d",
+      "ledger": 6469932,
+      "created_at": "1798373320",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "30593",
+        "simulation_wall_ms": 562,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "30693",
+          "resource": "30593",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "25419",
+          "inclusion": "100",
+          "resource": {
+            "total": "25319",
+            "nonRefundable": "22184",
+            "refundable": "3135",
+            "rent": "0"
+          }
+        },
+        "refunded": "5274"
+      },
+      "latency": {
+        "simulation_wall_ms": 562,
+        "submit_to_confirmation_wall_ms": 5818,
+        "sign_and_send_wall_ms": 6097,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "registry_set_maintenance_true",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "d41eeb5138dce3d8398d5c595903bc3f781d0292c71e0c20b2707998f3249a69",
+      "ledger": 6469935,
+      "created_at": "1798373335",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "8419",
+        "simulation_wall_ms": 520,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "8519",
+          "resource": "8419",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "3680",
+          "inclusion": "100",
+          "resource": {
+            "total": "3580",
+            "nonRefundable": "3345",
+            "refundable": "235",
+            "rent": "0"
+          }
+        },
+        "refunded": "4839"
+      },
+      "latency": {
+        "simulation_wall_ms": 520,
+        "submit_to_confirmation_wall_ms": 5846,
+        "sign_and_send_wall_ms": 6095,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "protected_borrow_during_oracle_maintenance",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "0bed94e6fb6f7c7217defabd6be531fcdec91577e74560f4a2fda18f0064c267",
+      "ledger": 6469936,
+      "created_at": "1798373340",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "11716",
+        "simulation_wall_ms": 503,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "11816",
+          "resource": "11716",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "6831",
+          "inclusion": "100",
+          "resource": {
+            "total": "6731",
+            "nonRefundable": "5520",
+            "refundable": "1211",
+            "rent": "0"
+          }
+        },
+        "refunded": "4985"
+      },
+      "latency": {
+        "simulation_wall_ms": 503,
+        "submit_to_confirmation_wall_ms": 3246,
+        "sign_and_send_wall_ms": 3500,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "registry_set_maintenance_false",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "d506a9baca72710748d22dd591c6aedb8a31b35fda34619844a8f318e3b15af6",
+      "ledger": 6469937,
+      "created_at": "1798373345",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "8419",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "8519",
+          "resource": "8419",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "3680",
+          "inclusion": "100",
+          "resource": {
+            "total": "3580",
+            "nonRefundable": "3345",
+            "refundable": "235",
+            "rent": "0"
+          }
+        },
+        "refunded": "4839"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 5948,
+        "sign_and_send_wall_ms": 6198,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "publish_ustry_recovery_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "a181f87a4c3c5ae91748f946658765d35f5764e48dfe4ce92cdd64a6b5a1e708",
+      "ledger": 6469938,
+      "created_at": "1798373350",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 532,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 532,
+        "submit_to_confirmation_wall_ms": 1555,
+        "sign_and_send_wall_ms": 1802,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 1,
+      "price": "10574264",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_ustry_recovery_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "4f63dc74fe6f19efefdd61cd4327a05729a10101c1af51b5ba0f09f2d0f6b952",
+      "ledger": 6469939,
+      "created_at": "1798373355",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 521,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 521,
+        "submit_to_confirmation_wall_ms": 5786,
+        "sign_and_send_wall_ms": 6038,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 2,
+      "price": "10574264",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_ustry_recovery_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "d7b1a57e908581bcc0ab59351b7e114113758cb49d07a1bb6e01dfcc62f1eba2",
+      "ledger": 6469940,
+      "created_at": "1798373360",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 505,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 505,
+        "submit_to_confirmation_wall_ms": 3243,
+        "sign_and_send_wall_ms": 3503,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "ustry",
+      "source_id": 3,
+      "price": "10574264",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_xlm_recovery_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "75acbb42c74f8d8cf7e2f6d4c93cc8ea1120c6fa759fb630c32803e6dfa2cccb",
+      "ledger": 6469941,
+      "created_at": "1798373365",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 522,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 522,
+        "submit_to_confirmation_wall_ms": 5748,
+        "sign_and_send_wall_ms": 6000,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 1,
+      "price": "1223104",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_xlm_recovery_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "59e5b63fa67860e2b9c7c1e5f67a66c5ea9ebbc1e7db6e4aead835be8548dcea",
+      "ledger": 6469942,
+      "created_at": "1798373370",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 503,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 503,
+        "submit_to_confirmation_wall_ms": 3285,
+        "sign_and_send_wall_ms": 3540,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 2,
+      "price": "1223104",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_xlm_recovery_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "f5af9d8229a3dfd0fa8fd3e46724ec5cf56cc57865a4b18fdaec72f43f994b04",
+      "ledger": 6469943,
+      "created_at": "1798373375",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 504,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 504,
+        "submit_to_confirmation_wall_ms": 3305,
+        "sign_and_send_wall_ms": 3553,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 3,
+      "price": "1223104",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_usdc_recovery_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "c18f6f014337e423b8bfe717e137b647a47a476cdcb5e3a581680ceb45a27937",
+      "ledger": 6469944,
+      "created_at": "1798373380",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 527,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 527,
+        "submit_to_confirmation_wall_ms": 5793,
+        "sign_and_send_wall_ms": 6052,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 1,
+      "price": "10000000",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_usdc_recovery_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "3dc075af7fcc460fc6c511dbdd0e9489388594ff3d1f0fb1987f99d54ec7665b",
+      "ledger": 6469945,
+      "created_at": "1798373385",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 497,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 497,
+        "submit_to_confirmation_wall_ms": 3232,
+        "sign_and_send_wall_ms": 3483,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 2,
+      "price": "10000000",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "publish_usdc_recovery_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "1fdcdba792c3b3a185b459f4634bf41de46c0ac69853a5d0fdd7c8860b31ee92",
+      "ledger": 6469946,
+      "created_at": "1798373390",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 509,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 509,
+        "submit_to_confirmation_wall_ms": 3472,
+        "sign_and_send_wall_ms": 3729,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "usdc",
+      "source_id": 3,
+      "price": "10000000",
+      "timestamp": "1798373340"
+    },
+    {
+      "label": "protected_borrow_after_oracle_recovery",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "be9b971cbc88f290cc81a8c8eeca41874f05bbe0a164d75c606cb1c7fdaf9ed8",
+      "ledger": 6469947,
+      "created_at": "1798373395",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "59327",
+        "simulation_wall_ms": 524,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "59427",
+          "resource": "59327",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "49748",
+          "inclusion": "100",
+          "resource": {
+            "total": "49648",
+            "nonRefundable": "17149",
+            "refundable": "32499",
+            "rent": "29999"
+          }
+        },
+        "refunded": "9679"
+      },
+      "latency": {
+        "simulation_wall_ms": 524,
+        "submit_to_confirmation_wall_ms": 5791,
+        "sign_and_send_wall_ms": 6048,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "attacker_repay_1_usdc_after_recovery",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "53cc59c112606747c31e6347e9114ddfc31b7093f9ad0a0c782931eef225971d",
+      "ledger": 6469948,
+      "created_at": "1798373400",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "17502",
+        "simulation_wall_ms": 570,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "17602",
+          "resource": "17502",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "12629",
+          "inclusion": "100",
+          "resource": {
+            "total": "12529",
+            "nonRefundable": "11396",
+            "refundable": "1133",
+            "rent": "0"
+          }
+        },
+        "refunded": "4973"
+      },
+      "latency": {
+        "simulation_wall_ms": 570,
+        "submit_to_confirmation_wall_ms": 3269,
+        "sign_and_send_wall_ms": 3542,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "publish_xlm_stale301s_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "80cd72863a1a438f2388a475b791ff04be00e61dafcd031a32d54801e8555725",
+      "ledger": 6469949,
+      "created_at": "1798373405",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 507,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 507,
+        "submit_to_confirmation_wall_ms": 3249,
+        "sign_and_send_wall_ms": 3513,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 1,
+      "price": "1223104",
+      "timestamp": "1798373094"
+    },
+    {
+      "label": "publish_xlm_stale301s_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "6de80e2b0762ccd1afae2b7d1a70a86b508dbeeed85e54ee4da9c41148175c54",
+      "ledger": 6469950,
+      "created_at": "1798373410",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 522,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 522,
+        "submit_to_confirmation_wall_ms": 5809,
+        "sign_and_send_wall_ms": 6072,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 2,
+      "price": "1223104",
+      "timestamp": "1798373094"
+    },
+    {
+      "label": "publish_xlm_stale301s_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "1b7fc9ef71baf85db0382ad1c9f2f666bd3628ee063a6a9e5977c5c775c4de54",
+      "ledger": 6469951,
+      "created_at": "1798373415",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 495,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 495,
+        "submit_to_confirmation_wall_ms": 3274,
+        "sign_and_send_wall_ms": 3527,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 3,
+      "price": "1223104",
+      "timestamp": "1798373094"
+    },
+    {
+      "label": "protected_borrow_with_301s_stale_xlm",
+      "phase": "oracle_failure",
+      "outcome": "success",
+      "tx_hash": "b604cabac422bac98244fcbaa120c25fdd3cb333e7b927b03ee5515e49da852a",
+      "ledger": 6469952,
+      "created_at": "1798373420",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "12639",
+        "simulation_wall_ms": 523,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "12739",
+          "resource": "12639",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "7754",
+          "inclusion": "100",
+          "resource": {
+            "total": "7654",
+            "nonRefundable": "6443",
+            "refundable": "1211",
+            "rent": "0"
+          }
+        },
+        "refunded": "4985"
+      },
+      "latency": {
+        "simulation_wall_ms": 523,
+        "submit_to_confirmation_wall_ms": 3246,
+        "sign_and_send_wall_ms": 3512,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      }
+    },
+    {
+      "label": "publish_xlm_fresh_after_stale_source_1",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "8531977552bb85dcdb6746ecce9357328922c179f556ba30dc262d3dcfae06ef",
+      "ledger": 6469953,
+      "created_at": "1798373425",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 523,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 523,
+        "submit_to_confirmation_wall_ms": 5905,
+        "sign_and_send_wall_ms": 6192,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 1,
+      "price": "1223104",
+      "timestamp": "1798373415"
+    },
+    {
+      "label": "publish_xlm_fresh_after_stale_source_2",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "f259cb06f7b1e051d1071d3e7d87b144d0e3fe3b19439d8483618e5e44a26407",
+      "ledger": 6469954,
+      "created_at": "1798373430",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9401",
+        "simulation_wall_ms": 499,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9501",
+          "resource": "9401",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4620",
+          "inclusion": "100",
+          "resource": {
+            "total": "4520",
+            "nonRefundable": "4012",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 499,
+        "submit_to_confirmation_wall_ms": 3354,
+        "sign_and_send_wall_ms": 3603,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 2,
+      "price": "1223104",
+      "timestamp": "1798373415"
+    },
+    {
+      "label": "publish_xlm_fresh_after_stale_source_3",
+      "phase": "oracle",
+      "outcome": "success",
+      "tx_hash": "192fd812f3027233a78caf3fffda0b1d65415105fb332660aa4e98bb77363998",
+      "ledger": 6469955,
+      "created_at": "1798373435",
+      "status": "SUCCESS",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "9400",
+        "simulation_wall_ms": 525,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "9500",
+          "resource": "9400",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "4619",
+          "inclusion": "100",
+          "resource": {
+            "total": "4519",
+            "nonRefundable": "4011",
+            "refundable": "508",
+            "rent": "0"
+          }
+        },
+        "refunded": "4881"
+      },
+      "latency": {
+        "simulation_wall_ms": 525,
+        "submit_to_confirmation_wall_ms": 3290,
+        "sign_and_send_wall_ms": 3540,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "asset": "xlm",
+      "source_id": 3,
+      "price": "1223104",
+      "timestamp": "1798373415"
+    },
+    {
+      "label": "direct_protected_pool_borrow_bypass",
+      "phase": "bypass",
+      "outcome": "failed",
+      "tx_hash": "fd9efc86c08fa86ff49b4ddcb6d5261349924c639bdd3ba492af596b7b8b4f45",
+      "ledger": 6469956,
+      "created_at": "1798373440",
+      "status": "FAILED",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "159067",
+        "simulation_wall_ms": 518,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "159167",
+          "resource": "159067",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "13532",
+          "inclusion": "100",
+          "resource": {
+            "total": "13432",
+            "nonRefundable": "13432",
+            "refundable": "0",
+            "rent": "0"
+          }
+        },
+        "refunded": "145635"
+      },
+      "latency": {
+        "simulation_wall_ms": 518,
+        "submit_to_confirmation_wall_ms": 5876,
+        "sign_and_send_wall_ms": 6168,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "expected": "auth rejection: only the firewall guard may call pool.borrow"
+    },
+    {
+      "label": "direct_protected_pool_withdraw_bypass",
+      "phase": "bypass",
+      "outcome": "failed",
+      "tx_hash": "9c3e10dce389e66be605903a3ee3b5bbaae94cec7838680d147120c3ed2bfaa0",
+      "ledger": 6469957,
+      "created_at": "1798373445",
+      "status": "FAILED",
+      "simulation": {
+        "cpu_insns": null,
+        "mem_bytes": null,
+        "min_resource_fee_stroops": "121120",
+        "simulation_wall_ms": 510,
+        "transaction_data_resources": null
+      },
+      "charged_fees": {
+        "declared": {
+          "max": "121220",
+          "resource": "121120",
+          "inclusion": "100"
+        },
+        "charged": {
+          "total": "10197",
+          "inclusion": "100",
+          "resource": {
+            "total": "10097",
+            "nonRefundable": "10097",
+            "refundable": "0",
+            "rent": "0"
+          }
+        },
+        "refunded": "111023"
+      },
+      "latency": {
+        "simulation_wall_ms": 510,
+        "submit_to_confirmation_wall_ms": 3341,
+        "sign_and_send_wall_ms": 3636,
+        "note": "Wall-clock measured on this machine against testnet. Confirmation is detected by the SDK polling loop, so it includes polling granularity; it is not a validator-side execution time."
+      },
+      "expected": "auth rejection: only the firewall guard may call pool.withdraw_collateral"
+    }
+  ],
+  "phases": {
+    "unsafe_liquidation_while_healthy": {
+      "submitted": false,
+      "expected": "revert code 17 NotLiquidatable",
+      "actual": {
+        "stage": "simulation",
+        "kind": "contract",
+        "code": 17,
+        "message": "HostError: Error(Contract, #17)"
+      }
+    },
+    "direct_protected_pool_borrow_bypass": {
+      "submitted": true,
+      "expected": "auth rejection: only the firewall guard may call pool.borrow",
+      "actual": {
+        "stage": "on_chain_failed",
+        "status": "FAILED",
+        "tx_hash": "fd9efc86c08fa86ff49b4ddcb6d5261349924c639bdd3ba492af596b7b8b4f45",
+        "ledger": 6469956
+      }
+    },
+    "direct_protected_pool_withdraw_bypass": {
+      "submitted": true,
+      "expected": "auth rejection: only the firewall guard may call pool.withdraw_collateral",
+      "actual": {
+        "stage": "on_chain_failed",
+        "status": "FAILED",
+        "tx_hash": "9c3e10dce389e66be605903a3ee3b5bbaae94cec7838680d147120c3ed2bfaa0",
+        "ledger": 6469957
+      }
+    },
+    "firewall_stats": {
+      "accepted": 7,
+      "last_reject_code": 8,
+      "price_syncs": 3,
+      "rejected": 4
+    },
+    "pool_liquidity_usdc": {
+      "protected": "2999073456400",
+      "baseline": "500000000000"
+    }
+  },
+  "balances": {
+    "after_setup": {
+      "label": "after_setup",
+      "at_utc": "2026-12-27T12:04:10.135Z",
+      "balances": {
+        "xlm": {
+          "user": "100000000000",
+          "attacker": "100000000000",
+          "liquidator": "100000000000",
+          "lp": "6000000000000",
+          "pool_protected": "2000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "2000000000000",
+          "liquidator": "2000000000000",
+          "user": "100000000000",
+          "pool_protected": "3000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "ustry": {
+          "attacker": "2000000000000",
+          "lp": "1000000000000",
+          "pool_protected": "0",
+          "pool_baseline": "0"
+        }
+      }
+    },
+    "after_legit_borrow": {
+      "label": "after_legit_borrow",
+      "at_utc": "2026-12-27T12:05:22.999Z",
+      "balances": {
+        "xlm": {
+          "user": "90000000000",
+          "attacker": "100000000000",
+          "liquidator": "100000000000",
+          "lp": "6000000000000",
+          "pool_protected": "2010000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "2000000000000",
+          "liquidator": "2000000000000",
+          "user": "100600000000",
+          "pool_protected": "2999400000000",
+          "pool_baseline": "2000000000000"
+        },
+        "ustry": {
+          "attacker": "2000000000000",
+          "lp": "1000000000000",
+          "pool_protected": "0",
+          "pool_baseline": "0"
+        }
+      }
+    },
+    "after_legit_flow": {
+      "label": "after_legit_flow",
+      "at_utc": "2026-12-27T12:05:48.885Z",
+      "balances": {
+        "xlm": {
+          "user": "100000000000",
+          "attacker": "100000000000",
+          "liquidator": "100000000000",
+          "lp": "6000000000000",
+          "pool_protected": "2000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "2000000000000",
+          "liquidator": "2000000000000",
+          "user": "100000000000",
+          "pool_protected": "3000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "ustry": {
+          "attacker": "2000000000000",
+          "lp": "1000000000000",
+          "pool_protected": "0",
+          "pool_baseline": "0"
+        }
+      }
+    },
+    "after_protected_attack": {
+      "label": "after_protected_attack",
+      "at_utc": "2026-12-27T12:06:43.056Z",
+      "balances": {
+        "xlm": {
+          "user": "100000000000",
+          "attacker": "100000000000",
+          "liquidator": "100000000000",
+          "lp": "6000000000000",
+          "pool_protected": "2000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "2000000000000",
+          "liquidator": "2000000000000",
+          "user": "100000000000",
+          "pool_protected": "3000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "ustry": {
+          "attacker": "1000000000000",
+          "lp": "1000000000000",
+          "pool_protected": "1000000000000",
+          "pool_baseline": "0"
+        }
+      }
+    },
+    "after_baseline_attack": {
+      "label": "after_baseline_attack",
+      "at_utc": "2026-12-27T12:07:43.474Z",
+      "balances": {
+        "xlm": {
+          "user": "100000000000",
+          "attacker": "100000000000",
+          "liquidator": "100000000000",
+          "lp": "6000000000000",
+          "pool_protected": "2000000000000",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "3500000000000",
+          "liquidator": "2000000000000",
+          "user": "100000000000",
+          "pool_protected": "3000000000000",
+          "pool_baseline": "500000000000"
+        },
+        "ustry": {
+          "attacker": "0",
+          "lp": "1000000000000",
+          "pool_protected": "1000000000000",
+          "pool_baseline": "1000000000000"
+        }
+      }
+    },
+    "after_liquidation": {
+      "label": "after_liquidation",
+      "at_utc": "2026-12-27T12:08:39.903Z",
+      "balances": {
+        "xlm": {
+          "user": "90000000000",
+          "attacker": "100000000000",
+          "liquidator": "101716943121",
+          "lp": "6000000000000",
+          "pool_protected": "2008283056879",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "3500000000000",
+          "liquidator": "1999800000000",
+          "user": "101126543600",
+          "pool_protected": "2999073456400",
+          "pool_baseline": "500000000000"
+        },
+        "ustry": {
+          "attacker": "0",
+          "lp": "1000000000000",
+          "pool_protected": "1000000000000",
+          "pool_baseline": "1000000000000"
+        }
+      }
+    },
+    "final": {
+      "label": "final",
+      "at_utc": "2026-12-27T12:10:44.151Z",
+      "balances": {
+        "xlm": {
+          "user": "90000000000",
+          "attacker": "100000000000",
+          "liquidator": "101716943121",
+          "lp": "6000000000000",
+          "pool_protected": "2008283056879",
+          "pool_baseline": "2000000000000"
+        },
+        "usdc": {
+          "lp": "5000000000000",
+          "attacker": "3500000000000",
+          "liquidator": "1999800000000",
+          "user": "101126543600",
+          "pool_protected": "2999073456400",
+          "pool_baseline": "500000000000"
+        },
+        "ustry": {
+          "attacker": "0",
+          "lp": "1000000000000",
+          "pool_protected": "1000000000000",
+          "pool_baseline": "1000000000000"
+        }
+      }
+    }
+  },
+  "expected_vs_actual": [
+    {
+      "label": "upload oracle_registry returns the local sha256",
+      "expected": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+      "actual": "111f26bcee9a5da7f7ed42d9a9b274e781a35709f68fc6ea9a321bfa0f19870f",
+      "passed": true
+    },
+    {
+      "label": "upload lending_pool returns the local sha256",
+      "expected": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd",
+      "actual": "2d2c8070c90100026cd55bf13fe2aa6f79d1ca43a0d4cea6a245108baf38a9dd",
+      "passed": true
+    },
+    {
+      "label": "upload oracle_firewall returns the local sha256",
+      "expected": "f6e428f922d239a2b330125e6171c4a1c8e87aedef73f259637af2c121f13966",
+      "actual": "f6e428f922d239a2b330125e6171c4a1c8e87aedef73f259637af2c121f13966",
+      "passed": true
+    },
+    {
+      "label": "honest XLM sync median",
+      "expected": "1609348",
+      "actual": "1609348",
+      "passed": true
+    },
+    {
+      "label": "honest USTRY sync median",
+      "expected": "10574264",
+      "actual": "10574264",
+      "passed": true
+    },
+    {
+      "label": "legit protected borrow accepted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "legit protected borrow debt value",
+      "expected": "600000000",
+      "actual": "600000000",
+      "passed": true
+    },
+    {
+      "label": "protected pool USDC decreased by borrow",
+      "expected": "600000000",
+      "actual": "600000000",
+      "passed": true
+    },
+    {
+      "label": "user USDC increased by borrow",
+      "expected": "600000000",
+      "actual": "600000000",
+      "passed": true
+    },
+    {
+      "label": "withdraw with debt accepted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "user XLM restored after legit flow",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "label": "user USDC restored after legit flow",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "label": "protected attack (honest price) rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "label": "protected inflated-price borrow rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "label": "protected inflated-price rejection is circuit breaker 12",
+      "expected": 12,
+      "actual": 12,
+      "passed": true
+    },
+    {
+      "label": "protected pool USDC unchanged by attack",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "label": "attacker USDC unchanged by protected attack",
+      "expected": "0",
+      "actual": "0",
+      "passed": true
+    },
+    {
+      "label": "safe USTRY borrow after attack accepted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "baseline unprotected borrow succeeded",
+      "expected": "success",
+      "actual": "success",
+      "passed": true
+    },
+    {
+      "label": "baseline pool USDC drained by 150000",
+      "expected": "1500000000000",
+      "actual": "1500000000000",
+      "passed": true
+    },
+    {
+      "label": "attacker USDC increased by 150000 from baseline",
+      "expected": "1500000000000",
+      "actual": "1500000000000",
+      "passed": true
+    },
+    {
+      "label": "liquidation setup borrow accepted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "24% drop accepted by circuit breaker",
+      "expected": "1223104",
+      "actual": "1223104",
+      "passed": true
+    },
+    {
+      "label": "liquidation accepted",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "liquidation seized collateral",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "exact floored payout",
+      "expected": "1716943121",
+      "actual": "1716943121",
+      "passed": true
+    },
+    {
+      "label": "liquidator USDC decreased by 20",
+      "expected": "200000000",
+      "actual": "200000000",
+      "passed": true
+    },
+    {
+      "label": "liquidator received XLM collateral",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "maintenance rejection accepted=false",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "label": "maintenance rejection code 103 OracleUnavailable",
+      "expected": 103,
+      "actual": 103,
+      "passed": true
+    },
+    {
+      "label": "borrow accepted after oracle recovery",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "label": "301 s stale observation rejected",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "label": "stale rejection code 8 StaleObservation",
+      "expected": 8,
+      "actual": 8,
+      "passed": true
+    }
+  ],
+  "assertions": [
+    {
+      "assertion": "setup length",
+      "passed": true
+    },
+    {
+      "assertion": "recover 0",
+      "passed": true
+    },
+    {
+      "assertion": "recover 1",
+      "passed": true
+    },
+    {
+      "assertion": "recover 2",
+      "passed": true
+    },
+    {
+      "assertion": "recover 3",
+      "passed": true
+    },
+    {
+      "assertion": "recover 4",
+      "passed": true
+    },
+    {
+      "assertion": "recover 5",
+      "passed": true
+    },
+    {
+      "assertion": "recover 6",
+      "passed": true
+    },
+    {
+      "assertion": "recover 7",
+      "passed": true
+    },
+    {
+      "assertion": "recover 8",
+      "passed": true
+    },
+    {
+      "assertion": "recover 9",
+      "passed": true
+    },
+    {
+      "assertion": "recover 10",
+      "passed": true
+    },
+    {
+      "assertion": "trust 10",
+      "passed": true
+    },
+    {
+      "assertion": "recover 11",
+      "passed": true
+    },
+    {
+      "assertion": "trust 11",
+      "passed": true
+    },
+    {
+      "assertion": "recover 12",
+      "passed": true
+    },
+    {
+      "assertion": "trust 12",
+      "passed": true
+    },
+    {
+      "assertion": "recover 13",
+      "passed": true
+    },
+    {
+      "assertion": "trust 13",
+      "passed": true
+    },
+    {
+      "assertion": "recover 14",
+      "passed": true
+    },
+    {
+      "assertion": "trust 14",
+      "passed": true
+    },
+    {
+      "assertion": "recover 15",
+      "passed": true
+    },
+    {
+      "assertion": "trust 15",
+      "passed": true
+    },
+    {
+      "assertion": "recover 16",
+      "passed": true
+    },
+    {
+      "assertion": "trust 16",
+      "passed": true
+    },
+    {
+      "assertion": "recover 17",
+      "passed": true
+    },
+    {
+      "assertion": "trust 17",
+      "passed": true
+    },
+    {
+      "assertion": "recover 18",
+      "passed": true
+    },
+    {
+      "assertion": "trust 18",
+      "passed": true
+    },
+    {
+      "assertion": "recover 19",
+      "passed": true
+    },
+    {
+      "assertion": "trust 19",
+      "passed": true
+    },
+    {
+      "assertion": "recover 20",
+      "passed": true
+    },
+    {
+      "assertion": "recover 21",
+      "passed": true
+    },
+    {
+      "assertion": "recover 22",
+      "passed": true
+    },
+    {
+      "assertion": "recover 23",
+      "passed": true
+    },
+    {
+      "assertion": "recover 24",
+      "passed": true
+    },
+    {
+      "assertion": "recover 25",
+      "passed": true
+    },
+    {
+      "assertion": "recover 26",
+      "passed": true
+    },
+    {
+      "assertion": "recover 27",
+      "passed": true
+    },
+    {
+      "assertion": "recover 28",
+      "passed": true
+    },
+    {
+      "assertion": "recover 29",
+      "passed": true
+    },
+    {
+      "assertion": "recover 30",
+      "passed": true
+    },
+    {
+      "assertion": "recover 31",
+      "passed": true
+    },
+    {
+      "assertion": "recover 32",
+      "passed": true
+    },
+    {
+      "assertion": "recover 33",
+      "passed": true
+    },
+    {
+      "assertion": "recover 34",
+      "passed": true
+    },
+    {
+      "assertion": "recover 35",
+      "passed": true
+    },
+    {
+      "assertion": "recover 36",
+      "passed": true
+    },
+    {
+      "assertion": "recover 37",
+      "passed": true
+    },
+    {
+      "assertion": "recover 38",
+      "passed": true
+    },
+    {
+      "assertion": "recover 39",
+      "passed": true
+    },
+    {
+      "assertion": "recover 40",
+      "passed": true
+    },
+    {
+      "assertion": "registry wasm",
+      "passed": true
+    },
+    {
+      "assertion": "firewall wasm",
+      "passed": true
+    },
+    {
+      "assertion": "pool_protected wasm",
+      "passed": true
+    },
+    {
+      "assertion": "pool_baseline wasm",
+      "passed": true
+    },
+    {
+      "assertion": "xlm",
+      "passed": true
+    },
+    {
+      "assertion": "usdc",
+      "passed": true
+    },
+    {
+      "assertion": "ustry",
+      "passed": true
+    },
+    {
+      "assertion": "firewall recorded rejected operations",
+      "passed": true
+    },
+    {
+      "assertion": "firewall recorded accepted decisions",
+      "passed": true
+    },
+    {
+      "assertion": "firewall recorded price syncs",
+      "passed": true
+    },
+    {
+      "assertion": "transaction upload_wasm_oracle_registry status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction upload_wasm_lending_pool status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction upload_wasm_oracle_firewall status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_registry status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_firewall status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_pool_protected status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_pool_baseline status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_sac_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_sac_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction deploy_sac_ustry status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_xlm_user status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_xlm_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_xlm_liquidator status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_xlm_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_usdc_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_usdc_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_usdc_liquidator status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_usdc_user status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_ustry_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction trustline_ustry_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_initialize status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_register_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_register_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_register_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction firewall_initialize status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_pool_initialize status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction baseline_pool_initialize status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction firewall_set_policy_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction firewall_set_policy_ustry status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction firewall_set_policy_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_xlm_user status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_xlm_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_xlm_liquidator status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_xlm_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_usdc_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_usdc_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_usdc_liquidator status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_usdc_user status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_ustry_attacker status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction mint_ustry_lp status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_add_liquidity_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_add_liquidity_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction baseline_add_liquidity_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction baseline_add_liquidity_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_honest_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_honest_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_honest_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_honest_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_honest_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_honest_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_honest_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_honest_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_honest_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction sync_xlm_honest status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction sync_ustry_honest status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_deposit_1000_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_borrow_60_usdc_at_60pct_capacity status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_withdraw_100_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_repay_60_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_withdraw_remaining_900_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_deposit_100000_ustry_protected status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_borrow_150000_usdc_with_inflated_ustry_protected status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_inflated_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_inflated_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_inflated_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_inflated_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_inflated_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_inflated_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_borrow_150000_usdc_after_inflated_ustry_protected status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_restored_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_restored_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_restored_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_restored_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_restored_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_restored_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_borrow_50000_usdc_at_honest_ustry_protected status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_repay_50000_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_deposit_100000_ustry_baseline status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction operator_borrow_150000_usdc_against_100000_ustry_baseline status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_deposit_1000_xlm_for_liquidation status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction user_borrow_70pct_capacity_for_liquidation status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_crash24pct_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_crash24pct_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_crash24pct_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_crash_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_crash_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_refresh_at_crash_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction sync_xlm_24pct_drop status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction liquidator_liquidate_20_usdc status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_set_maintenance_true status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_borrow_during_oracle_maintenance status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction registry_set_maintenance_false status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_recovery_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_recovery_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_ustry_recovery_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_recovery_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_recovery_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_recovery_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_recovery_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_recovery_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_usdc_recovery_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_borrow_after_oracle_recovery status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction attacker_repay_1_usdc_after_recovery status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_stale301s_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_stale301s_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_stale301s_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction protected_borrow_with_301s_stale_xlm status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_fresh_after_stale_source_1 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_fresh_after_stale_source_2 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction publish_xlm_fresh_after_stale_source_3 status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction direct_protected_pool_borrow_bypass status matches RPC",
+      "passed": true
+    },
+    {
+      "assertion": "transaction direct_protected_pool_withdraw_bypass status matches RPC",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "All assets are our own testnet Stellar Asset Contracts (TST* codes); no real USDC, USTRY or XLM is involved. Prices are testnet observations published by our own publisher accounts.",
+    "The \"baseline\" pool is our own lending-pool contract deployed with the operator account as guard, so it has no oracle or LTV checks. It is not a third-party protocol.",
+    "The USTRY inflation numbers are taken from the public YieldBlox/Blend incident trace and replayed on testnet; they are not live market prices.",
+    "Latency is measured from testnet submission to the first getTransaction response that reports a ledger, using the SDK polling loop. Polling granularity adds a few seconds and is not a low-latency benchmark.",
+    "The oracle registry in this run is a simple on-chain registry written by our publisher keys. It is not Reflector and does not reproduce the incident oracle implementation.",
+    "RPC getTransaction history on testnet is pruned; this evidence is meant to be verified while the transactions are still retained (the verifier reports NOT_FOUND rather than pretending success)."
+  ],
+  "verification": {
+    "checked_at_utc": "2026-12-27T12:10:54.949Z",
+    "transactions": [
+      {
+        "label": "upload_wasm_oracle_registry",
+        "tx_hash": "5a0738fbb3f58d71c0bd105035081e9e98b31ba910e7d2465f715ac1867ad2ba",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459067,
+        "match": true
+      },
+      {
+        "label": "upload_wasm_lending_pool",
+        "tx_hash": "f185d58228ea0d1c205551a97a6cb462fb72e424151e011aab30ebfa41d043e5",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459068,
+        "match": true
+      },
+      {
+        "label": "upload_wasm_oracle_firewall",
+        "tx_hash": "b477e8b519d02802f1050f80d485af7c1195cb858169926cad02f645b981b9f7",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459069,
+        "match": true
+      },
+      {
+        "label": "deploy_registry",
+        "tx_hash": "bdd701fa0f402d27353a52be83b5e287142d40fd9756759e8eb6f9deeb5e4f80",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459070,
+        "match": true
+      },
+      {
+        "label": "deploy_firewall",
+        "tx_hash": "8ac5e4cf562bb054fa9c246d1c664e2baeef52d9cffdb5df985ae7f309991ec2",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459071,
+        "match": true
+      },
+      {
+        "label": "deploy_pool_protected",
+        "tx_hash": "47a7c3a80fcff71f228f331a3f7477cbb9228f2d970358a032de3b6c8d3d0c9c",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459072,
+        "match": true
+      },
+      {
+        "label": "deploy_pool_baseline",
+        "tx_hash": "96aa558e69006d2f7721c27417b9b33100163900ed9a0bc0f051305b57f207a8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459073,
+        "match": true
+      },
+      {
+        "label": "deploy_sac_xlm",
+        "tx_hash": "c494ad6896641f4719452138c125149c8643c92fc48d8bebd05215c1f2f3fed5",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459074,
+        "match": true
+      },
+      {
+        "label": "deploy_sac_usdc",
+        "tx_hash": "e50bdb46320ccac84ce9956207582a7b450d7937dbac68820072cd8491457d06",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459075,
+        "match": true
+      },
+      {
+        "label": "deploy_sac_ustry",
+        "tx_hash": "b1e7640d2d0b4d26bcf0d7d29a6018cdafdc8c2b3334354c5bd7934c5d22c8ea",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459076,
+        "match": true
+      },
+      {
+        "label": "trustline_xlm_user",
+        "tx_hash": "fc73d89e477fad30c98b0a7cde0bdd382dfa1d835851ad21b37e6d0466e140cf",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459077,
+        "match": true
+      },
+      {
+        "label": "trustline_xlm_attacker",
+        "tx_hash": "2cd4981355bc06456e28dc201e65fdadd1a42568cc6d59d14f9c349b659f53ee",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459078,
+        "match": true
+      },
+      {
+        "label": "trustline_xlm_liquidator",
+        "tx_hash": "79101683bfca84ad1b84d12b29c6dcb71738a4909792884264e2cd9f62e9dc9d",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459079,
+        "match": true
+      },
+      {
+        "label": "trustline_xlm_lp",
+        "tx_hash": "c49856da9cc592aff70c12198640e35cdb1b1e55700f3effd1dd2b1a95c24722",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459080,
+        "match": true
+      },
+      {
+        "label": "trustline_usdc_lp",
+        "tx_hash": "c1cbe43e309e49e38934945f6a2795e06e91e9fe2063f628e1c4c61bfd37c2b6",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459081,
+        "match": true
+      },
+      {
+        "label": "trustline_usdc_attacker",
+        "tx_hash": "163bce5dcddddc97c103bfd41ff7d772a3a770192c8fc297bab4c81ca8d3172a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459082,
+        "match": true
+      },
+      {
+        "label": "trustline_usdc_liquidator",
+        "tx_hash": "85834eb87d609684b98394b1c299462fd3fd89348638c40e880e54b648336e73",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459083,
+        "match": true
+      },
+      {
+        "label": "trustline_usdc_user",
+        "tx_hash": "11a824764e9eb6fa242d6022a35455b217d3334472b17205cabffe9bde3d0847",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459084,
+        "match": true
+      },
+      {
+        "label": "trustline_ustry_attacker",
+        "tx_hash": "f82fba5fb35e4bfe76434ee7853d650fde3286c58b07d6d5f4b2fe99eac3bb75",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459085,
+        "match": true
+      },
+      {
+        "label": "trustline_ustry_lp",
+        "tx_hash": "7251c80c59f34b7b80dfaa6e27e55b8ab3be2470b0d98edeb405a459d433ec4e",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459086,
+        "match": true
+      },
+      {
+        "label": "registry_initialize",
+        "tx_hash": "59efb869934e0f18f6e7258b135ce9db16998f0ac4af0f3661fc259814a792bf",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459087,
+        "match": true
+      },
+      {
+        "label": "registry_register_source_1",
+        "tx_hash": "e42e0e24b9269dc7504794a4abae5f2fd12aef6151d837aeb16cbf159a57df1a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459088,
+        "match": true
+      },
+      {
+        "label": "registry_register_source_2",
+        "tx_hash": "4b57f821caf824317eef89e193178ecb2f8d5268554a8a21540020eee086a580",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459089,
+        "match": true
+      },
+      {
+        "label": "registry_register_source_3",
+        "tx_hash": "f3e5fc06fb7479d71037b8156c8bc7d10148817e8cc99a3c3dc5968d1d987391",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459090,
+        "match": true
+      },
+      {
+        "label": "firewall_initialize",
+        "tx_hash": "b21a19c78ad7eeee6479eb8279c9f9ec1034d89f27b113669fce4a6366cab7f4",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459091,
+        "match": true
+      },
+      {
+        "label": "protected_pool_initialize",
+        "tx_hash": "e1cf5df88059bd0638de1dfc9dbe5a50b25b8e742b3a566a8574ca5865c94c09",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459092,
+        "match": true
+      },
+      {
+        "label": "baseline_pool_initialize",
+        "tx_hash": "bd8c5fb912919290e684710c56738c594441ad4b8d8f856a57095598e889a788",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459093,
+        "match": true
+      },
+      {
+        "label": "firewall_set_policy_xlm",
+        "tx_hash": "45b5ef1da7d3ff8ae42c367da19f3b411f8ce7606136992e7fc164409df94d42",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459094,
+        "match": true
+      },
+      {
+        "label": "firewall_set_policy_ustry",
+        "tx_hash": "f6d04b45aeda6d360cfc37a976ece88b5fc8a7cc469e3fc2ca8e9390faaa74fd",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459095,
+        "match": true
+      },
+      {
+        "label": "firewall_set_policy_usdc",
+        "tx_hash": "92e7c637013d12587b62029ccb31334a70e3972b827913f3b6758871e2314a4e",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459096,
+        "match": true
+      },
+      {
+        "label": "mint_xlm_user",
+        "tx_hash": "d13eed95c15501386c835e1dc227aa9ac7b0ecfcb920e9ddb74a4c2ce88630a6",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459097,
+        "match": true
+      },
+      {
+        "label": "mint_xlm_attacker",
+        "tx_hash": "a336e02952acdbc5be6a80f91dff98d352347b6b00f2a1a4f6a85a3cbc45e52d",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459098,
+        "match": true
+      },
+      {
+        "label": "mint_xlm_liquidator",
+        "tx_hash": "a8961c51ca3133a1cab50775436f94bbc9ac15174272832a9e6585252ff2e540",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459099,
+        "match": true
+      },
+      {
+        "label": "mint_xlm_lp",
+        "tx_hash": "8f613148466e7ef5726737fabef119f677f94293b3d00638627ca1442bb2d63a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459100,
+        "match": true
+      },
+      {
+        "label": "mint_usdc_lp",
+        "tx_hash": "613987d8409850740c00d9e850599aefe10f0ed8123d92f4e5b99552be9f1813",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459101,
+        "match": true
+      },
+      {
+        "label": "mint_usdc_attacker",
+        "tx_hash": "cd861ac82ad53086bb4b07e4778e97a17bdea96380e60e18da4d7e5edf6ab74a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459102,
+        "match": true
+      },
+      {
+        "label": "mint_usdc_liquidator",
+        "tx_hash": "88106c94dab54dc4fad0a33a1bb76e0f6ef4e784158902fb16522f9db28c8f6a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459103,
+        "match": true
+      },
+      {
+        "label": "mint_usdc_user",
+        "tx_hash": "c96bb5e63081ecdfed1ff7f8c05f921168a7a3814d885ffe4758289b5ce39956",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459104,
+        "match": true
+      },
+      {
+        "label": "mint_ustry_attacker",
+        "tx_hash": "f1c0899ea799dadb9841a56bb08224863bf7acd532afe7411dbc5b4f95af0820",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459105,
+        "match": true
+      },
+      {
+        "label": "mint_ustry_lp",
+        "tx_hash": "7766e82d17ed5f180fd2ba29a5aecef4a290aed229fecbdaf5a2d2653acce0f5",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459106,
+        "match": true
+      },
+      {
+        "label": "protected_add_liquidity_usdc",
+        "tx_hash": "8b1526232027b7494e5f89c8c51f14d36e194105bb3a32a792380f6a3ed31ccc",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6459107,
+        "match": true
+      },
+      {
+        "label": "protected_add_liquidity_xlm",
+        "tx_hash": "8b0a408c0ec5ac8b9a8fae8a2b6511c3f75c84a46d78c864184b3a7a433229bd",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469876,
+        "match": true
+      },
+      {
+        "label": "baseline_add_liquidity_usdc",
+        "tx_hash": "f418f9d6a7e8ab8587b6d2ffc19d724f2c1bcb1d8e590e3e6910d6151de33d02",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469877,
+        "match": true
+      },
+      {
+        "label": "baseline_add_liquidity_xlm",
+        "tx_hash": "68614b41364fb1e98d60c5608b6353e68cb8b072e027427f1ff920af6be8ecbd",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469878,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_honest_source_1",
+        "tx_hash": "f8a46697f1d44ce2cf08f8c1a8e1c4a1663b5e104473b00f91e6992012099f41",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469881,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_honest_source_2",
+        "tx_hash": "4cd8362b1047f7f1c683541450ce93039c6d344aa2def757ecafaf6a12d7e7cc",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469882,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_honest_source_3",
+        "tx_hash": "7b2545bf0c01544296151be93d703b271ed916e4415380b85429fbf3e54cd5ab",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469883,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_honest_source_1",
+        "tx_hash": "80f99fa473181ac13357166adfe63a859dfec535fd3a9a3b2f646ac9c78c10d0",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469884,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_honest_source_2",
+        "tx_hash": "3914c9c2484c3eda8114e9c0daea1d36f7ce608833d014284656cd0f16b8814a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469885,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_honest_source_3",
+        "tx_hash": "30befaa28bfae168b2d397a8fb1e6a551be035a58c553480864ac7dcdbeebd20",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469886,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_honest_source_1",
+        "tx_hash": "3891b3cfa6f2e5751f8ac9fe81ebaba73a0e0fba881bb3d70c833747b2762307",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469887,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_honest_source_2",
+        "tx_hash": "b1bd3314b5aa675f1d8e43395bceded6bc16642d6303eb49ab84b572e7fd55ab",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469888,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_honest_source_3",
+        "tx_hash": "3e049afdf85617cd46a61234cd86b1d8463690d4438799270624121203b392ff",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469889,
+        "match": true
+      },
+      {
+        "label": "sync_xlm_honest",
+        "tx_hash": "2a6e6e1a910202672176c40b4d24c7779f765851708d9684ea4b4b33e2bdcf4e",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469890,
+        "match": true
+      },
+      {
+        "label": "sync_ustry_honest",
+        "tx_hash": "efede2a978defdb2961e8cb190e5f3549efac8294df90d55efbed4b3b1254c0b",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469891,
+        "match": true
+      },
+      {
+        "label": "user_deposit_1000_xlm",
+        "tx_hash": "22fe2bae73f156bcadcf7f9a9950ece35f4127ffc08d967f93bdf79f5fd2eec4",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469892,
+        "match": true
+      },
+      {
+        "label": "user_borrow_60_usdc_at_60pct_capacity",
+        "tx_hash": "cfb42ec4a6441eedd07635a6254ee820eaa1d7a1fb2cda02677c7f22a00f892a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469893,
+        "match": true
+      },
+      {
+        "label": "user_withdraw_100_xlm",
+        "tx_hash": "4a371012e4708e5aba284462dbff179003a711ef7431faac6c537c0cc4f0be05",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469896,
+        "match": true
+      },
+      {
+        "label": "user_repay_60_usdc",
+        "tx_hash": "54495a9d4dfa3b6204835a3df8c195139260aed0fd5288309463da8400a62e43",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469897,
+        "match": true
+      },
+      {
+        "label": "user_withdraw_remaining_900_xlm",
+        "tx_hash": "8605825a3c5b18b2edf5f40f21eed295acf39386bf21cda557781f76959f9d9b",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469898,
+        "match": true
+      },
+      {
+        "label": "attacker_deposit_100000_ustry_protected",
+        "tx_hash": "c7a8d3ca1592b321752ddf5c88a209545466428d54939e3fe29791a0557666fd",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469901,
+        "match": true
+      },
+      {
+        "label": "attacker_borrow_150000_usdc_with_inflated_ustry_protected",
+        "tx_hash": "42d5ab9672e55aa37ba7bb6186066fb6d3e90f9ce8f75b9f07f245898dfa530f",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469902,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_inflated_source_1",
+        "tx_hash": "8468e72536f93a8a9f2061bf9f3c5b1eed3a94818ff02e8530b3dc22caf2445f",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469903,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_inflated_source_2",
+        "tx_hash": "417ae1acd99a9d64532175f5115788e8ef2efe3ec2a9a9475c59915f964cf6d3",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469904,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_inflated_source_3",
+        "tx_hash": "beba542de887425c47c74b796911f5e503dba38051fc35b85f278af2d453e7a8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469905,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_inflated_source_1",
+        "tx_hash": "c00dd713816d077768a4e2205f9541941f7f823adcf081076cf761b3aeb2a385",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469906,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_inflated_source_2",
+        "tx_hash": "da9f968ee172c319a0b76b6709b68289c79456fd2f2e0b29001870c82b132bf8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469907,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_inflated_source_3",
+        "tx_hash": "89340f86b115a8525a493f94e9311e6a551c8a89cb4ddce0aee6c7c2c9c56988",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469908,
+        "match": true
+      },
+      {
+        "label": "attacker_borrow_150000_usdc_after_inflated_ustry_protected",
+        "tx_hash": "e50e7825b156e53913fe0717187bbdde3c4022319e7f781743fa3f174b238816",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469909,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_restored_source_1",
+        "tx_hash": "626836d173fe5ab6fb2ae7558fe2b73d9816c278ff19bb16715c007bd3bb801a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469912,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_restored_source_2",
+        "tx_hash": "b207e4314dcd75534334c286bddf51c490bb00a1f4a769bd861ee46968049cce",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469913,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_restored_source_3",
+        "tx_hash": "d6f8a5173a3045c00b57ab31a5ccef8d468853af1ec20c9cbf32e3cf42b34813",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469914,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_restored_source_1",
+        "tx_hash": "8485a5eea889847f40ab3078f17f12fed4cd71a9f23c11b55af76def925c212b",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469915,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_restored_source_2",
+        "tx_hash": "531523486a5ad365bf6e7e11485fd410de3a2a308388cf7c6e80c599db802718",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469916,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_restored_source_3",
+        "tx_hash": "870098684d694072f938564a6cd0fcb8deee11ad8c441d5694a481a041bd91b8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469917,
+        "match": true
+      },
+      {
+        "label": "attacker_borrow_50000_usdc_at_honest_ustry_protected",
+        "tx_hash": "aa6d3fc8f6eadb5d487695bd8e93d58bd92e53ab11a310207eda0cdde9123af9",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469918,
+        "match": true
+      },
+      {
+        "label": "attacker_repay_50000_usdc",
+        "tx_hash": "a81557ed40480274523007b9bed4816adbbe659a86914d01a75968e8c9b38eba",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469919,
+        "match": true
+      },
+      {
+        "label": "attacker_deposit_100000_ustry_baseline",
+        "tx_hash": "58154dd9a60d777fd66afa416ae0aee26753b6630830a4b0561588ce294380b8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469920,
+        "match": true
+      },
+      {
+        "label": "operator_borrow_150000_usdc_against_100000_ustry_baseline",
+        "tx_hash": "3f066a16db463f65953182ef01ee2553bb94023d18e6ed917691fd9da1511fad",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469921,
+        "match": true
+      },
+      {
+        "label": "user_deposit_1000_xlm_for_liquidation",
+        "tx_hash": "dca54c0aca510a4f75d247f5cf5730ea72a82cad084af4e0f08f5ba2e838a122",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469923,
+        "match": true
+      },
+      {
+        "label": "user_borrow_70pct_capacity_for_liquidation",
+        "tx_hash": "fe723bde4b72d1529a35a96bf4dc69c7200ddacbbd209de03d686c1820eedc4c",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469924,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_crash24pct_source_1",
+        "tx_hash": "04c3c758a08707d7242653b0be4c4cd9e3289bb08977792f1550e2f690555f8e",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469925,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_crash24pct_source_2",
+        "tx_hash": "1975130379d8fa944f89763fe24e3a93342a99750e2b9e843ef727ae4985056a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469926,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_crash24pct_source_3",
+        "tx_hash": "6d35a3e289fb52e0ecd347aa3588ac9f250b1aa960b6f6e37702db5ed2e9bd65",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469927,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_crash_source_1",
+        "tx_hash": "a3579f00a19f20bda4e0257d7b842ae23b3106816a0c57ea3c8aa428d5f97d41",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469928,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_crash_source_2",
+        "tx_hash": "aeb2ae6504a5015d96619a1c47c3bdd81a91f72d9651ad5d00fc8ef380dbed00",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469929,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_refresh_at_crash_source_3",
+        "tx_hash": "25b94ec3b646e7d9d6f1668937cc69fa5228cd61961fba9256eaf12377dfa8c5",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469930,
+        "match": true
+      },
+      {
+        "label": "sync_xlm_24pct_drop",
+        "tx_hash": "f4bfc3c570af2d612f75a8c4a60c36b0938d7171f36b7704b8829fd87d7f3308",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469931,
+        "match": true
+      },
+      {
+        "label": "liquidator_liquidate_20_usdc",
+        "tx_hash": "e211d37cd15008c0d709206d1d057adcbb0281205f04507ac56ff9f2e209603d",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469932,
+        "match": true
+      },
+      {
+        "label": "registry_set_maintenance_true",
+        "tx_hash": "d41eeb5138dce3d8398d5c595903bc3f781d0292c71e0c20b2707998f3249a69",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469935,
+        "match": true
+      },
+      {
+        "label": "protected_borrow_during_oracle_maintenance",
+        "tx_hash": "0bed94e6fb6f7c7217defabd6be531fcdec91577e74560f4a2fda18f0064c267",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469936,
+        "match": true
+      },
+      {
+        "label": "registry_set_maintenance_false",
+        "tx_hash": "d506a9baca72710748d22dd591c6aedb8a31b35fda34619844a8f318e3b15af6",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469937,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_recovery_source_1",
+        "tx_hash": "a181f87a4c3c5ae91748f946658765d35f5764e48dfe4ce92cdd64a6b5a1e708",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469938,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_recovery_source_2",
+        "tx_hash": "4f63dc74fe6f19efefdd61cd4327a05729a10101c1af51b5ba0f09f2d0f6b952",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469939,
+        "match": true
+      },
+      {
+        "label": "publish_ustry_recovery_source_3",
+        "tx_hash": "d7b1a57e908581bcc0ab59351b7e114113758cb49d07a1bb6e01dfcc62f1eba2",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469940,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_recovery_source_1",
+        "tx_hash": "75acbb42c74f8d8cf7e2f6d4c93cc8ea1120c6fa759fb630c32803e6dfa2cccb",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469941,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_recovery_source_2",
+        "tx_hash": "59e5b63fa67860e2b9c7c1e5f67a66c5ea9ebbc1e7db6e4aead835be8548dcea",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469942,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_recovery_source_3",
+        "tx_hash": "f5af9d8229a3dfd0fa8fd3e46724ec5cf56cc57865a4b18fdaec72f43f994b04",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469943,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_recovery_source_1",
+        "tx_hash": "c18f6f014337e423b8bfe717e137b647a47a476cdcb5e3a581680ceb45a27937",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469944,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_recovery_source_2",
+        "tx_hash": "3dc075af7fcc460fc6c511dbdd0e9489388594ff3d1f0fb1987f99d54ec7665b",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469945,
+        "match": true
+      },
+      {
+        "label": "publish_usdc_recovery_source_3",
+        "tx_hash": "1fdcdba792c3b3a185b459f4634bf41de46c0ac69853a5d0fdd7c8860b31ee92",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469946,
+        "match": true
+      },
+      {
+        "label": "protected_borrow_after_oracle_recovery",
+        "tx_hash": "be9b971cbc88f290cc81a8c8eeca41874f05bbe0a164d75c606cb1c7fdaf9ed8",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469947,
+        "match": true
+      },
+      {
+        "label": "attacker_repay_1_usdc_after_recovery",
+        "tx_hash": "53cc59c112606747c31e6347e9114ddfc31b7093f9ad0a0c782931eef225971d",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469948,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_stale301s_source_1",
+        "tx_hash": "80cd72863a1a438f2388a475b791ff04be00e61dafcd031a32d54801e8555725",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469949,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_stale301s_source_2",
+        "tx_hash": "6de80e2b0762ccd1afae2b7d1a70a86b508dbeeed85e54ee4da9c41148175c54",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469950,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_stale301s_source_3",
+        "tx_hash": "1b7fc9ef71baf85db0382ad1c9f2f666bd3628ee063a6a9e5977c5c775c4de54",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469951,
+        "match": true
+      },
+      {
+        "label": "protected_borrow_with_301s_stale_xlm",
+        "tx_hash": "b604cabac422bac98244fcbaa120c25fdd3cb333e7b927b03ee5515e49da852a",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469952,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_fresh_after_stale_source_1",
+        "tx_hash": "8531977552bb85dcdb6746ecce9357328922c179f556ba30dc262d3dcfae06ef",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469953,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_fresh_after_stale_source_2",
+        "tx_hash": "f259cb06f7b1e051d1071d3e7d87b144d0e3fe3b19439d8483618e5e44a26407",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469954,
+        "match": true
+      },
+      {
+        "label": "publish_xlm_fresh_after_stale_source_3",
+        "tx_hash": "192fd812f3027233a78caf3fffda0b1d65415105fb332660aa4e98bb77363998",
+        "recorded_status": "SUCCESS",
+        "rpc_status": "SUCCESS",
+        "rpc_ledger": 6469955,
+        "match": true
+      },
+      {
+        "label": "direct_protected_pool_borrow_bypass",
+        "tx_hash": "fd9efc86c08fa86ff49b4ddcb6d5261349924c639bdd3ba492af596b7b8b4f45",
+        "recorded_status": "FAILED",
+        "rpc_status": "FAILED",
+        "rpc_ledger": 6469956,
+        "match": true
+      },
+      {
+        "label": "direct_protected_pool_withdraw_bypass",
+        "tx_hash": "9c3e10dce389e66be605903a3ee3b5bbaae94cec7838680d147120c3ed2bfaa0",
+        "recorded_status": "FAILED",
+        "rpc_status": "FAILED",
+        "rpc_ledger": 6469957,
+        "match": true
+      }
+    ]
+  },
+  "finished_at_utc": "2026-12-27T12:11:23.491Z",
+  "duration_seconds": 462.9,
+  "case_count": {
+    "submitted_transactions": 112,
+    "expected_rejections_verified_by_simulation": 1,
+    "assertions": 174,
+    "expected_vs_actual_checks": 33,
+    "phases": 5
+  },
+  "all_assertions_passed": true
+}

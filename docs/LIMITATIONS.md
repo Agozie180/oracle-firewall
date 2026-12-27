@@ -1,6 +1,14 @@
 # Limitations
 
-Everything in this file is a known, accepted limit of the current design or its evidence. None of the numbers below are projections; they are measured values from the committed evidence files, or explicit statements of what was not measured.
+Sections 1.1, 1.2 and 1.5 describe the 22 December deployment and the default configuration with review disabled. The dashboard reports that deployment.
+
+## Optional controls on the isolated deployment
+
+The [27 December receipts](../evidence/testnet-review/review.json) show enrollment on the new firewall and protected pool, a USDC reference and two rejected single-signer changes. Enrollment came **after** the [base run](../evidence/testnet-review/testnet_e2e.json). The receipts do not show a full multi-asset loan with review enabled. Both test keys were held by one operator.
+
+- [Local tests](../crates/oracle-firewall/tests/review.rs) cover the first observation, cumulative movement, expiry and borrowing with both references. With firewall review enabled, the policy band applies against a fixed reference as well as the last accepted price. Syncing cannot move the reference. An otherwise valid quote outside the band fails with code 12. A missing or expired reference returns 108 and can block liquidation.
+- [Enrollment](INTEGRATION.md) is permanent and separate for each contract. The firewall requires both signatures for references, policy changes, oracle rotation and unpausing. The admin can pause alone. Pool enrollment adds the second signature to guard changes. Registry administration remains separate. The contracts cannot establish the independence of signers or prices. Renewing at a biased price can shift the band. Losing a signer can prevent renewal.
+- The separate [Blend testnet vault](../evidence/testnet-review/blend.json) covers its own position only. Reflector diagnostics used adjusted thresholds for age, movement and minimum pool cash. Pool cash cannot establish market depth. The original registry still relies on publisher reports.
 
 ## 1. Security limitations of the mechanism
 
@@ -10,7 +18,7 @@ The circuit breaker compares an accepted price with the **last accepted price** 
 
 Evidence: `crates/oracle-firewall/tests/incident.rs::limitation_first_observation_has_no_circuit_breaker` — with no prior USTRY price, an all-source inflated first observation ($106.7372830) is accepted and a 150,000 USDC borrow against 100,000 USTRY succeeds.
 
-Possible mitigations (not implemented): a bootstrap policy requiring a longer observation window, a lower initial LTV, or admin-seeded initial prices from a separate source.
+The optional reference limits the first reading only if the signers supply a trustworthy anchor.
 
 ### 1.2 Gradual inflation passes the single-step breaker
 
@@ -18,7 +26,7 @@ The breaker bounds one accepted step to ±25%, not cumulative drift. An attacker
 
 Evidence: `tests/incident.rs::limitation_sustained_gradual_inflation_passes_step_circuit_breaker` — 26 steps of +20% (26 permissionless `sync_price` calls plus the initial sync = 27 price syncs) take USTRY from $1.0574237 to 1,210,490,409 e7 (≥ the incident's $106.7372830), after which the 150,000 USDC borrow is accepted with `rejected = 0`. The pool-wide `max_total_debt_e7` cap is an independent admin-controlled backstop (the same test lowers it to $100,000 and the next borrow fails with code 16 `ExposureExceeded`), and the admin can pause the firewall, but neither is triggered automatically by price drift.
 
-There is no time-weighted average price, no multi-step drift limit, and no automatic pause on large cumulative moves in this version.
+With review disabled there is no cumulative bound. Neither mode implements a time-weighted average price or automatic pause.
 
 ### 1.3 A colluding or compromised oracle quorum is not detected from prices alone
 
@@ -30,7 +38,7 @@ With `min_sources = 3`, a single compromised source is outvoted by the median an
 
 ### 1.5 Administration is a single key with no timelock
 
-On testnet one admin key is registry admin, firewall admin, pool admin and issuer of the three test SACs. A compromised admin key can change policies, rotate the oracle, pause/unpause, and (through the pool's `set_guard`) redirect the guard. The contracts do not enforce role separation, multisig or timelocks. The registry also intentionally does not enforce monotonic timestamps; a publisher can overwrite its own observation with an older one, which the firewall then rejects as stale at use time.
+In the original deployment one admin key is registry admin, firewall admin, pool admin and issuer of the three test SACs. A compromised admin key can change policies, rotate the oracle, pause/unpause, and (through the pool's `set_guard`) redirect the guard. That deployment does not enforce role separation, multisig or timelocks. The registry also intentionally does not enforce monotonic timestamps; a publisher can overwrite its own observation with an older one, which the firewall then rejects as stale at use time.
 
 ### 1.6 Not audited, not formally verified, narrow economic model
 
@@ -57,7 +65,7 @@ The testnet policy uses a 300 s staleness window (production default in tests: 6
 
 ### 4.1 Historical incident
 
-- **Exact pool state remains unverified.** The [mainnet archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) confirmed the incident records and some changed entries. The replay uses synthetic positions and the project’s own contracts.
+- **Exact pool state remains unverified.** The [mainnet archive checks](INCIDENT_ANALYSIS.md#mainnet-archive-checks) confirmed the incident records and some changed entries. The [later scan](../evidence/testnet-review/history.json) recovered 8 of 22 and 9 of 26 required contract entries. The simulation uses synthetic positions and the project’s own contracts.
 - **Transaction attribution.** The two mainnet transactions `ae721cac…a31ff` (ledger 61,340,384, 00:22:09Z) and `3e81a3f7…d4657` (ledger 61,340,408, 00:24:27Z) are verified on Horizon mainnet as successful `invoke_host_function` calls from the incident source account in the incident window. The public postmortems do not print these hashes; calling them "the exploit borrows" is an attribution from the public timeline, not a claim from the postmortem text.
 - **Trace provenance.** The four Reflector raw 14-decimal USTRY prices and timestamps come from a third-party case study (0xdefence, commit `ef5e332b…`), which cites `DK27ss/YieldBlox-10M-PoC`. They were not independently decoded from mainnet ledger meta by this project. Loss figures (~61.25M XLM, ~1.0M USDC, >$10M) are quoted from BlockSec / Olympix / 0xdefence and not re-measured. Small differences in published loss estimates exist between sources (e.g. $10.2M vs $10.86M vs "$10M+").
 - **Assumptions.** T0 = 1,771,719,600 (2026-02-22 00:20:00 UTC) is taken as the last trace observation; all three sources are assumed to print the manipulated price at t0+600 s and t0+900 s; position size (100,000 USTRY collateral, 150,000 USDC borrow) is a synthetic scenario sized to the incident's reported magnitudes. The full list is in `evidence/manifest.json` → `historical_incident.historical_assumptions`.
@@ -68,18 +76,18 @@ The testnet policy uses a 300 s staleness window (production default in tests: 6
 - One fetch snapshot. Raw response bodies are not stored; `data/raw/*_candles.json` keep request URLs, HTTP status, record count and SHA-256 of each raw response. Re-running `scripts/fetch-market-data.js` re-downloads, and the still-forming trailing candle may hash differently; completed days should not.
 - Unsafe cases (11,536) are synthetic corruptions layered on those real prices; the daily-cadence evaluation policy uses `max_staleness_secs = 86,400` because daily candles are not 60 s fresh.
 
-### 4.3 Testnet end-to-end run
+### 4.3 Original testnet end-to-end run (22 December 2026)
 
 - All assets are our own test SACs (`X…XLM`, `U…USDC`, `S…USTRY` codes) issued by the admin key, not real assets. Prices are observations published by our three testnet publisher keys, not market data.
-- The "baseline" pool is our own `lending-pool` deployed with the operator account as guard, not a third-party protocol.
+- The operator authorizes the baseline transfer without oracle, LTV or exposure checks. The price does not determine the payout. The local [matched_price_history_control](../crates/oracle-firewall/tests/incident.rs) isolates the effect of prior price history with identical firewall code and loan terms.
 - The testnet policy uses `max_staleness_secs = 300` instead of the 60 s production default (documented in `testnet_e2e.testnet_policy`); sequential testnet transactions take seconds each. A deliberate 301 s stale case proves the check fires.
 - Strict entry points (`borrow`, `liquidate`) revert on policy failure, so those rejections were observed at **simulation** and not submitted as transactions (recorded as `outcome: simulation_failed`, no tx hash). `borrow_checked` rejections land as successful transactions and are verifiable on-chain.
 - Latency is wall-clock on the machine that ran the script from the sendTransaction response to the first SDK poll that reports a non-`NOT_FOUND` status. It includes SDK polling granularity and HTTP round-trips; it is **not** validator execution time and not a low-latency benchmark. Simulation wall time similarly includes network round-trip.
 - Charged fees are testnet fees for that specific run (resource fees depend on ledger state, rent and inclusion fee bid); they are not mainnet fees.
 - **Evidence lifetime (month-scale, not permanent).** Testnet RPC prunes transaction history after ~120,960 ledgers (~7 days at 5 s/ledger). The committed evidence is prepared to stay verifiable for at least 30 days without re-running the E2E:
-  - **Storage TTL.** `node tools/extend-evidence-ttl.js` submitted `ExtendFootprintTTLOp` testnet tx `50b2bf82…fda86e` (ledger 6,362,883, SUCCESS) extending the 20 existing ledger entries the verifier reads (4 contract instances, 3 WASM code entries, 4 pool `Liquidity(asset)` keys, 3 SAC instances, 6 SAC contract balances) to 60 days of ledgers (`latest + 1,036,800`; minimum before was 105,492 ledgers ≈ 6.1 days). No contract was called and no balance/state value changed; the admin testnet key paid the fee. The verifier fails when any extended entry has fewer than 30 days (518,400 ledgers) remaining, so re-run the extension (permissionless, repeatable while entries are live) before then. Classic account trustlines are not subject to contract-data TTL. If entries are allowed to expire/archive, live reads fail until restored; this script does not restore archived entries.
+  - **Storage TTL.** `node tools/extend-evidence-ttl.js` submitted `ExtendFootprintTTLOp` testnet tx `b13a5765…0e7172` (ledger 6,387,528, SUCCESS) extending the 20 existing ledger entries the verifier reads (4 contract instances, 3 WASM code entries, 4 pool `Liquidity(asset)` keys, 3 SAC instances, 6 SAC contract balances) to 60 days of ledgers (`latest + 1,036,800`; minimum before was 120,648 ledgers ≈ 7.0 days). No contract was called and no balance/state value changed; the admin testnet key paid the fee. The verifier fails when any extended entry has fewer than 30 days (518,400 ledgers) remaining, so re-run the extension (permissionless, repeatable while entries are live) before then. Classic account trustlines are not subject to contract-data TTL. If entries are allowed to expire/archive, live reads fail until restored; this script does not restore archived entries.
   - **RPC pruning fallback.** After a transaction ledger falls below the RPC's live `oldestLedger`, `getTransaction` returns `NOT_FOUND`; the verifier accepts that only in that case and relies on Horizon testnet for status/ledger/fee (Horizon testnet keeps full history since its reset). `getHealth` is re-read after the lookup to avoid a window-boundary race; `NOT_FOUND` while the ledger is still inside the window fails closed.
-  - **Archived decoded outcomes.** Horizon does not expose contract events or Soroban return values (`resultMetaXdr`). `evidence/rpc_archive.json` stores the raw RPC responses for the 10 key transactions, captured on 2026-12-21 while the RPC still served them (SHA-256 recorded in `evidence/manifest.json`). The verifier checks envelope→tx-hash, XDR round-trip, live Horizon byte-equality of `envelopeXdr`/`resultXdr`, and live RPC equality while retained. After RPC pruning, the `resultMetaXdr` bytes that carry events/return values are self-archived and rely on the manifest hash, not on an independent archival Soroban RPC. Re-running `node tools/archive-rpc-evidence.js` after pruning fails and does not overwrite the archive.
+  - **Archived decoded outcomes.** Horizon does not expose contract events or Soroban return values (`resultMetaXdr`). `evidence/rpc_archive.json` stores the raw RPC responses for the 10 key transactions, captured on 2026-12-22 while the RPC still served them (SHA-256 recorded in `evidence/manifest.json`). The verifier checks envelope→tx-hash, XDR round-trip, live Horizon byte-equality of `envelopeXdr`/`resultXdr`, and live RPC equality while retained. After RPC pruning, the `resultMetaXdr` bytes that carry events/return values are self-archived and rely on the manifest hash, not on an independent archival Soroban RPC. Re-running `node tools/archive-rpc-evidence.js` after pruning fails and does not overwrite the archive.
   - **Observed RPC serialization variation.** Repeated testnet RPC `getTransaction` calls for the same transaction returned the operation `LedgerEntryChanges` in a different order inside `resultMetaXdr` (byte-identical envelope, result and contract events). The verifier therefore compares `resultMetaXdr` bytes as informational only and compares the decoded return value semantically while the RPC still retains a tx.
 - Ending native XLM balances of the testnet accounts were not captured; asset balances in the evidence are the scenario accounting unit. Fees are paid in testnet XLM.
 

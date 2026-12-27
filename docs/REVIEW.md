@@ -34,7 +34,7 @@ Scope is the [public main revision](https://github.com/Agozie180/oracle-firewall
 
 The recorded deployment passed 141 of 141 live checks with the stricter verifier. The offline dashboard passed 71 checks and the README passed 233. The updated firewall built for `wasm32v1-none` in release mode. No historical WASM was replaced.
 
-All 104 workspace tests passed with one test thread, including the 721-day market replay and 1,200-step seeded simulation. The historical test report retains its original count of 100.
+In this historical review, all 104 workspace tests passed with one test thread, including the 721-day market replay and 1,200-step seeded simulation. The historical test report retains its original count of 100.
 
 ### Evidence and reproduction
 

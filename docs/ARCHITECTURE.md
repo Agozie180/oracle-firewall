@@ -2,7 +2,7 @@
 
 The project is a Soroban (Stellar smart contract) **oracle firewall** for collateralised lending pools. It sits between a lending pool and its price source, validates every price used for a risk decision, and enforces loan-to-value (LTV), liquidation-threshold and exposure limits before the pool moves any asset.
 
-The repository is a four-crate Rust workspace plus scripts and evidence tooling:
+The repository is a five-crate Rust workspace plus scripts and evidence tooling:
 
 | Path | Role |
 |---|---|
@@ -10,6 +10,9 @@ The repository is a four-crate Rust workspace plus scripts and evidence tooling:
 | `crates/oracle-registry` | On-chain registry of source observations (one current observation per `(asset, source_id)`), publisher authentication, maintenance switch. |
 | `crates/lending-pool` | Minimal collateralised lending pool: positions, liquidity, collateral, borrow, repay, liquidate. No oracle knowledge. |
 | `crates/oracle-firewall` | The firewall contract: policy admin, oracle aggregation via `guard-core`, guarded `deposit` / `withdraw` / `borrow` / `borrow_checked` / `liquidate` / `sync_price`, decision stats and events. Also hosts the integration tests and the `dataset_eval` / `local_bench` examples. |
+| `crates/blend-vault` | Separate testnet vault with its own Reflector checks and Blend position. |
+
+The diagram describes the original deployment. The [optional reviewer and reference band](INTEGRATION.md) were enabled on an isolated deployment after its base run. See [coverage limits](LIMITATIONS.md).
 
 ## Component diagram
 
@@ -166,7 +169,7 @@ Because the firewall calls the pool inside the same transaction, a successful pr
 | 12 | CircuitBreaker | 25 | InvalidTimestamp |
 | 13 | Overflow | | |
 
-Firewall-only codes: 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused.
+Firewall-only codes: 100 NotInitialized, 101 AlreadyInitialized, 102 Unauthorized, 103 OracleUnavailable, 104 InvalidOracleResponse, 105 PoolRejected, 106 InvalidConfig, 107 Paused, 108 ReferenceUnavailable (optional review).
 
 Registry errors are translated by the firewall: registry `NoObservations` → 5; registry `Maintenance` and host/contract invocation failures → 103 `OracleUnavailable`; any other registry `Err` variant → 104 `InvalidOracleResponse`.
 

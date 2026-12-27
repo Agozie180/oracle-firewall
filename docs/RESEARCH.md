@@ -138,7 +138,7 @@ How this project maps to that guidance:
 | Question | Answer | Basis |
 |---|---|---|
 | Is the problem real and recent enough for this circuit? | **GO** | 2026-02-22 incident, SLP-0006 Final, public loss estimates $10M+ |
-| Can a testnet prototype be built and verified inside the submission window? | **GO** | 4 crates, 104 tests in the review run, live testnet E2E and 141/141 live verifier checks already exist |
+| Can a testnet prototype be built and verified inside the submission window? | **GO** | The 26 December review recorded 104 tests and 141/141 verifier checks. The [27 December report](../evidence/testnet-review/test_report.json) covers 110 tests across the five-crate workspace. |
 | Is the scope honest for a hackathon prototype? | **GO, with explicit limits** | No external audit, no TWAP, single admin key, synthetic replay not a fork - all disclosed |
 | Can judges confirm the core claims without trusting us? | **GO** | One command re-reads live testnet RPC/Horizon state; contract IDs and tx hashes are public |
 | Is the repository public? | **YES** | Verified 26 December. See the [submission checklist](HACKATHON_REQUIREMENTS.md#4-submission-checklist). |

@@ -1,6 +1,6 @@
 # Implementation Plan and Status
 
-Project status reviewed on 26 December 2026. See [the submission checklist](HACKATHON_REQUIREMENTS.md#4-submission-checklist) for remaining external checks.
+Project status reviewed on 26 December 2026. Test counts updated for the 27 December branch. See [the submission checklist](HACKATHON_REQUIREMENTS.md#4-submission-checklist) for remaining external checks.
 
 ## 1. Phase plan
 
@@ -9,7 +9,7 @@ Project status reviewed on 26 December 2026. See [the submission checklist](HACK
 | **0. Research & scope** | Confirm the problem, the circuit rules, prior art and safety boundaries | Incident documented from primary sources; rules and rubric recorded; GO/NO-GO written | **DONE** | `docs/RESEARCH.md`, `HACKATHON_REQUIREMENTS.md`, `INCIDENT_ANALYSIS.md`, `COMPETITIVE_ANALYSIS.md` |
 | **1. Risk core** | Pure deterministic policy engine | All aggregation, LTV, withdrawal, liquidation and rounding rules implemented with checked arithmetic; no floating point, no Soroban dependency | **DONE** | `crates/guard-core/src/lib.rs` |
 | **2. Contracts** | Registry, lending pool, firewall | Three contracts with guard-only pool risk functions, admin/publisher/user auth, fail-closed oracle mapping, strict and attestable borrow, events, stats, TTL bumps | **DONE** | `crates/oracle-registry`, `crates/lending-pool`, `crates/oracle-firewall` |
-| **3. Tests & evaluation** | Prove the controls and measure false positives on real data | 100+ test functions passing; property tests; real 3-venue daily data replayed through contracts; synthetic fault overlays; randomized stateful scenario with invariants after every step | **DONE** | 104 test functions / 25,410 cases; `evidence/review/test_report.json`, `evidence/dataset_eval.json`, `data/observations.json` |
+| **3. Tests & evaluation** | Prove the controls and measure false positives on real data | 100+ test functions passing; property tests; real 3-venue daily data replayed through contracts; synthetic fault overlays; randomized stateful scenario with invariants after every step | **DONE** | 110 test functions / 25,410 cases; `evidence/testnet-review/test_report.json`, `evidence/dataset_eval.json`, `data/observations.json` |
 | **4. Benchmarks** | Quantify host cost vs baseline | Baseline vs protected CPU/memory/fee estimates on the native host with caveats; micro sanity matrix | **DONE** | `evidence/benchmarks/local_bench.json` |
 | **5. Testnet E2E** | Real deployment and incident replay on Stellar testnet | Fresh deploy; 32/32 expected-vs-actual checks; 126/126 assertions; protected vs baseline divergence proven by balances; bypass attempts rejected; liquidation executed | **DONE** | `evidence/testnet_e2e.json`, `evidence/manifest.json` |
 | **6. Verifier & evidence lifetime** | One command re-checks live chain state; evidence survives a month | 141/141 checks passing; storage TTL extended to 60 days; raw RPC outcomes archived and hash-pinned; mainnet incident txs checked on Horizon | **DONE** | `evidence/verification_report.json`, `evidence/rpc_archive.json`, `evidence/ttl_extension.json`, `tools/verify-evidence.js` |
@@ -21,7 +21,7 @@ Project status reviewed on 26 December 2026. See [the submission checklist](HACK
 
 ## 2. Publication status
 
-The [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. The [review report](../evidence/review/verification_report.json) records 141/141 live checks on 26 December. The earlier 229 README checks refer to the 22 December run. The current suite has 233.
+The [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel dashboard](https://oracle-firewall.vercel.app/) and [YouTube demo](https://youtu.be/h2cJSEkttzU) are available. The [review report](../evidence/review/verification_report.json) records 141/141 live checks on 26 December. The earlier 229 README checks refer to the 22 December run. The 26 December review recorded 233.
 
 ## 3. Known risks to the submission
 
@@ -48,7 +48,7 @@ The [public repository](https://github.com/Agozie180/oracle-firewall), [Vercel d
 ## 5. Definition of done for this submission
 
 - [x] Contracts compile to WASM and are deployed on Stellar testnet with public IDs.
-- [x] 104 Rust test functions pass; 25,410 generated/replayed cases documented with real vs synthetic separation.
+- [x] 110 Rust test functions pass; 25,410 generated/replayed cases documented with real vs synthetic separation.
 - [x] Live E2E run with real transactions proves the protected/baseline divergence and failure modes.
 - [x] One verification command re-reads live chain state and passes 141/141.
 - [x] Evidence lifetime extended to 60 days; raw outcomes archived and hash-pinned.
