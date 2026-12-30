@@ -1455,7 +1455,17 @@
         await navigator.clipboard.writeText(String(text).trim());
         btn.textContent = 'Copied';
       } catch {
-        btn.textContent = 'Copy failed';
+        const target = btn.dataset.copyTarget && document.getElementById(btn.dataset.copyTarget);
+        if (target && window.getSelection()) {
+          const range = document.createRange();
+          range.selectNodeContents(target);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          btn.textContent = 'Selected · copy manually';
+        } else {
+          btn.textContent = 'Copy failed';
+        }
       }
       window.setTimeout(() => {
         btn.textContent = original;
