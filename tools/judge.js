@@ -19,6 +19,7 @@ const usdc = 'CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU';
 const json = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? String(v) : v, 2);
 const number = (value, type = 'i128') => nativeToScVal(BigInt(value), { type });
 const iso = seconds => new Date(Number(seconds) * 1000).toISOString();
+const transactionId = tx => Buffer.from(tx.hash()).toString('hex');
 
 function artifact() {
   const wasm = fs.readFileSync(path.join(root, 'artifacts/wasm/blend_vault.wasm'));
@@ -112,7 +113,7 @@ async function main([mode, name = 'default', ...extra]) {
       tx = rpc.assembleTransaction(tx, simulation).build();
     }
     tx.sign(key);
-    state.pending = { label, txid: tx.hash().toString('hex'), validUntil: Number(tx.timeBounds.maxTime) };
+    state.pending = { label, txid: transactionId(tx), validUntil: Number(tx.timeBounds.maxTime) };
     save();
     const sent = await server.sendTransaction(tx);
     if (!['PENDING', 'DUPLICATE'].includes(sent.status)) throw Error(label + ' submission: ' + sent.status);
@@ -156,6 +157,7 @@ async function main([mode, name = 'default', ...extra]) {
   assert(vault, 'Deployment incomplete. Resume demo first.');
   console.log('Vault https://stellar.expert/explorer/testnet/contract/' + vault);
   assert.equal(hash('sha256', Buffer.from(await server.getContractWasmByContractId(vault))), digest);
+  console.log('Verified on-chain WASM SHA-256', digest);
   const reference = async () => {
     const [anchor, expiry] = await read(vault, 'reference');
     assert.equal(String(anchor), state.anchor);
@@ -190,7 +192,7 @@ async function main([mode, name = 'default', ...extra]) {
   }
 }
 
-module.exports = { artifact, workspace, openSession };
+module.exports = { artifact, workspace, openSession, transactionId };
 if (require.main === module) main(process.argv.slice(2)).catch(error => {
   console.error(error.message.slice(0, 500));
   process.exitCode = 1;
