@@ -24,6 +24,10 @@ Follow the 150,000 USDC loan request through the price spike, then compare two l
 
 ## Renewable vault build
 
+**30 December 2026 - [Stellar testnet vault](https://stellar.expert/explorer/testnet/contract/CDSS62WMHJEMFJG3GTTDUDIAYEJO4JALC7ZPZE5DJZO64OCXVKGCVK7D).** The owner renewed the fixed XLM reference until 31 December 2026 at 10:35 UTC, deposited 100 XLM, [borrowed 1 USDC](https://stellar.expert/explorer/testnet/tx/d9909529777bf6ebc552e5e240d3f0f4c231c90071ceaeafd1c09dae9d556e8e) and withdrew 1 XLM. An additional 4 USDC borrow and an 80 XLM withdrawal each returned vault error 15. Blend shares stayed unchanged after both failures. The position remained open at verification. The [nine receipts](evidence/renewal/blend.json) include setup and the two expected failures. They are separate from the earlier 131 transactions.
+
+After installing the tools dependencies, run `node tools/check-renewal.js` for recorded checks. Add `--live` to verify transaction inputs, transfers, WASM, the reference and the current position against testnet. This requires retained RPC history and unchanged shares.
+
 The [new vault](crates/blend-vault/src/lib.rs) allows its owner to extend the fixed XLM anchor by calling `renew`. Six [native tests](crates/blend-vault/src/tests.rs) exercise expiry, authorization, renewal, exits and rounding. See the [build and operating instructions](docs/VAULT.md). The historical vault has no renewal method. Its recorded expiry is 28 December at 12:05 UTC. The review firewall's USDC reference has a separate recorded expiry of 12:12:14 UTC that day.
 
 ## Isolated testnet review - 27 December 2026
