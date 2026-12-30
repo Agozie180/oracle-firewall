@@ -52,6 +52,7 @@
           <div class="cta-row">
             <a class="btn btn-primary" href="#lab">Open the incident lab</a>
             <a class="btn btn-ghost" href="#evidence">Verify the evidence</a>
+            <a class="btn btn-ghost" href="#judge">Run it yourself</a>
           </div>
           <p class="hero-fine" id="hero-source">Loading recorded evidence…</p>
           <p class="hero-fine"><a href="#review">30 Dec · Renewable vault lending receipts and earlier review ↓</a></p>
@@ -394,6 +395,41 @@
             <span class="muted small" id="testnet-run-env"></span>
           </div>
           <div id="metrics-testnet"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="judge" aria-labelledby="judge-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Stellar testnet · Git and Node.js 24</p>
+            <h2 id="judge-title">Run it yourself</h2>
+            <p class="section-sub">Deploy your own Blend vault with free test XLM. Your computer creates the account and signs each transaction. No browser wallet or Rust build required.</p>
+          </div>
+        </div>
+        <div class="integrate-grid">
+          <article class="card">
+            <h3>1 · Get the project</h3>
+            <p>Run these commands in a terminal. This step only downloads the project and its dependencies.</p>
+            <pre class="code"><code id="judge-setup">git clone https://github.com/Agozie180/oracle-firewall.git
+cd oracle-firewall
+npm ci --prefix tools --ignore-scripts</code></pre>
+            <button class="btn btn-small btn-ghost" type="button" data-copy-target="judge-setup">Copy setup</button>
+          </article>
+          <article class="card">
+            <h3>2 · Open a test loan</h3>
+            <p>Deposit 100 XLM, borrow 1 USDC and withdraw 1 XLM. <strong>The test loan stays open.</strong> The terminal prints your explorer links.</p>
+            <pre class="code"><code id="judge-demo">node tools/judge.js demo</code></pre>
+            <button class="btn btn-small btn-ghost" type="button" data-copy-target="judge-demo">Copy demo</button>
+          </article>
+          <article class="card">
+            <h3>3 · Check your position</h3>
+            <p>Read your live shares and reference expiry. Keep your test key private in <code>scratch/judge/default/</code>.</p>
+            <pre class="code"><code id="judge-status">node tools/judge.js status</code></pre>
+            <button class="btn btn-small btn-ghost" type="button" data-copy-target="judge-status">Copy status</button>
+            <p>To extend the fixed reference, run <code>node tools/judge.js renew</code>. <a href="https://github.com/Agozie180/oracle-firewall/blob/main/docs/VAULT.md#judge-workflow">Renewal and recovery guide →</a></p>
+          </article>
         </div>
       </div>
     </section>

@@ -19,7 +19,15 @@ node tools/check-testnet-review.js
 
 This records the raw Cargo artifact before any CLI optimization. Changing the toolchain, feature set or postprocessing can affect the hash. The deployment tool checks both the input file and the upload result against the recorded digest. CI builds all four contracts and checks the new vault hash.
 
-## Testnet operations
+## Judge workflow
+
+Follow [Run it yourself](../README.md#run-it-yourself) in a fresh clone with Node 24. The judge CLI verifies the bundled WASM against the release digest, deploys it with a new owner, and verifies the on-chain bytes. CI compares the bundled file to a fresh Rust build. The judge CLI uses the public Stellar testnet RPC, Horizon, Friendbot, Reflector and the Blend test pool. A testnet reset, rate limits, unavailable liquidity or an out-of-date feed can interrupt a run. No project server is involved.
+
+The demo uses your own account and one XLM/USDC position. It does not change the operator's position, key or evidence. The first reference comes from Reflector. Its 23-hour starting window leaves room to try a renewal immediately. A renewal checks the same fixed price and may be refused. If the reference expires, try `node tools/judge.js renew` before resuming. The demo leaves the loan open and has no automatic repayment.
+
+Each name selects a separate folder under `scratch/judge/`. The default name is `default`. Back up the owner key privately before moving or deleting the clone. Never publish it or use it on mainnet. The public transaction hashes are in `receipts.json`. If interrupted, run the same command with the same name. The CLI checks the pending hash before continuing. An unresolved transaction outside RPC history requires manual verification. Do not erase the journal to force a retry. For an independent demo choose a new name.
+
+## Operator testnet operations
 
 The committed journal belongs to the 30 December testnet deployment. Anyone can run `node tools/check-renewal.js --live` without signing. Only the existing operator can resume the recorded deployment. Do not replace the journal or generate a different key for that position.
 

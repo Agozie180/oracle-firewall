@@ -860,6 +860,9 @@ pre.code {
   color: #cfe3f7;
 }
 pre.code code { background: transparent; border: 0; padding: 0; font-size: inherit; color: inherit; overflow-wrap: normal; }
+#judge .card { min-width: 0; overflow-wrap: anywhere; }
+#judge pre.code { margin-bottom: 12px; white-space: pre-wrap; }
+#judge pre.code code { overflow-wrap: anywhere; }
 
 .code-table { display: flex; flex-wrap: wrap; gap: 7px; }
 .err-chip {

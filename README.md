@@ -22,6 +22,30 @@
 
 Follow the 150,000 USDC loan request through the price spike, then compare two local pools with different price histories.
 
+## Run it yourself
+
+Use Git and Node.js 24 with npm. No Rust build, browser wallet, operator key or hosted dashboard is required. The last command creates a fresh Stellar testnet account, requests free test XLM from Friendbot and deploys your own single-owner Blend vault. It deposits 100 test XLM, borrows 1 test USDC and withdraws 1 test XLM. **This leaves an open test loan.**
+
+```sh
+git clone https://github.com/Agozie180/oracle-firewall.git
+cd oracle-firewall
+npm ci --prefix tools --ignore-scripts
+node tools/judge.js demo
+```
+
+The CLI prints explorer links and checks your live Blend shares against the withdrawal receipt. From the same folder:
+
+| Command | Effect |
+|---|---|
+| `node tools/judge.js status` | Read the deployed code hash, fixed XLM reference, expiry and current shares without signing. |
+| `node tools/judge.js renew` | Sign an extension of your own fixed reference to just under 24 hours from now, subject to the vault's checks. |
+| `node tools/judge.js demo` | Resume the same run. Settled steps are skipped. |
+| `node tools/judge.js demo second` | Start an independent named run. Use the same name after `status` or `renew`. |
+
+Keep `scratch/judge/default/owner.secret` private. It is an unencrypted test-only key saved locally alongside `receipts.json` in a Git-ignored folder. Use one process per name. Your reference starts with 23 hours from the feed timestamp and has no automatic renewal. See [judge instructions and recovery](docs/VAULT.md#judge-workflow) for service dependencies and retries.
+
+For a read-only review of our published run, use `node tools/check-renewal.js` after installation. No account is created.
+
 ## Renewable vault build
 
 **30 December 2026 - [Stellar testnet vault](https://stellar.expert/explorer/testnet/contract/CDSS62WMHJEMFJG3GTTDUDIAYEJO4JALC7ZPZE5DJZO64OCXVKGCVK7D).** The owner renewed the fixed XLM reference until 31 December 2026 at 10:35 UTC, deposited 100 XLM, [borrowed 1 USDC](https://stellar.expert/explorer/testnet/tx/d9909529777bf6ebc552e5e240d3f0f4c231c90071ceaeafd1c09dae9d556e8e) and withdrew 1 XLM. An additional 4 USDC borrow and an 80 XLM withdrawal each returned vault error 15. Blend shares stayed unchanged after both failures. The position remained open at verification. The [nine receipts](evidence/renewal/blend.json) include setup and the two expected failures. They are separate from the earlier 131 transactions.

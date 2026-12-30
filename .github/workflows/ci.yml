@@ -35,6 +35,7 @@ jobs:
           cargo rustc -p oracle-firewall --target wasm32v1-none --release --crate-type cdylib
           cargo rustc --locked -p blend-vault --target wasm32v1-none --release --crate-type cdylib
           sha256sum --check evidence/renewal/vault.sha256
+          cmp artifacts/wasm/blend_vault.wasm target/wasm32v1-none/release/blend_vault.wasm
 
   web:
     name: Demo dashboard offline checks
@@ -80,6 +81,7 @@ jobs:
           npm ci --prefix tools --ignore-scripts
           node tools/check-testnet-review.js
           node tools/check-renewal.js
+          node --test tools/judge.test.js
       - name: Syntax-check evidence tools and scripts
         run: |
           for f in tools/*.js scripts/*.js; do node --check "$f"; done
