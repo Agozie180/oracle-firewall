@@ -14,7 +14,7 @@ const hash=crypto.createHash('sha256').update(wasm).digest();
 const addr=x=>new Address(x).toScVal(), num=(x,type='i128')=>v(BigInt(x),{type});
 async function main(){
  const mode=process.argv[2];
- assert(['--deploy','--renew','--scenarios'].includes(mode),'Choose --deploy, --renew or --scenarios');
+ assert(['--deploy','--renew','--scenarios','--lend'].includes(mode),'Choose --deploy, --renew, --lend or --scenarios');
  assert.equal(hash.toString('hex'),fs.readFileSync(dir+'vault.sha256','utf8').split(/\s+/)[0]);
  if(mode!=='--deploy')assert(log.receipts.deploy && fs.existsSync(secret),'Deploy the renewable vault first');
  fs.mkdirSync('testnet-keys',{recursive:true});
@@ -98,9 +98,9 @@ async function main(){
  }
  const position=()=>read(pool,'get_positions',{address:vault});
  if(!log.before){log.before=await position();save()}
- const spec=(await contract.Client.from({contractId:pool,rpcUrl,networkPassphrase,publicKey:owner})).spec;
+ const spec=mode==='--scenarios' ? (await contract.Client.from({contractId:pool,rpcUrl,networkPassphrase,publicKey:owner})).spec : null;
  for(const [action,amount] of [[4,40000000],[3,800000000]]){
-  for(const direct of [false,true]){
+  for(const direct of (mode==='--lend' ? [false] : [false,true])){
    const label=(direct?'direct':'limit')+(action===4?'Borrow':'Withdraw');
    if(log.receipts[label])continue;
    // A rejected invocation has no estimated resources. Estimate using a

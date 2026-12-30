@@ -21,10 +21,13 @@ This records the raw Cargo artifact before any CLI optimization. Changing the to
 
 ## Testnet operations
 
+The committed journal belongs to the 30 December testnet deployment. Anyone can run `node tools/check-renewal.js --live` without signing. Only the existing operator can resume the recorded deployment. Do not replace the journal or generate a different key for that position.
+
 The following commands submit public testnet transactions. Each uses the dedicated owner in `testnet-keys/renewal.secret` and a separate journal at `evidence/renewal/blend.json`. Keep the owner file private. Check the journal before retrying after a network interruption.
 
 * `node tools/blend-testnet.js --deploy` creates a new test account and trustline, uploads the vault and deploys it. Existing positions stay with their original owner. The initial anchor comes from Reflector and expires one day after the feed timestamp.
 * `node tools/blend-testnet.js --renew` submits an owner-authorized expiry extension and verifies the stored reference. The XLM observation must be fresh, within 15% of the original anchor and meet the pool cash threshold. Renewal never changes the price. A new expiry must advance and be at most 24 hours from the ledger time. A fresh quote can allow renewal after expiry. There is no automatic scheduler.
-* `node tools/blend-testnet.js --scenarios` runs the separate position demo with test funds. Use only for an intended test position. This deposits collateral, opens debt and exercises withdrawals.
+* `node tools/blend-testnet.js --lend` runs the lending demo through the vault. It deposits 100 test XLM, borrows 1 test USDC, withdraws 1 XLM and checks the two LTV rejections. Successful borrowing leaves outstanding debt. Recorded steps are skipped on rerun.
+* `--scenarios` includes additional direct pool checks. These were outside the 30 December run.
 
 Expiry blocks borrowing and withdrawals with remaining debt. Repayment and debt-free exit remain available subject to Blend's own checks. If the anchor is no longer suitable, repay and exit before opening a different position. The separate review firewall requires both signers for each reference renewal. Follow [the integration guide](INTEGRATION.md) and verify the reference independently.

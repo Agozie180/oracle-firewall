@@ -79,6 +79,7 @@ jobs:
         run: |
           npm ci --prefix tools --ignore-scripts
           node tools/check-testnet-review.js
+          node tools/check-renewal.js
       - name: Syntax-check evidence tools and scripts
         run: |
           for f in tools/*.js scripts/*.js; do node --check "$f"; done
